@@ -35,6 +35,7 @@ export default async function CollectionPage() {
       action={
         <div className="flex gap-5">
           {ranked > 0 && <Link href="/share" className="link">Share top {Math.min(5, ranked)}</Link>}
+          <Link href="/taste" className="link">Your taste</Link>
         </div>
       }>
       {unfinished && (

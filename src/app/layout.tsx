@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   description: app.description,
   applicationName: app.name,
   appleWebApp: { capable: true, title: app.name, statusBarStyle: "black-translucent" },
+  icons: { icon: "/icon.svg", apple: "/icons/180" },
   openGraph: { siteName: app.name, type: "website" },
 };
 
@@ -36,7 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </p>
         )}
         <Navigation signedIn={user !== null} />
-        <main id="main" className="flex-1">{children}</main>
+        <main id="main" className="flex-1 overflow-x-clip">{children}</main>
       </body>
     </html>
   );

@@ -1,0 +1,85 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { addAndRank, expect, noSidewaysScroll, signUp, test } from "./helpers";
+
+async function publish(page: Page, name: string) {
+  const handle = `${name}-${crypto.randomUUID().slice(0, 8)}`;
+  await page.goto("/settings");
+  await page.getByLabel("Link name").fill(handle);
+  await page.getByRole("button", { name: "Turn on public page" }).click();
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+  return handle;
+}
+
+test("wear log and suggestion", async ({ page }) => {
+  await signUp(page);
+  await addAndRank(page, "acqua di gio", "Acqua di Giò");
+  await addAndRank(page, "tobacco vanille", "Tobacco Vanille");
+  await page.goto("/wear");
+  const suggestion = page.getByRole("region", { name: "Suggestion" });
+  await expect(suggestion.getByRole("heading")).toHaveText("Tobacco Vanille");
+  await suggestion.getByRole("button", { name: "Summer" }).click();
+  await expect(suggestion).toContainText("Number 2 on your list, tagged for summer, no wears logged.");
+  await suggestion.getByRole("button", { name: "Wore this today" }).click();
+  await expect(suggestion.getByRole("button", { name: "Worn today" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Wore Acqua di Giò" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Most worn" })).toContainText("1 day");
+  await suggestion.getByRole("button", { name: "Worn today" }).click();
+  await expect(page.getByRole("region", { name: "Most worn" })).toBeHidden();
+  await suggestion.getByRole("button", { name: "Work" }).click();
+  await expect(suggestion).toContainText("Nothing you own is tagged for that");
+  await noSidewaysScroll(page);
+});
+
+test("comparing two public lists", async ({ page, browser }) => {
+  await signUp(page, "Avery");
+  await addAndRank(page, "aventus", "Aventus");
+  await addAndRank(page, "khamrah", "Khamrah");
+  const mine = await publish(page, "avery");
+
+  const context = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": `10.99.${Date.now() % 250}.7` } });
+  const other = await context.newPage();
+  await signUp(other, "Blake");
+  await addAndRank(other, "aventus", "Aventus");
+  await addAndRank(other, "khamrah", "Khamrah", { reaction: "Didn't like it" });
+  const theirs = await publish(other, "blake");
+
+  await page.goto(`/u/${theirs}`);
+  await page.getByRole("link", { name: "Compare with mine" }).click();
+  await page.waitForURL(`**/u/${mine}/with/${theirs}`);
+  await expect(page.getByText("2 fragrances in common")).toBeVisible();
+  await expect(page.locator("section", { hasText: "You both love" })).toContainText("Aventus");
+  await expect(page.locator("section", { hasText: "Where you disagree" })).toContainText("Khamrah");
+
+  await other.goto("/settings");
+  await other.getByRole("button", { name: "Turn off" }).click();
+  await expect(other.getByRole("button", { name: "Turn on public page" })).toBeVisible();
+  expect((await page.request.get(`/u/${mine}/with/${theirs}`)).status()).toBe(404);
+  await context.close();
+});
+
+test("installs with a name and icons", async ({ request }) => {
+  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  expect(manifest.display).toBe("standalone");
+  for (const icon of manifest.icons) {
+    const file = await (await request.get(icon.src)).body();
+    expect(`${file.readUInt32BE(16)}x${file.readUInt32BE(20)}`).toBe(icon.sizes);
+  }
+});
+
+test("main screens pass an accessibility scan", async ({ page }) => {
+  // Entrance motion fades text in, which would be measured halfway.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const scan = async (path: string) => {
+    await page.goto(path);
+    await expect(page.locator(".waiting")).toHaveCount(0);
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(violations.map(({ id, nodes }) => `${path} ${id}: ${nodes[0].html}`)).toEqual([]);
+  };
+  for (const path of ["/", "/try", "/sign-in", "/sign-up"]) await scan(path);
+  await signUp(page);
+  await scan("/collection");
+  await addAndRank(page, "aventus", "Aventus");
+  await addAndRank(page, "khamrah", "Khamrah");
+  for (const path of ["/collection", "/collection?view=shelf", "/collection/creed-aventus-edp", "/rank/chanel-no-5-edp", "/add", "/submit", "/matchups", "/matchups/creed-aventus-edp-vs-lattafa-khamrah-edp", "/fragrances", "/fragrances/creed-aventus-edp", "/share", "/wear", "/taste", "/settings"]) await scan(path);
+});

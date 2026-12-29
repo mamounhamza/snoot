@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "data:review": "tsx scripts/write-data-review.ts",
-    "submissions": "tsx --env-file-if-exists=.env scripts/review-submissions.ts"
+    "submissions": "tsx --env-file-if-exists=.env scripts/review-submissions.ts",
+    "demo": "tsx scripts/demo.ts && DATABASE_DIR=data/demo next dev"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

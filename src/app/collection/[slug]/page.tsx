@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Bottle } from "@/components/Bottle";
+import { WearToday } from "@/components/WearToday";
 import { ItemEditor } from "@/components/ItemEditor";
 import { getDb } from "@/db/client";
+import { canBeRanked } from "@/domain/labels";
 import { formatScore, REACTION_TEXT } from "@/domain/ranking";
 import { findItem, listCollection } from "@/server/collection";
 import { findFragrance } from "@/server/fragrances";
 import { requireUser } from "@/server/session";
+import { listWears } from "@/server/wears";
 
 export const metadata: Metadata = { title: "Your fragrance" };
 
@@ -37,6 +40,11 @@ export default async function ItemPage({ params }: PageProps<"/collection/[slug]
       {fragrance.status === "approved"
         ? <Link href={`/fragrances/${slug}`} className="link">What owners say</Link>
         : <p className="mt-3 text-patina">Waiting for review. Only you can see this fragrance.</p>}
+      {canBeRanked(item.label) && (
+        <div className="mt-5">
+          <WearToday slug={slug} days={(await listWears(getDb(), user.id)).filter((wear) => wear.fragranceId === fragrance.id).map((wear) => wear.wornOn)} />
+        </div>
+      )}
       <ItemEditor key={item.label} slug={slug} name={fragrance.name} label={item.label} ranked={entry.rank !== null}
         details={{
           notes: item.notes ?? "",
