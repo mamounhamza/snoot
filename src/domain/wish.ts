@@ -11,7 +11,10 @@ const MOODS: Record<string, readonly Note[]> = {
   bakery: ["vanilla", "sugar", "almond", "cinnamon"], candy: ["sugar", "candied fruit", "caramel"], "cotton candy": ["sugar", "caramel"], "cinnamon roll": ["cinnamon", "vanilla", "sugar"],
   smoky: ["smoke", "incense", "tobacco"], smokey: ["smoke", "incense", "tobacco"], church: ["incense", "frankincense"],
   campfire: ["smoke", "birch"], bonfire: ["smoke", "birch"], fireplace: ["smoke", "birch"],
-  library: ["leather", "tobacco", "cedar"], "old books": ["leather", "tobacco", "cedar"], barbershop: ["lavender", "geranium", "oakmoss"],
+  library: ["leather", "tobacco", "cedar"], books: ["leather", "tobacco", "cedar"], bookshop: ["leather", "tobacco", "cedar"], bookstore: ["leather", "tobacco", "cedar"], paper: ["papyrus", "cedar"],
+  cookie: ["vanilla", "sugar", "cinnamon"], cake: ["vanilla", "sugar", "almond"], pastry: ["vanilla", "sugar", "almond"], biscuit: ["vanilla", "sugar", "almond"],
+  icy: ["mint", "ozone"], tanning: ["coconut", "salt"], sunscreen: ["coconut", "salt"], "baby powder": ["powdery notes", "musk", "heliotrope"],
+  "old books": ["leather", "tobacco", "cedar"], barbershop: ["lavender", "geranium", "oakmoss"],
   fresh: ["bergamot", "lemon", "sea notes"], clean: ["musk", "aldehydes", "lavender"], soapy: ["aldehydes", "neroli", "musk"], laundry: ["musk", "aldehydes"], skin: ["musk", "ambroxan"],
   beach: ["sea notes", "salt", "coconut"], beachy: ["sea notes", "salt", "coconut"], ocean: ["sea notes", "salt"], sea: ["sea notes", "salt"], aquatic: ["sea notes", "water notes"], marine: ["sea notes", "salt"],
   rain: ["water notes", "ozone", "moss"], rainy: ["water notes", "ozone", "moss"],
@@ -25,13 +28,40 @@ const MOODS: Record<string, readonly Note[]> = {
   creamy: ["sandalwood", "milk", "vanilla"], berry: ["raspberry", "red berries"],
 };
 
+/**
+ * Words for a feeling, a person or an occasion. Which notes fit is our opinion, so these only count
+ * when no note was named: "elegant, with cherry" is a wish for cherry. "Not too dark" refuses nothing,
+ * because it says too little to rule out every oud.
+ */
+const FEELINGS: readonly [words: string, notes: readonly Note[]][] = [
+  ["sexy, seductive, sensual, flirty, date, date night, night out, party, clubbing, passionate", ["amber", "vanilla", "tonka bean"]],
+  ["dangerous, bad boy, rebel, rebellious, rockstar, biker, edgy", ["leather", "tobacco", "saffron"]],
+  ["dark, mysterious, vampire, gothic, goth, witch, witchy, mystical, brooding, haunted", ["incense", "patchouli", "oud"]],
+  ["academia, academic, professor, study", ["leather", "tobacco", "cedar"]],
+  ["expensive, luxury, luxurious, old money, opulent, regal, royal, king, queen", ["iris", "saffron", "sandalwood"]],
+  ["elegant, elegance, classy, sophisticated, timeless, refined, polished, chic", ["iris", "rose", "sandalwood"]],
+  ["romantic, romance, wedding, bride, bridal, valentine", ["rose", "orange blossom", "musk"]],
+  ["feminine, girly, cute, pink, princess, playful, bubbly", ["peach", "raspberry", "vanilla"]],
+  ["masculine, manly, gentleman, dad, grandpa, grandfather", ["lavender", "vetiver", "oakmoss"]],
+  ["confident, confidence, powerful, boss, bold, ceo", ["leather", "black pepper", "vetiver"]],
+  ["office, professional, interview, meeting, school, subtle, light, airy, everyday", ["bergamot", "tea", "musk"]],
+  ["gym, sporty, sport, energetic, energizing, refreshing, shower", ["grapefruit", "mint", "sea notes"]],
+  ["relaxing, relaxed, calm, calming, peaceful, zen, spa, meditation, sleep, bedtime", ["lavender", "tea", "sandalwood"]],
+  ["garden, meadow, picnic", ["rose", "green notes", "violet"]],
+  ["grandma, grandmother, grandmothers, grandmas, vintage, nostalgic, old fashioned", ["iris", "violet", "aldehydes"]],
+  ["blanket, sweater, hug, comforting, comfort", ["vanilla", "amber", "musk"]],
+  ["vacation, holiday, island, pool, sunset, yacht, sailing", ["salt", "coconut", "orange blossom"]],
+  ["mediterranean, greece, italy, sicily, amalfi", ["fig", "lemon", "sea notes"]],
+  ["desert, morocco, souk", ["amber", "saffron", "oud"]],
+];
+
 /** Other names for one note. Saying these is as clear as saying the note itself. */
 const ALIASES: Record<string, readonly Note[]> = {
   agarwood: ["oud"], oudy: ["oud"], leathery: ["leather"], olibanum: ["frankincense"], tonka: ["tonka bean"], pepper: ["black pepper"], peppery: ["black pepper"],
   whiskey: ["whisky"], bourbon: ["whisky"], cocoa: ["chocolate"], chocolatey: ["chocolate"], chocolaty: ["chocolate"], cassis: ["blackcurrant"], "black currant": ["blackcurrant"],
   sandal: ["sandalwood"], santal: ["sandalwood"], sandlewood: ["sandalwood"], cedarwood: ["cedar"], matcha: ["tea"], "green tea": ["tea"], "black tea": ["tea"],
   vanille: ["vanilla"], jasmin: ["jasmine"], orris: ["iris"], muguet: ["lily of the valley"], "orange flower": ["orange blossom"],
-  minty: ["mint"], musky: ["musk"], salty: ["salt"], milky: ["milk"], lemony: ["lemon"], peachy: ["peach"], rosy: ["rose"], ambery: ["amber"], "brown sugar": ["sugar"],
+  minty: ["mint"], musky: ["musk"], salty: ["salt"], milky: ["milk"], lemony: ["lemon"], peachy: ["peach"], rosy: ["rose"], ambery: ["amber"], "brown sugar": ["sugar"], "dark chocolate": ["chocolate"],
   // We don't track these, and guessing a different fruit would be worse than saying nothing.
   grape: [], "cherry blossom": [],
 };
@@ -46,16 +76,19 @@ const REFUSED_WHOLE: Record<string, readonly Note[]> = {
 };
 
 // Maps, not plain objects: a plain object also "knows" words like "constructor".
-const SEASON_WORDS = new Map<string, Season>(Object.entries({ spring: "spring", summer: "summer", summery: "summer", hot: "summer", heat: "summer", fall: "fall", autumn: "fall", winter: "winter", cold: "winter" }));
+const SEASON_WORDS = new Map<string, Season>(Object.entries({ spring: "spring", summer: "summer", summery: "summer", hot: "summer", heat: "summer", fall: "fall", autumn: "fall", winter: "winter", cold: "winter", snow: "winter", snowy: "winter",
+  june: "summer", july: "summer", august: "summer", september: "fall", october: "fall", november: "fall", december: "winter", january: "winter", february: "winter", april: "spring" }));
 const SEGMENT_WORDS = new Map<string, Segment>(Object.entries({ designer: "designer", niche: "niche", "middle eastern": "middle_eastern", arab: "middle_eastern", arabian: "middle_eastern", arabic: "middle_eastern", dubai: "middle_eastern" }));
 
 const NEGATIONS = new Set(["no", "not", "without", "hate", "hates", "avoid", "except", "minus", "dislike", "nothing", "zero", "never", "less"]);
 /** These end a "no ..." phrase, so "no rose but vanilla" keeps the vanilla. */
 const TURNS = new Set(["but", "with", "love", "loves", "like", "want", "for", "under", "just", "yes", "lots", "more", "plus", "prefer", "instead", "give"]);
 
-interface Meaning { notes: readonly Note[]; named: boolean; refused: readonly Note[] }
+interface Meaning { notes: readonly Note[]; named: boolean; refused: readonly Note[]; feeling?: boolean }
 const plainWords = (phrase: string) => phrase.replace(/-/g, " ");
 const MEANINGS = new Map<string, Meaning>([
+  // First, so a word that is also a mood or a note keeps the clearer meaning.
+  ...FEELINGS.flatMap(([words, notes]) => words.split(", ").map((phrase): [string, Meaning] => [phrase, { notes, named: false, refused: [], feeling: true }])),
   ...Object.entries(MOODS).map(([phrase, notes]): [string, Meaning] => [phrase, { notes, named: false, refused: REFUSED_WHOLE[phrase] ?? notes }]),
   ...Object.entries(ALIASES).map(([phrase, notes]): [string, Meaning] => [phrase, { notes, named: true, refused: notes }]),
   ...NOTES.map((note): [string, Meaning] => [plainWords(note), { notes: [note], named: true, refused: [note] }]),
@@ -91,6 +124,7 @@ function meaningOf(phrase: string): Meaning | undefined {
 }
 
 const CHEAP = 60;
+const CHEAP_WORDS = /\b(?:cheap|cheaper|affordable|budget|inexpensive|less expensive|(?:not|isnt|nothing)(?: too| that| so| very)? expensive|wont (?:ruin|bankrupt|cost) me|(?:wont|without|not) break(?:ing)? the bank)\b/;
 const NUMBER_WORDS: [RegExp, string][] = [[/\btwo hundred\b/g, "200"], [/\b(?:a |one )?hundred\b/g, "100"], [/\bfifty\b/g, "50"], [/\bthirty\b/g, "30"], [/\bforty\b/g, "40"], [/\bsixty\b/g, "60"]];
 
 /** Finds a price limit and cuts it out of the text, so "no more than" isn't read as a refusal. */
@@ -108,7 +142,7 @@ function takePrice(text: string): { maxPrice: number | null; rest: string } {
     const found = pattern.exec(plain);
     if (found) return { maxPrice: Number(found[1]) || null, rest: plain.replace(found[0], " , ") };
   }
-  return { maxPrice: /\b(?:cheap|affordable|budget|inexpensive)\b/.test(plain) ? CHEAP : null, rest: plain };
+  return { maxPrice: CHEAP_WORDS.test(plain) ? CHEAP : null, rest: plain.replace(CHEAP_WORDS, " , ") };
 }
 
 const plainText = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’']/g, "");
@@ -125,6 +159,7 @@ export function readWish(text: string): Wish {
 
   const love = new Map<Note, boolean>();
   const avoid = new Map<Note, boolean>();
+  const feelings = new Set<Note>();
   let season: Season | null = null;
   let segment: Segment | null = null;
   let negative = false;
@@ -144,7 +179,8 @@ export function readWish(text: string): Wish {
       const meaning = meaningOf(phrase) ?? (length === 1 && !SEASON_WORDS.has(phrase) ? withoutTypo(phrase) : undefined);
       if (meaning) {
         const list = negative ? avoid : love;
-        for (const note of negative ? meaning.refused : meaning.notes) list.set(note, meaning.named || (list.get(note) ?? false));
+        if (meaning.feeling && !negative) for (const note of meaning.notes) feelings.add(note);
+        else for (const note of negative ? meaning.refused : meaning.notes) list.set(note, meaning.named || (list.get(note) ?? false));
         used = length;
         justRefused = false;
       } else if (SEGMENT_WORDS.has(phrase)) {
@@ -155,6 +191,8 @@ export function readWish(text: string): Wish {
     if (!used && !(negative && justRefused)) season = SEASON_WORDS.get(word) ?? season;
     at += used || 1;
   }
+
+  if (![...love.values()].includes(true)) for (const note of feelings) if (!love.has(note)) love.set(note, false);
 
   // Refusals win, except that a note you named beats a mood you refused: "vanilla, but not too sweet" keeps vanilla.
   const wins = (note: Note) => !avoid.has(note) || (love.get(note) === true && avoid.get(note) === false);

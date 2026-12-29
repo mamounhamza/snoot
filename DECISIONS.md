@@ -28,6 +28,7 @@ Choices made while building, with the reason and the tradeoff.
 
 - **Claude picks, the catalog decides.** Nez sends the question and the catalog to Claude, and only slugs that exist in the catalog are shown. A made-up fragrance can't reach the page.
 - **Without a key, Nez falls back to the word-list finder** and says so. The live Claude call has not been tested, because no key was available.
+- **Feelings map to notes by our opinion.** "Elegant" means iris, rose and sandalwood. They only count when no note was named, and the answer always shows which notes were used.
 - **Cost, estimated:** the catalog is about 47,000 tokens. The first question costs roughly $0.19 to $0.24, and later ones a cent or two while the catalog is cached. A per-person limit and `NEZ_DAILY_LIMIT` cap the bill.
 - **Claude Opus 5.6 needs 30-day data retention**, and questions a safety filter declines are retried on another Claude model (server-side fallbacks).
 

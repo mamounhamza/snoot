@@ -68,6 +68,15 @@ describe("reading a wish", () => {
     expect(readWish("winter dates").love).toEqual([]);
     expect(readWish("dates and honey").love).toEqual(["dates", "honey"]);
   });
+  it("lets a named note beat a feeling, and rules nothing out for one", () => {
+    expect(readWish("elegant, with cherry").love).toEqual(["cherry"]);
+    expect(readWish("elegant").love).toEqual(["iris", "rose", "sandalwood"]);
+    expect(readWish("not too dark").avoid).toEqual([]);
+  });
+  it("hears a budget without a number", () => {
+    for (const text of ["not too expensive", "cheaper", "won't break the bank", "something affordable"]) expect(readWish(text), text).toEqual({ ...NO_WISH, maxPrice: 60 });
+    expect(readWish("i want to smell expensive").maxPrice).toBeNull();
+  });
   it("isn't fooled by words that every object has", () => expect(readWish("constructor tostring valueof")).toEqual(NO_WISH));
 });
 

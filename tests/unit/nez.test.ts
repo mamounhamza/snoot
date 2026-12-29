@@ -63,5 +63,34 @@ describe("the simple Nez", () => {
     expect(second.picks.some((pick) => slugs.includes(pick.slug))).toBe(false);
   });
 
+  it("understands feelings and occasions, not only notes", () => {
+    for (const said of ["something sexy for a night out", "elegant and classy", "mysterious and dark", "i want to smell expensive", "gym", "my grandmother's garden", "wedding in june", "confident boss energy", "dark academia", "First date, a little dangerous"]) {
+      const { picks } = ask(said);
+      expect(picks, said).toHaveLength(3);
+      // Every pick has to have at least one of the notes, not just be next in the list.
+      expect(picks.every((pick) => pick.why.startsWith("Has ")), said).toBe(true);
+    }
+  });
+
+  it("hears the notes in a sentence before a place with a perfume's name", () => {
+    const { reply, picks } = ask("sunday morning coffee in paris");
+    expect(reply).not.toContain("Paris");
+    for (const pick of picks) expect(allNotes(scents.find((scent) => scent.slug === pick.slug)!.notes)).toContain("coffee");
+  });
+
+  it("goes below what it just showed when asked for cheaper", () => {
+    const first = ask("vanilla under $60");
+    const lowest = Math.min(...first.picks.map((pick) => pick.priceUsd!));
+    const second = ask("Cheaper, please", [{ said: "vanilla under $60", picks: first.picks.map((pick) => pick.slug) }]);
+    expect(second.picks.length).toBeGreaterThan(0);
+    for (const pick of second.picks) expect(pick.priceUsd).toBeLessThan(lowest);
+  });
+
+  it("remembers the perfume you named in the next question", () => {
+    const { reply, picks } = ask("less sweet", [{ said: "something like Baccarat Rouge", picks: [] }]);
+    expect(reply).toContain("Baccarat Rouge");
+    expect(picks.length).toBeGreaterThan(0);
+  });
+
   it("says so when it understood nothing", () => expect(ask("qwerty").picks).toEqual([]));
 });

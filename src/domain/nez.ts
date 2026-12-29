@@ -115,9 +115,16 @@ export const shorten = (text: string, most: number) => (text.length <= most ? te
 export function basicAnswer({ said, before }: AskInput, scents: readonly NezScent[]): Pick<NezAnswer, "reply" | "picks"> {
   const suggested = new Set(before.flatMap((turn) => turn.picks));
   // A follow-up like "cheaper" only makes sense together with what came before it.
-  const wish = readWish([...before.map((turn) => turn.said), said].join(". "));
-  const named = namedScent(said, scents);
-  const wanted = named && wish.love.length === 0
+  const talk = [...before.map((turn) => turn.said), said];
+  const wish = readWish(talk.join(". "));
+  // Words about notes are clearer than a name: "coffee in Paris" isn't about the perfume called Paris.
+  // The last name said counts, so "less sweet" after "like Baccarat Rouge" is still about Baccarat Rouge.
+  const named = wish.love.length === 0 ? talk.reduce<NezScent | null>((last, words) => namedScent(words, scents) ?? last, null) : null;
+  if (before.length > 0 && /\bcheaper\b(?! than \$?\d)/i.test(said)) {
+    const shown = scents.flatMap(({ slug, priceUsd }) => (suggested.has(slug) && priceUsd !== null ? [priceUsd] : []));
+    if (shown.length > 0) wish.maxPrice = Math.min(...shown) - 1;
+  }
+  const wanted = named
     ? { ...wish, love: signatureNotes(named.notes, scents.map((scent) => scent.notes)).filter((note) => !wish.avoid.includes(note)) }
     : wish;
   if (isEmptyWish(wanted) || wanted === NO_WISH) {
