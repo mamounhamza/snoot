@@ -2,11 +2,22 @@
 
 Log your fragrances, rank them by choosing between two at a time, find cheaper scents people compare to expensive ones, and ask Nez for a recommendation in plain words.
 
-| Your shelf | Ranking | Dupe finder | Nez |
-|---|---|---|---|
-| ![A collection page with Shalimar ranked first at 10.0](docs/shelf.png) | ![Two bottles side by side under the question "Which do you like more?"](docs/ranking.png) | ![Baccarat Rouge 540 at about $360 next to a dupe at about $20](docs/dupes.png) | ![Nez answering "A dupe for Oud Wood under $50" with three scents](docs/nez.png) |
+<table>
+  <tr>
+    <th width="25%">Your shelf</th>
+    <th width="25%">Ranking</th>
+    <th width="25%">Dupe finder</th>
+    <th width="25%">Nez</th>
+  </tr>
+  <tr>
+    <td><img src="docs/shelf.png" alt="A collection page with Shalimar ranked first at 10.0"></td>
+    <td><img src="docs/ranking.png" alt="Two bottles side by side under the question: Which do you like more?"></td>
+    <td><img src="docs/dupes.png" alt="Baccarat Rouge 540 at about $360 next to a dupe at about $20"></td>
+    <td><img src="docs/nez.png" alt="Nez answering: A dupe for Oud Wood under $50"></td>
+  </tr>
+</table>
 
-The shelf in these pictures is made-up demo data. Bottles are drawn in code, not copied from brand photos.
+The shelf in these pictures is made-up demo data. The bottles are drawn in code. In the app, 12 scents show an openly licensed photo instead, with credit.
 
 The name is set in `src/config/app.ts`.
 
