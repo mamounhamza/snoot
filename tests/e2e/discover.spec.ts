@@ -235,3 +235,15 @@ test.describe("dupes", () => {
     await checkBothWidths(page, "/dupes/creed-aventus-edp");
   });
 });
+
+test("Find sends a wish for a house on to Nez, who keeps to it", async ({ page }) => {
+  await page.goto("/find");
+  await page.getByLabel("Say it in your own words").fill("a chanel for summer");
+  await page.getByRole("link", { name: "ask Nez", exact: true }).click();
+  await page.waitForURL("**/ask?*");
+  await expect(page.getByLabel("What are you after?")).toHaveValue("a chanel for summer");
+  await page.getByRole("button", { name: "Ask Nez" }).click();
+  await expect(page.locator("main a[href^='/fragrances/']").first()).toBeVisible();
+  const picks = await page.locator("main a[href^='/fragrances/']").evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  expect(picks.filter((href) => !href.startsWith("/fragrances/chanel-"))).toEqual([]);
+});

@@ -6,7 +6,7 @@ import { capitalize, SEGMENT_TEXT } from "@/domain/labels";
 import { groupOf, type Note } from "@/domain/notes";
 import { GROUP_COLORS, GROUP_TEXT } from "@/domain/palette";
 import { isEmptyWish, NO_WISH, signatureNotes, type Wish } from "@/domain/recommend";
-import { applyText, comparesTo, namedScent, readWish, withoutName } from "@/domain/wish";
+import { applyText, comparesTo, housesIn, namedScent, readWish, withoutName } from "@/domain/wish";
 import { Bottle } from "../Bottle";
 import { DiscoverTabs } from "../Navigation";
 import { avoidedParts, toggleNote, toggleWholeGroup } from "./edits";
@@ -69,7 +69,11 @@ export function WishBox({ wish, change, scents, favorites, count, best, picking,
   const named = useMemo(() => namedScent(read, withDupesFirst), [read, withDupesFirst]);
   // "Something like Aventus" says nothing about notes yet, so borrowing its notes is the obvious next step.
   const offerName = named !== null && wish.love.length === 0;
-  const lost = read.trim().length > 3 && !named && isEmptyWish(readWish(read));
+  const brands = useMemo(() => [...new Set(scents.map((scent) => scent.brand))], [scents]);
+  // The house in "Creed Aventus" is only part of the name.
+  const { only, never } = useMemo(() => housesIn(named ? withoutName(read, named) : read, brands), [read, named, brands]);
+  const house = [...only, ...never][0];
+  const lost = !house && read.trim().length > 3 && !named && isEmptyWish(readWish(read));
   const groups = [...new Set(wish.love.map(groupOf))].slice(0, STRIPES);
 
   return (
@@ -94,6 +98,7 @@ export function WishBox({ wish, change, scents, favorites, count, best, picking,
 
           <div role="status">
             {lost && <p className="mt-2 text-soft">I didn’t catch a note in that. I know notes, moods, seasons and prices.</p>}
+            {house && <p className="mt-2 text-soft">Notes, seasons and prices only in here. For {never.includes(house) ? "anything but " : ""}{house}, <Link href={`/ask?say=${encodeURIComponent(read)}`} className="link">ask Nez</Link>.</p>}
           </div>
           {named && (
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
