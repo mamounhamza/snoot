@@ -1,7 +1,7 @@
 /**
  * Turns the research files into the seed data the app loads, and refuses anything malformed.
  *   tsx scripts/merge-research.ts <folder with the research JSON>
- * Also writes the small color table the browser uses to draw bottles.
+ * Run `npm run data:colors` afterwards, because the colors come from the notes.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -10,7 +10,7 @@ import { baseCatalog } from "@/db/seed/catalog";
 import { CLOSENESS } from "@/domain/dupes";
 import { CONCENTRATIONS, SEGMENTS } from "@/domain/labels";
 import { slugify } from "@/domain/matchup";
-import { groupOf, isNote, NOTE_GROUP_NAMES, type Note, type NoteGroup } from "@/domain/notes";
+import { isNote, type Note } from "@/domain/notes";
 
 const folder = process.argv[2];
 const read = (name: string) => {
@@ -104,32 +104,6 @@ writeFileSync("src/db/seed/notes.json", lines(sorted(notes).map(({ slug, top, he
 writeFileSync("src/db/seed/additions.json", lines(sorted(additions).map(({ slug, name, brand, segment, concentration }) => ({ slug, name, brand, segment, concentration }))));
 writeFileSync("src/db/seed/dupes.json", lines(sorted(pairs)));
 
-// Woods, musk and amber are in nearly everything, so a plain count would paint the whole catalog brown.
-// Dividing by how common each group is lets the unusual side of a scent choose its color.
-const LAYER = { top: 1, heart: 1.3, base: 1 } as const;
-const strength = (row: { top: Note[]; heart: Note[]; base: Note[] }) => {
-  const points = Object.fromEntries(NOTE_GROUP_NAMES.map((group) => [group, 0])) as Record<NoteGroup, number>;
-  for (const place of ["top", "heart", "base"] as const) for (const note of row[place]) points[groupOf(note)] += LAYER[place];
-  const total = Object.values(points).reduce((sum, value) => sum + value, 0) || 1;
-  for (const group of NOTE_GROUP_NAMES) points[group] /= total;
-  return points;
-};
-const all = [...notes.values()].map((row) => ({ slug: row.slug, points: strength(row) }));
-const average = Object.fromEntries(NOTE_GROUP_NAMES.map((group) => [group, all.reduce((sum, { points }) => sum + points[group], 0) / all.length])) as Record<NoteGroup, number>;
-const table = all.filter(({ points }) => Object.values(points).some(Boolean)).map(({ slug, points }) => {
-  const order = [...NOTE_GROUP_NAMES].sort((a, b) => points[b] / average[b] ** 0.8 - points[a] / average[a] ** 0.8);
-  return [slug, [order[0], points[order[1]] ? order[1] : order[0]]] as const;
-}).sort(([a], [b]) => (a < b ? -1 : 1));
-writeFileSync("src/domain/scentGroups.generated.ts", `// Written by scripts/merge-research.ts from the notes. Don't edit by hand.
-import type { NoteGroup } from "./notes";
-
-/** The two sides of each scent that set it apart, strongest first. */
-export const SCENT_GROUPS: Record<string, [NoteGroup, NoteGroup]> = {
-${table.map(([slug, [first, second]]) => `  "${slug}": ["${first}", "${second}"],`).join("\n")}
-};
-`);
-
 const missing = baseCatalog.filter((entry) => !notes.has(entry.slug)).map((entry) => entry.slug);
 console.log(`${notes.size} notes, ${additions.size} new fragrances, ${pairs.size} dupes. No notes for ${missing.length}: ${missing.join(", ")}`);
-console.log(Object.entries(Object.groupBy(table, ([, [first]]) => first)).map(([group, rows]) => `${group} ${rows!.length}`).join(", "));
 if (problems.length) { console.error(problems.join("\n")); process.exitCode = 1; }

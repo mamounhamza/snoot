@@ -119,7 +119,7 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
       {originals.length > 0 && (
         <section aria-labelledby="originals" className="mx-auto w-full max-w-6xl px-4 pt-16 md:px-8 md:pt-24">
           <h2 id="originals" className="text-5xl md:text-7xl">{originals.length === 1 ? "The original" : "The originals"}</h2>
-          <p className="mb-6 mt-3 text-lg text-soft">People call this a dupe of {originals.length === 1 ? "it" : "these"}.</p>
+          <p className="mb-6 mt-3 text-lg text-soft">People compare it to {originals.length === 1 ? "this one" : "these"}.</p>
           <DupeStrip pairs={originals} viewing="dupe" />
         </section>
       )}

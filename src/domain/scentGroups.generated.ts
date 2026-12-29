@@ -1,4 +1,4 @@
-// Written by scripts/merge-research.ts from the notes. Don't edit by hand.
+// Written by scripts/scent-colors.ts from the notes. Don't edit by hand.
 import type { NoteGroup } from "./notes";
 
 /** The two sides of each scent that set it apart, strongest first. */

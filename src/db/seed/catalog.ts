@@ -5,6 +5,7 @@ import { NO_NOTES, type NotePyramid } from "@/domain/notes";
 import additions from "./additions.json" with { type: "json" };
 import dupeRows from "./dupes.json" with { type: "json" };
 import noteRows from "./notes.json" with { type: "json" };
+import popularRows from "./popular.json" with { type: "json" };
 
 interface BaseFragrance {
   slug: string;
@@ -262,11 +263,16 @@ export const baseCatalog: BaseFragrance[] = [
   ]),
 ];
 
+type BaseAndNotes = BaseFragrance & { notes: NotePyramid };
 interface NoteRow extends NotePyramid { slug: string; priceUsd: number | null; sizeMl: number | null; source: string }
 const researched = new Map((noteRows as NoteRow[]).map((row) => [row.slug, row]));
 
-/** The hand-written list, plus what the dupe research added, each with its researched notes and price. */
-export const catalog: SeedFragrance[] = [
+/**
+ * The hand-written list, plus what the dupe research added, each with its researched notes and price.
+ * Then the popular scents from `popular.json`. Their notes are general knowledge that nobody has
+ * checked against a listing, so they have no source link and no price, and the app says so.
+ */
+export const catalog: SeedFragrance[] = [...[
   ...baseCatalog,
   ...(additions as Pick<BaseFragrance, "slug" | "name" | "brand" | "segment" | "concentration">[])
     .map((entry): BaseFragrance => ({ ...entry, families: [], seasons: [], reviewNote: null })),
@@ -279,6 +285,6 @@ export const catalog: SeedFragrance[] = [
     sizeMl: row?.sizeMl ?? null,
     sourceUrl: row?.source ?? null,
   };
-});
+}), ...(popularRows as unknown as BaseAndNotes[]).map((entry) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: null }))];
 
 export const seedDupes = dupeRows as SeedDupe[];

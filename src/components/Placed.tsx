@@ -39,8 +39,8 @@ export function Placed({ scent, ranking, index, list, busy, error, onUndo }: {
         <div className="flood flex min-h-[calc(100dvh-16.5rem)] flex-col overflow-clip" style={{ background: fieldOf(scent.slug) }}>
           {previous && <Neighbor item={previous} beside={scent.slug} rank={rank - 1} score={scoreOf(index - 1)} />}
           <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 md:flex-row md:items-end md:gap-10 md:px-8">
-            <div className="@container relative z-10 flex flex-1 flex-col justify-between gap-6 py-6 md:py-10">
-              <p className="land -ml-[0.04em] font-display leading-[0.76] tracking-[-0.06em]!" style={{ animationDelay: "200ms", fontSize: `clamp(7rem, min(${score.length > 3 ? 47 : 60}cqi, 36dvh), 21rem)` }} data-testid="new-score">{score}</p>
+            <div className="@container relative z-10 flex flex-1 flex-col justify-between gap-6 py-6 md:py-8">
+              <p className="land -ml-[0.04em] font-display leading-[0.76] tracking-[-0.06em]!" style={{ animationDelay: "200ms", fontSize: `clamp(7rem, min(${score.length > 3 ? 47 : 60}cqi, 32dvh), 21rem)` }} data-testid="new-score">{score}</p>
               <div className="land @container w-[64%] md:w-full" style={{ animationDelay: "340ms" }}>
                 <h1 ref={heading} tabIndex={-1} className="leading-[0.92]! outline-none" style={{ fontSize: fitName(scent.name, "min(5.5rem, 11dvh)", 2) }}>
                   {scent.name} <span className="block text-2xl leading-tight tracking-tight md:text-4xl">is number {rank}</span>
@@ -54,7 +54,7 @@ export function Placed({ scent, ranking, index, list, busy, error, onUndo }: {
               </div>
             </div>
             <span className="land absolute -right-14 bottom-0 origin-bottom! md:static md:self-end" style={{ animationDelay: "120ms" }}>
-              <Bottle slug={scent.slug} height={480} className="h-[min(38dvh,20rem)] w-auto md:h-[min(56dvh,34rem)]" />
+              <Bottle slug={scent.slug} height={480} className="h-[min(33dvh,17.5rem)] w-auto md:h-[min(56dvh,34rem)]" />
             </span>
           </div>
           {next && <Neighbor item={next} beside={scent.slug} rank={rank + 1} score={scoreOf(index + 1)} />}

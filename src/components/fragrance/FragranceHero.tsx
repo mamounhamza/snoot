@@ -6,8 +6,9 @@ import { fieldOf } from "@/domain/palette";
 
 /** The whole first screen: one color, one name, one bottle standing on the bottom edge. */
 export function FragranceHero({ scent, children }: { scent: Scent; children: ReactNode }) {
-  // Three or more words stack into a tall block, which has to stay clear of the button below.
-  const largest = scent.name.split(" ").length > 2 ? "9rem" : "12rem";
+  // Many short words stack into a tall block, which has to stay clear of the button below.
+  const words = scent.name.split(" ").length;
+  const largest = words > 4 ? "7rem" : words > 2 ? "9rem" : "12rem";
   return (
     <div style={{ background: fieldOf(scent.slug) }} className="overflow-hidden">
       <div className="relative mx-auto flex h-[max(600px,calc(100svh-150px))] w-full max-w-6xl flex-col px-4 pt-7 md:h-[max(560px,calc(100svh-100px))] md:px-8 md:pt-12">

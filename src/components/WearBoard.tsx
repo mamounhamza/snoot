@@ -46,7 +46,7 @@ function Suggestion({ entries, wears, today }: { entries: CollectionEntry[]; wea
               <h2 className="leading-[0.9]!" style={{ fontSize: fitName(entry.name, "8rem", 2) }}>{entry.name}</h2>
               <p className="mt-2 text-lg md:mt-4 md:text-2xl">{entry.brand}</p>
             </div>
-            <p className="relative z-10 mt-auto w-[48%] pb-4 pt-6 leading-snug md:w-1/3 md:text-xl">{pick.reason}</p>
+            <p className="relative z-10 mt-auto w-[48%] text-balance pb-4 pt-6 leading-snug md:w-1/3 md:text-xl">{pick.reason}</p>
             {/* The buttons turn green once it is worn, which needs white behind it. */}
             <div className="relative z-10 flex flex-col items-start gap-2 pb-5 sm:flex-row [&_.btn]:bg-paper [&_.btn]:px-5 md:pb-10">
               <WearToday slug={entry.slug} days={wears.filter((wear) => wear.fragranceId === entry.fragranceId).map((wear) => wear.wornOn)} />
