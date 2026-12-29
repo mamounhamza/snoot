@@ -1,4 +1,4 @@
-import { and, asc, count, eq, or } from "drizzle-orm";
+import { and, count, eq, or } from "drizzle-orm";
 import { z } from "zod";
 import { fragrance } from "@/db/schema";
 import { CONCENTRATIONS } from "@/domain/labels";
@@ -15,8 +15,34 @@ function visibleTo(userId: string | null) {
   return userId ? or(approved, and(eq(fragrance.submittedBy, userId), eq(fragrance.status, "pending"))) : approved;
 }
 
+/** Alphabetical the way people expect, so "Étoile" sits with the E's. */
+const order = new Intl.Collator("en");
+const byHouse = (a: Fragrance, b: Fragrance) => order.compare(a.brand, b.brand) || order.compare(a.name, b.name);
+
+/**
+ * Almost every page needs the approved list, and reading 1,500 rows takes longer than the rest of the page.
+ * The app itself never changes an approved scent (`npm run submissions` and `npm run setup` do, with the
+ * app stopped), so the list is kept for a few minutes. That also stays right on a shared database.
+ */
+const KEEP_MS = 5 * 60 * 1000;
+const approvedLists = new WeakMap<object, { rows: Promise<Fragrance[]>; readAt: number }>();
+
+function approvedFragrances(db: Db): Promise<Fragrance[]> {
+  const kept = approvedLists.get(db);
+  if (kept && Date.now() - kept.readAt < KEEP_MS) return kept.rows;
+  const rows = db.select().from(fragrance).where(eq(fragrance.status, "approved")).then((found) => found.sort(byHouse));
+  approvedLists.set(db, { rows, readAt: Date.now() });
+  // A failed read must not be remembered.
+  rows.catch(() => approvedLists.delete(db));
+  return rows;
+}
+
 export async function listFragrances(db: Db, userId: string | null): Promise<Fragrance[]> {
-  return db.select().from(fragrance).where(visibleTo(userId)).orderBy(asc(fragrance.brand), asc(fragrance.name));
+  const [approved, mine] = await Promise.all([
+    approvedFragrances(db),
+    userId ? db.select().from(fragrance).where(and(eq(fragrance.submittedBy, userId), eq(fragrance.status, "pending"))) : [],
+  ]);
+  return mine.length > 0 ? [...approved, ...mine].sort(byHouse) : [...approved];
 }
 
 export async function findFragrance(db: Db, slug: string, userId: string | null): Promise<Fragrance | null> {

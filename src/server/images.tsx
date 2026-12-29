@@ -6,12 +6,14 @@ import type { ReactElement } from "react";
 import { SnootMark } from "@/components/icons";
 import { app } from "@/config/app";
 import { BOTTLE_ASPECT } from "@/domain/bottle";
-import { fieldPair, fieldRow } from "@/domain/palette";
+import { fieldOf, fieldPair, fieldRow } from "@/domain/palette";
 import { formatScore } from "@/domain/ranking";
+import type { RecapScent, YearGrid } from "@/domain/wear";
 import { bottleDataUri } from "@/server/bottle";
 
 const INK = "#1d1226";
 const PAPER = "#ffffff";
+const MIST = "#f5f2f8";
 const DISPLAY = "Bodoni Moda";
 const BODY = "Familjen Grotesk";
 
@@ -51,10 +53,10 @@ function Art({ slug, height }: { slug: string; height: number }) {
 }
 
 /** Bodoni, set as large as the longest word and the whole text allow. */
-function Headline({ text, width, lines, max }: { text: string; width: number; lines: number; max: number }) {
+function Headline({ text, width, lines, max, letter = 0.58 }: { text: string; width: number; lines: number; max: number; letter?: number }) {
   // A letter of Bodoni 800 is a little over half as wide as it is tall. Lines never fill completely, hence the 0.85.
   const longest = Math.max(...text.split(" ").map((word) => word.length));
-  const fits = Math.min(width / (longest * 0.58), (width * lines * (lines > 1 ? 0.85 : 1)) / (text.length * 0.53));
+  const fits = Math.min(width / (longest * letter), (width * lines * (lines > 1 ? 0.85 : 1)) / (text.length * 0.53));
   const size = Math.round(Math.max(30, Math.min(max, fits)));
   return <div style={{ display: "flex", width, fontFamily: DISPLAY, fontSize: size, lineHeight: 1, letterSpacing: -size * 0.025, wordBreak: "break-word" }}>{text.replaceAll("'", "’")}</div>;
 }
@@ -145,6 +147,66 @@ export async function topListImage(name: string, entries: TopEntry[], format: "s
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: tall ? 130 : footer, padding: `0 ${pad}px`, fontSize: tall ? 32 : 26 }}>
         <Wordmark size={tall ? 60 : 46} />
         <div style={{ display: "flex" }}>{link ?? "Ranked one choice at a time"}</div>
+      </div>
+    </div>,
+    width, height, true,
+  );
+}
+
+export interface YearPoster { year: number; daysLogged: number; grid: YearGrid; mostWorn: RecapScent & { days: number } }
+
+/** A row per month and a cell per day, in the color of what was worn. Days with nothing logged stay pale. */
+function Quilt({ grid, width, height }: { grid: YearGrid; width: number; height: number }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", width, height, background: PAPER }}>
+      {grid.map((days, month) => (
+        <div key={month} style={{ display: "flex", height: height / 12 }}>
+          {days.map((slugs, day) => (
+            <div key={day} style={{ display: "flex", width: width / 31, height: height / 12, padding: 1 }}>
+              {(slugs.length ? slugs.map(fieldOf) : [MIST]).map((color, i) => <div key={i} style={{ display: "flex", flex: 1, background: color }} />)}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The year poster: the most worn scent, and every logged day. The tall one keeps words clear of the story buttons, like the top five. */
+export async function yearImage(name: string, { year, daysLogged, grid, mostWorn }: YearPoster, format: "story" | "square") {
+  const tall = format === "story";
+  const width = 1080;
+  const height = tall ? 1920 : 1080;
+  const footer = tall ? 230 : 96;
+  const pad = tall ? 64 : 44;
+  const quilt = tall ? { width, height: 480 } : { width: 496, height: height - footer };
+  const main = tall ? { width, height: height - footer - quilt.height } : { width: width - quilt.width, height: height - footer };
+  const owner = drawable(name, "");
+  const whose = owner ? `${owner}'s` : "My";
+  const titleSize = tall ? 176 : 104;
+  const words = tall ? 430 : 270;
+
+  return draw(
+    <div style={{ width, height, display: "flex", flexDirection: "column", background: PAPER, color: INK, fontFamily: BODY }}>
+      <div style={{ display: "flex", flexDirection: tall ? "column" : "row", height: height - footer }}>
+        <div style={{ display: "flex", position: "relative", overflow: "hidden", ...main, background: fieldOf(mostWorn.slug) }}>
+          <div style={{ display: "flex", position: "absolute", right: tall ? -14 : -70, bottom: 0 }}><Art slug={mostWorn.slug} height={tall ? 700 : 500} /></div>
+          <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: pad, top: tall ? 170 : pad }}>
+            <Headline text={whose} width={main.width - 2 * pad} lines={whose.length > 14 ? 2 : 1} max={titleSize} />
+            <Headline text={`${year} in scent`} width={main.width - 2 * pad} lines={1} max={titleSize} />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: pad, bottom: tall ? 56 : 40 }}>
+            <div style={{ display: "flex", fontSize: tall ? 32 : 26 }}>Most worn</div>
+            {/* A narrow box and big letters: names with many wide ones, like Khamrah, need the extra room. */}
+            <div style={{ display: "flex", marginTop: 12 }}><Headline text={drawable(mostWorn.name, "Untitled")} width={words} lines={3} max={tall ? 96 : 60} letter={0.68} /></div>
+            <div style={{ display: "flex", width: words, marginTop: 14, fontSize: tall ? 32 : 26, lineHeight: 1.1 }}>{`${mostWorn.days} of ${daysLogged} logged days`}</div>
+          </div>
+        </div>
+        <Quilt grid={grid} {...quilt} />
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: tall ? 130 : footer, padding: `0 ${pad}px`, fontSize: tall ? 32 : 26 }}>
+        <Wordmark size={tall ? 60 : 46} />
+        <div style={{ display: "flex" }}>From the days I logged</div>
       </div>
     </div>,
     width, height, true,

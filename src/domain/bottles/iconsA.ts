@@ -1,5 +1,5 @@
 import { designerA, sauvage } from "./designerA";
-import { curved, designerB, facet, pair, sides } from "./designerB";
+import { curved, designerB, facet, pair } from "./designerB";
 import { designerC } from "./designerC";
 import {
   BLACK, box, circle, clipped, CRYSTAL, type Drawing, type Drawings, GOLD, INK, IVORY, line, type Material, mirrored, mix, n, oval, paint, PAPER, place,
@@ -85,8 +85,8 @@ const bust = (metal: Material, note?: string) => drawn(() => ({
   front: shape("M8 -204C20 -204 18 -176 26 -164C60 -152 96 -148 96 -100L74 0H40C60 -50 56 -120 20 -146C8 -160 10 -186 8 -204Z", metal.shade, 0.55)
     + shape("M-24 -214Q0 -190 24 -214L18 -186Q0 -178 -18 -190Z", metal.shade, 0.75) + shape("M-14 -232Q-6 -238 0 -234Q6 -238 14 -232Q0 -218 -14 -232Z", metal.shade) + line("M-13 -231Q0 -227 13 -231", darker(metal.shade), 2) + line("M-20 -250V-238", metal.lit, 5)
     + line("M-74 -140Q-38 -150 -9 -132M74 -140Q38 -150 9 -132", metal.shade, 4.5) + line("M-72 -145Q-38 -155 -10 -138", metal.lit, 4) + line("M-14 -186L-5 -138M14 -186L5 -138", metal.shade, 3)
-    + line("M-60 -40Q-58 -10 -30 -8Q-6 -8 -2 -40M60 -40Q58 -10 30 -8Q6 -8 2 -40", metal.shade, 4) + line("M0 -104V-40", metal.shade, 3, 0.8)
-    + shape(oval(-36, -62, 15, 22), metal.lit, 0.45) + shape(oval(-66, -122, 8, 13), metal.lit, 0.6) + shape(oval(30, -62, 9, 16), metal.lit, 0.25),
+    + line("M-1 4Q0 -34 -20 -58M1 4Q0 -34 20 -58", metal.shade, 4) + line("M-68 -70Q-62 -86 -64 -104M68 -70Q62 -86 64 -104", metal.shade, 3.5)
+    + shape(oval(-38, -38, 19, 26), metal.lit, 0.4) + shape(oval(-66, -122, 8, 13), metal.lit, 0.6) + shape(oval(32, -34, 13, 20), metal.lit, 0.22),
   shine: false,
 }), note);
 
@@ -107,14 +107,14 @@ const pebbleColumn = (lacquer: string) => drawn(() => ({
 }));
 
 /** Azzaro Wanted: the cylinder of a revolver. */
-const barrel = (glass: string, metal: Material, note?: string) => drawn(() => ({
+const barrel = (glass: string, metal: Material, ink = lighter(metal.base, 0.6)) => drawn(() => ({
   body: box(62, -176, 0, 9, 7), half: 62, top: -176, glass,
   behind: solid(box(26, -192, -172, 1), BLACK, 26) + solid(box(42, -248, -188, 5, 3), metal, 42) + ribs(42, -240, -198, 7, metal.shade, 0.7) + rect(-42, -196, 84, 3, metal.lit),
   front: rect(46, -176, 16, 176, darker(glass), 0.6) + rect(-62, -176, 124, 16, metal.base) + rect(-62, -162, 124, 3, metal.shade) + rect(-62, -22, 124, 22, metal.base) + rect(-62, -22, 124, 3, metal.lit)
     + [-44, 0, 44].map((x) => shape(polygon([[x - 13, -170, 13], [x + 13, -170, 13], [x + 13, -66, 13], [x - 13, -66, 13]]), metal.shade) + shape(polygon([[x - 10, -170, 10], [x + 13, -170, 13], [x + 13, -69, 12], [x - 10, -69, 11]]), darker(glass, 0.3)) + rect(x - 6, -158, 4, 76, lighter(glass, 0.6), 0.7)).join("")
-    + print(-50, [32, 18], lighter(metal.base, 0.6), 6, 5),
+    + print(-50, [32, 18], ink, 6, 5),
   shine: false,
-}), note);
+}));
 
 /** Bottega Veneta: a round-shouldered carafe with woven leather pressed into its foot. */
 const carafe = (juice: string, leather: string, note?: string) => drawn(() => ({
@@ -147,7 +147,7 @@ const clothed = (cloth: string, pattern: string, cap: Material) => drawn(() => (
   behind: solid(box(20, -188, -168, 1), GOLD, 20) + solid(box(36, -238, -184, 4, 2), cap, 36) + rect(-36, -190, 72, 3, GOLD.base),
   front: pattern + rect(52, -172, 16, 172, INK, 0.12) + `<path d="M-60 -164H60V-8H-60Z" fill="none" stroke="${darker(cloth, 0.5)}" stroke-width="2" stroke-dasharray="6 4"/>` + rect(-34, -106, 68, 34, GOLD.base) + rect(-34, -106, 68, 3, GOLD.lit) + print(-95, [22, 14], "#4a2f10", 4, 5),
   shine: false,
-}));
+}), "The cloth cover is right. The metal plate and cap are from memory.");
 
 /** My Burberry: a horn-look cap from a trench coat and a knot of its cloth at the neck. */
 const trench = (juice: string, cloth: Material, horn: Material, knotted: boolean) => drawn(() => ({
@@ -164,7 +164,7 @@ const seaGlobe = (water: string) => drawn(() => ({
   front: shape("M34 -160C82 -110 66 -30 18 -6H96V-160Z", darker(water, 0.45), 0.5) + shape("M-76 -58Q-40 -76 0 -58T76 -58V0H-76Z", lighter(water, 0.3), 0.35) + print(-88, [30, 18], "#eef6f8", 5, 6),
   over: solid("M-60 -142Q-40 -176 0 -178Q40 -176 60 -142Q30 -160 0 -160Q-30 -160 -60 -142Z", STEEL, 60),
   shine: "M-60 -104V-70",
-}));
+}), "The round sea-colored glass is right. The metal crown is from memory.");
 
 /** Bvlgari Omnia: a ring of glass linked through a ring of metal. */
 const omnia = (juice: string) => drawn(() => ({
@@ -243,15 +243,15 @@ const giulia = designerB["giorgio-armani-acqua-di-gio-edt"], chance = designerA[
 const allureSport = designerA["chanel-allure-homme-sport-edt"], no5 = sample["chanel-no-5-edp"], shoe = designerC["carolina-herrera-good-girl-edp"];
 const homme = designerA["dior-dior-homme-intense-edp"], apple = designerA["dior-hypnotic-poison-edt"], missDior = designerA["dior-miss-dior-edp"];
 
-const seaGlass = (glass: string, frost: string, cap: string, ink: string) =>
-  flanker(giulia, { "#d3e5e3": glass, "#c4e2da": glass, "#eef6f3": frost, "#9fc4c0": darker(glass, 0.2), "#5d7075": ink, "#7d848c": lighter(cap, 0.2), ...swap(paint("#b3b9bf"), paint(cap)) });
+const seaGlass = (glass: string, frost: string, cap: string, ink: string, note?: string) =>
+  flanker(giulia, { "#d3e5e3": glass, "#c4e2da": glass, "#eef6f3": frost, "#9fc4c0": darker(glass, 0.2), "#5d7075": ink, "#7d848c": lighter(cap, 0.2), ...swap(paint("#b3b9bf"), paint(cap)) }, note);
 const round = (juice: string) => flanker(chance, { "#f79bb0": juice, "#e0708c": darker(juice, 0.22) });
 const stiletto = (lacquer: string, heel = GOLD, note?: string) =>
   flanker(shoe, { "#1d2359": lacquer, "#0b0e2c": darker(lacquer, 0.38), "#7d8ae0": lighter(lacquer, 0.65), "#5565c4": lighter(lacquer, 0.38), ...swap(GOLD, heel) }, note);
 const no5Like = (juice: string, cap: Material, metal: Material) => flanker(no5, { "#e8b04a": juice, ...swap(BLACK, cap), ...swap(GOLD, metal) });
 const strawHomme = (juice: string, ink = INK, straw: Dye = {}) => flanker(homme, { "#b5653f": juice, "#d38a5e": lighter(juice, 0.3), "#7c3b2a": darker(juice, 0.3), [PAPER]: ink, ...straw });
-const poison = (glass: string, stopper: Material, collar: Material, ink: string, note?: string) =>
-  flanker(apple, { "#c3132b": glass, "#7d0a20": darker(glass, 0.45), "#e8425a": lighter(glass, 0.35), "#f2c56b": ink, "#5d5566": stopper.shade, "#211a26": stopper.base, "#0f0a13": stopper.shade, ...swap(GOLD, collar) }, note);
+const poison = (glass: string, stopper: Material, collar: Material, ink: string) =>
+  flanker(apple, { "#c3132b": glass, "#7d0a20": darker(glass, 0.45), "#e8425a": lighter(glass, 0.35), "#f2c56b": ink, "#5d5566": stopper.shade, "#211a26": stopper.base, "#0f0a13": stopper.shade, ...swap(GOLD, collar) }, "The apple shape and color are right. The stopper and collar are from memory.");
 const silverBow = (juice: string) => drawn(() => ({ ...dyed(missDior.draw(), { "#f7a9b8": juice, "#e27f98": darker(juice, 0.2), "#ffe9ee": lighter(juice, 0.7) }), over: bow(-160, 48, STEEL, 50) }));
 
 const LIPSTICK = paint("#d01f30");
@@ -278,7 +278,7 @@ export const iconsA: Drawings = {
   "billie-eilish-eilish-no-3-edp": bust(paint("#97222f"), "The bust is right. The red is from memory."),
 
   // Giorgio Armani
-  "giorgio-armani-acqua-di-gio-edp": seaGlass("#cfe0d8", "#e8f2ec", "#5b6467", "#4b5c5c"),
+  "giorgio-armani-acqua-di-gio-edp": seaGlass("#cfe0d8", "#e8f2ec", "#5b6467", "#4b5c5c", "The bottle is right. The gray cap is from memory."),
   "giorgio-armani-acqua-di-gio-profondo-edp": seaGlass("#1f5fa0", "#2f74b8", "#17325c", "#e6eef6"),
   "giorgio-armani-acqua-di-gio-profumo-parfum": seaGlass("#26282c", "#3a3d43", "#1b1c20", "#d5d8dc"),
   "giorgio-armani-si-passione-edp": flanker(designerB["giorgio-armani-si-edp"], { "#fbeeea": "#ee4a4c", "#f3bfae": "#c4161c", "#e8a896": "#8e0c14", [INK]: "#ffffff" }),
@@ -306,7 +306,7 @@ export const iconsA: Drawings = {
   "giorgio-armani-armani-prive-rose-darabie-edp": pebbleColumn("#5c1a22"),
 
   // Azzaro
-  "azzaro-wanted-edt": barrel("#e6d3a0", GOLD),
+  "azzaro-wanted-edt": barrel("#e6d3a0", GOLD, "#6b4310"),
   "azzaro-wanted-by-night-edp": barrel("#5a2a1e", paint("#b5773a")),
   "azzaro-the-most-wanted-edp": barrel("#8a1c1e", paint("#3a3038")),
   "azzaro-the-most-wanted-parfum": barrel("#1c1719", GOLD),
@@ -362,7 +362,7 @@ export const iconsA: Drawings = {
     behind: solid(box(24, -172, -146, 1), GOLD, 24) + solid(box(32, -226, -168, 12, 3), BLACK, 32) + solid(box(35, -180, -166, 4), GOLD, 35),
     front: shape("M30 -150C74 -100 60 -30 18 0H90V-150Z", "#0b080d") + shape(oval(-34, -98, 22, 28), "#4a4351", 0.6) + print(-74, [32, 18], "#dba53a", 5, 6),
     shine: "M-58 -92V-66",
-  })),
+  }), "The round black glass with gold is right. The cap is from memory."),
 
   // Cacharel
   // White opaline milk glass with a painted lily label.
@@ -551,7 +551,7 @@ export const iconsA: Drawings = {
     behind: solid(box(28, -238, -188, 5, 2), paint("#4d5c3a"), 28) + ribs(28, -230, -196, 9, "#2b3520", 0.6),
     front: shape("M44 -150Q64 -80 44 0H80V-160Z", "#8fa87a", 0.4) + print(-92, [32], "#33402a", 9) + print(-76, [18], "#33402a", 4),
     over: rect(-30, -188, 60, 8, "#33402a") + line("M27 -184Q50 -184 46 -206Q42 -226 26 -224", "#33402a", 5),
-  })),
+  }), "The canteen shape is right. The cap's green and its strap are from memory."),
 };
 
 /** A row of round studs. */

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getDb } from "@/db/client";
 import { LABELS, type Label } from "@/domain/labels";
 import { CHOICES, REACTIONS, type Choice, type Reaction } from "@/domain/ranking";
-import { removeItem, saveDetails, setLabel } from "@/server/collection";
+import { addWant, importItems, removeItem, saveDetails, setLabel, undoWant } from "@/server/collection";
 import { UserError } from "@/server/errors";
 import { submitFragrance } from "@/server/fragrances";
 import { importGuestList } from "@/server/guest";
@@ -44,6 +44,18 @@ export async function setLabelAction(slug: string, label: Label) {
 
 export async function removeItemAction(slug: string) {
   return asUser((id) => removeItem(getDb(), id, slugInput.parse(slug)));
+}
+
+export async function addWantAction(slug: string) {
+  return asUser((id) => addWant(getDb(), id, slugInput.parse(slug)));
+}
+
+export async function undoWantAction(slug: string) {
+  return asUser((id) => undoWant(getDb(), id, slugInput.parse(slug)));
+}
+
+export async function importItemsAction(items: unknown) {
+  return asUser((id) => importItems(getDb(), id, items));
 }
 
 export async function saveDetailsAction(slug: string, details: unknown) {
@@ -93,8 +105,8 @@ export async function hideProfileAction() {
   return asUser((id) => hideProfile(getDb(), id));
 }
 
-export async function logWearAction(slug: string, today: string) {
-  return asUser((id) => logWear(getDb(), id, slugInput.parse(slug), today));
+export async function logWearAction(slug: string, wornOn: string) {
+  return asUser((id) => logWear(getDb(), id, slugInput.parse(slug), wornOn));
 }
 
 export async function removeWearAction(slug: string, wornOn: string) {

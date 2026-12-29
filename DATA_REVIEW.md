@@ -223,7 +223,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts` or `popular.json`, c
 | Zimaya Sharaf Blend | Extrait de Parfum | Some shops say Eau de Parfum | `zimaya-sharaf-blend-extrait` |
 | Zoologist Bat | Extrait de Parfum | Reformulated in 2020, so notes differ by version. | `zoologist-bat-extrait` |
 
-## Bottles drawn from a guess (1224)
+## Bottles drawn from a guess (1329)
 
 Every bottle is a drawing from written descriptions and general knowledge. No photo was copied. For these, some part of the bottle (often the cap) could be wrong. Compare them with the real thing before a public launch.
 
@@ -432,6 +432,85 @@ Every bottle is a drawing from written descriptions and general knowledge. No ph
 - Maison Alhambra Jean Lowe Immortel: Color follows the scent it echoes, on the bottle drawn for its sister; its own bottle is not confirmed.
 - Maison Alhambra Kismet Angel: Color follows the scent it echoes, on the bottle drawn for its sister; its own bottle is not confirmed.
 - Maison Alhambra La Rouge Baroque: Color follows the scent it echoes, on the bottle drawn for its sister; its own bottle is not confirmed.
+- Ariana Grande Ari: The cut gem and pom-pom are right. The pom-pom's color is from memory.
+- Ariana Grande Sweet Like Candy: The cut gem and pom-pom are right. The pom-pom's color is from memory.
+- Ariana Grande Moonlight: The cut gem and pom-pom are right. The pom-pom's color is from memory.
+- Ariana Grande Cloud: The sky blue glass in a white cloud is right. The cap is from memory.
+- Ariana Grande Cloud Pink: Drawn as a pink version of Cloud. The exact pinks and the cap are from memory.
+- Ariana Grande Thank U, Next: Drawn from memory of a cracked pink heart. The cap is a guess.
+- Billie Eilish Eilish No. 2: The bust is right. The slate gray was only confirmed by a resale listing.
+- Billie Eilish Eilish No. 3: The bust is right. The red is from memory.
+- Giorgio Armani Acqua di Giò: The bottle is right. The gray cap is from memory.
+- Bottega Veneta Pour Homme: Drawn as the men's version of the woven carafe. The proportions are from memory.
+- Bottega Veneta Knot: The knot clasp on plain glass is right. Its metal color and shape are from memory.
+- Britney Spears Hidden Fantasy: The cherry red ball with pink crystals is right. The gold stopper is from memory.
+- Britney Spears Circus Fantasy: The blue ball with red crystals is right. The gold stopper is from memory.
+- Britney Spears Curious: The blue glass and squeeze bulb are from memory, as are the bulb's color and the charm.
+- Burberry London for Men: The cloth cover is right. The metal plate and cap are from memory.
+- Burberry London for Women: The cloth cover is right. The metal plate and cap are from memory.
+- Bvlgari Aqva Pour Homme: The round sea-colored glass is right. The metal crown is from memory.
+- Bvlgari Aqva Pour Homme Marine: The round sea-colored glass is right. The metal crown is from memory.
+- Bvlgari Omnia Crystalline: The two linked rings are right. How the metal ring is turned is from memory.
+- Bvlgari Omnia Amethyste: The two linked rings are right. How the metal ring is turned is from memory.
+- Bvlgari Omnia Coral: The two linked rings are right. How the metal ring is turned is from memory.
+- Bvlgari Jasmin Noir: The round black glass with gold is right. The cap is from memory.
+- Cacharel Yes I Am: The red lipstick shape is right. The studs and the slanted tip are from memory.
+- Calvin Klein Euphoria: The purple petal shape in silver is right. How the metal wraps around is from memory.
+- Carolina Herrera Good Girl Suprême: The stiletto is right. The dark wine color is a guess.
+- Carolina Herrera Bad Boy: The lightning bolt is right. The gold trim is from memory.
+- Carolina Herrera Bad Boy Cobalt: The cobalt bolt with black lacquer is right. Where the black sits is from memory.
+- Carolina Herrera CH: The red leather wrap is right. The buckle and cap are from memory.
+- Carolina Herrera CH Men: The leather wrap is right. Its color, the buckle and cap are from memory.
+- Cartier L'Envol: The capsule under a dome is right. The cap and base are from memory.
+- Cartier Pasha de Cartier: The grooved cap with a stone and chain is right. The stone color and proportions are from memory.
+- Cartier Déclaration: The arc of metal over clear glass is right. The button and proportions are from memory.
+- Cartier Déclaration d'Un Soir: The arc of metal over clear glass is right. The button and proportions are from memory.
+- Chloé Love Story: The padlock idea, pleats and ribbon are right. The proportions are from memory.
+- Davidoff Cool Water Intense: Drawn as Cool Water in darker blue. The gold print is from memory.
+- Diesel Loverdose: The cut purple heart and black dagger are right. The dagger's angle is from memory.
+- Dior Poison: The apple shape and color are right. The stopper and collar are from memory.
+- Dior Tendre Poison: The apple shape and color are right. The stopper and collar are from memory.
+- Dior Pure Poison: The apple shape and color are right. The stopper and collar are from memory.
+- Dior Midnight Poison: The apple shape and color are right. The stopper and collar are from memory.
+- Dior Poison Girl: The apple shape and color are right. The stopper and collar are from memory.
+- Hugo Boss Hugo Man: The canteen shape is right. The cap's green and its strap are from memory.
+- Dolce & Gabbana The Only One: The rounded block matches The One; the cap color is from memory.
+- Elizabeth Arden Red Door: The door motif, golden juice and red cap are known; the panel layout is from memory.
+- Elizabeth Taylor White Diamonds: The rounded flacon with a jeweled bow is known; stone count and cap are from memory.
+- Estée Lauder Youth-Dew: The nipped amber bottle with a gold bow is known; flute count and cap are from memory.
+- Estée Lauder Modern Muse: The navy bow on a pale block is known; the cap is from memory.
+- Givenchy Ange ou Démon: The faceted smoky pendant is known; the facet layout is from memory.
+- Gucci Mémoire d'une Odeur: The fluted column is known; the label is from memory.
+- Guerlain Jicky: The four-lobed stopper is known; the label is from memory.
+- Hermès Un Jardin en Méditerranée: The carriage lantern with tinted glass is documented; the cap and how the tint fades are from memory.
+- Hermès Un Jardin après la Mousson: The carriage lantern with tinted glass is documented; the cap and how the tint fades are from memory.
+- Hermès Un Jardin sur le Toit: The carriage lantern with tinted glass is documented; the cap and how the tint fades are from memory.
+- Hermès Le Jardin de Monsieur Li: The carriage lantern with tinted glass is documented; the cap and how the tint fades are from memory.
+- Hermès Terre d'Hermès Eau Intense Vétiver: Same bottle as Terre d'Hermès; the green foot is from memory.
+- Issey Miyake L'Eau d'Issey Pour Homme: The tall column with a metal cap is known; the slant of the cap is from memory.
+- Issey Miyake L'Eau d'Issey Pour Homme Intense: The tall column with a metal cap is known; the slant of the cap is from memory.
+- Issey Miyake A Drop d'Issey: The drop shape and milky tint are known; how the cap sits in the tip is from memory.
+- Jean Paul Gaultier Le Male Le Parfum: The dark torso with gold metal is known; how visible the stripes are is from memory.
+- Jean Paul Gaultier Le Beau Paradise Garden: The green torso is known; the leaf color is from memory.
+- Jean Paul Gaultier Scandal Pour Homme: The upturned golden legs are known; the boots are from memory.
+- Jean Paul Gaultier Scandal Pour Homme Le Parfum: The upturned golden legs are known; the boots are from memory.
+- Jimmy Choo Jimmy Choo: The faceted rose glass and python-skin metal cap are known; the number of facets is from memory.
+- Jimmy Choo Blossom: The faceted rose glass and python-skin metal cap are known; the number of facets is from memory.
+- Jimmy Choo Fever: The faceted rose glass and python-skin metal cap are known; the number of facets is from memory.
+- Jimmy Choo I Want Choo: The round flacon and gold cap are known; the gold band is from memory.
+- Jimmy Choo I Want Choo Forever: The round flacon and gold cap are known; the gold band is from memory.
+- John Varvatos John Varvatos: The leather-wrapped flask is known; how far the leather reaches is from memory.
+- John Varvatos Vintage: The leather-wrapped flask is known; how far the leather reaches is from memory.
+- John Varvatos Dark Rebel: The black leather flask is known; the zip is from memory.
+- Juicy Couture Juicy Couture: The square crest bottle is known; the ribbon color is from memory.
+- Juicy Couture Viva La Juicy Gold Couture: The square crest bottle is known; the ribbon color is from memory.
+- Juicy Couture Viva La Juicy Noir: The square crest bottle is known; the ribbon color is from memory.
+- Juicy Couture Viva La Juicy La Fleur: The shared crest bottle is known; the flowers are from memory.
+- Kenzo Kenzo Homme: The curved blue bamboo stalk is known; the leaf relief is from memory.
+- Lancôme Hypnôse Homme: The twisted blue glass is known; the cap is from memory.
+- Lancôme Idôle: The very thin rose-gold rimmed slab is known; the cap is from memory.
+- Loewe Solo Loewe: The wooden cap and plain block are the current house bottle; the glass tint is from memory.
+- Loewe Loewe 7: The wooden cap and plain block are the current house bottle; the dark glass is from memory.
 - Maison Margiela Replica Afternoon Delight: The jar, label and rope neck are the house bottle; the juice tint is from memory.
 - Maison Margiela Replica At the Barber's: The jar, label and rope neck are the house bottle; the juice tint is from memory.
 - Maison Margiela Replica Autumn Vibes: The jar, label and rope neck are the house bottle; the juice tint is from memory.
@@ -449,24 +528,50 @@ Every bottle is a drawing from written descriptions and general knowledge. No ph
 - Maison Margiela Replica When the Rain Stops: The jar, label and rope neck are the house bottle; the juice tint is from memory.
 - Maison Margiela Replica Whispers in the Library: The jar, label and rope neck are the house bottle; the juice tint is from memory.
 - Marc Jacobs Daisy Ever So Fresh: Shares the Eau So Fresh bottle; the exact flower colors are from memory.
-- Marc Jacobs Daisy Wild: One large daisy for a cap; the green tint and bottle outline are from memory.
+- Marc Jacobs Daisy Wild: Light green glass, pink and green daisies and the stems inside are confirmed; the outline is from memory.
 - Marc Jacobs Dot: The red spotted bottle with butterfly wings is right; how the wings sit is from memory.
 - Marc Jacobs Honey: The yellow sister of Dot; how the wings sit is from memory.
+- Marc Jacobs Perfect: The bunch of mismatched charms is right; which charms and colors are from memory.
+- Marc Jacobs Perfect Intense: The bunch of mismatched charms is right; which charms and colors are from memory.
+- Miu Miu L'Eau Bleue: The quilted house bottle is right; the disc color is from memory.
+- Miu Miu Twist: The quilted house bottle is right; the disc color is from memory.
 - Montblanc Legend: Shares the black Legend flask; its darker trim is from memory.
 - Montblanc Legend Night: Shares the Legend flask; the exact night shade is from memory.
 - Moschino Cheap and Chic: The comic-strip lady with her bun is right; the split of her clothes is from memory.
 - Moschino I Love Love: The same lady in orange; the exact clothes are from memory.
 - Mugler Alien Goddess: The golden talisman is right; its outline is borrowed from Alien.
-- Mugler Alien Hypersense: Shares the Alien talisman; the lighter violet is from memory.
+- Mugler Alien Hypersense: Shares the Alien talisman; the color-shifting violet, red and orange is simplified.
 - Mugler Angel: Drawn as the Angel star in paler glass; some editions use a taller comet.
+- Mugler Angel Nova: The uneven faceted star with silver metal is confirmed. The exact lean and collar are from memory.
 - Mugler Angel Muse: The pebble with a star inside is right; the ring and sprayer are from memory.
 - Mugler Aura: The emerald heart is right; the golden fingers are simplified from memory.
 - Mugler Womanity: Pink glass, silver totem and chain are right; the faces are simplified.
+- Narciso Rodriguez For Her: Black interior documented; black cap from memory.
+- Narciso Rodriguez For Her Fleur Musc: Black interior documented; black cap from memory.
+- Narciso Rodriguez For Her Musc Noir: Black interior documented; black cap from memory.
+- Narciso Rodriguez For Her Musc Noir Rose: Black interior documented; black cap from memory.
+- Narciso Rodriguez For Her Pure Musc: Black interior documented; black cap from memory.
+- Narciso Rodriguez For Him: Black interior documented; black cap from memory.
+- Narciso Rodriguez For Him Bleu Noir: Black interior documented; black cap from memory.
 - Nina Ricci Luna: The apple is right; the exact blue and leaf metal are from memory.
 - Oscar de la Renta Oscar: The frosted flower stopper is right; the ribbing is from memory.
+- Prada Paradoxe: Pink triangle, gold pump and black cap are confirmed; the real one leans more than this.
+- Prada Paradoxe Intense: Pink triangle, gold pump and black cap are confirmed; the real one leans more than this.
+- Prada Paradoxe Virtual Flower: Pink triangle, gold pump and black cap are confirmed; the real one leans more than this.
 - Prada Candy Kiss: Drawn in the Candy bottle; the pale strap colors are from memory.
+- Prada L'Homme Intense: Metal front, window and black Saffiano wrap are documented; the cap shape is from memory.
+- Prada L'Homme L'Eau: Metal front, window and black Saffiano wrap are documented; the cap shape is from memory.
 - Prada La Femme: Shares the metal-framed L'Homme bottle; the gold frame is from memory.
-- Rabanne 1 Million Royal: The bar is right; the exact shade is from memory.
+- Prada Luna Rossa: Black velvet base, clear glass and red line are documented; the line's position and the cap are from memory.
+- Prada Luna Rossa Sport: Black velvet base, clear glass and red line are documented; the line's position and the cap are from memory.
+- Prada Luna Rossa Black: Black velvet base, clear glass and red line are documented; the line's position and the cap are from memory.
+- Prada Luna Rossa Ocean: Black velvet base, clear glass and red line are documented; the line's position and the cap are from memory.
+- Rabanne 1 Million Lucky: The bar is right; the paler gold is from memory.
+- Rabanne 1 Million Privé: The bar is right; the brown is from memory.
+- Rabanne 1 Million Elixir: Gold bar with a black triangle is confirmed; where the triangle sits is from memory.
+- Rabanne 1 Million Royal: Gold bar with red accents is confirmed; where the red sits is from memory.
+- Rabanne Olympéa: Round glass with a metal laurel crown; the leaves are simplified from memory.
+- Rabanne Olympéa Legend: Round glass with a metal laurel crown; the leaves are simplified from memory.
 - Ralph Lauren Safari for Men: Cut glass and a silver stopper are right; the pattern is from memory.
 - Kayali Citrus 08: The gem-cut bottle with a jeweled cap is documented; the color of the cap's stone and the exact facets are from memory.
 - Kayali Déjà Vu White Flower 57: The gem-cut bottle with a jeweled cap is documented; the color of the cap's stone and the exact facets are from memory.

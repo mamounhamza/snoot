@@ -102,9 +102,26 @@ export function ribs(half: number, top: number, bottom: number, count: number, c
   return Array.from({ length: count - 1 }, (_, i) => rect(x - half + (i + 1) * step - 1, top, 2, bottom - top, color, opacity)).join("");
 }
 
+/**
+ * Many bottles of one house differ only in the name on the label. So while a bottle is being drawn,
+ * its name sets how long the printed bars are. They only ever get shorter, so they stay on the label.
+ */
+let nameSeed = 0;
+
+export function drawNamed(slug: string, draw: () => Portrait): string {
+  nameSeed = hash(slug);
+  try {
+    return drawPortrait(draw());
+  } finally {
+    nameSeed = 0;
+  }
+}
+
+const nameLength = (line: number) => (nameSeed === 0 ? 1 : 1 - ((nameSeed >>> (line * 7)) % 101) / 480);
+
 /** Bars that stand in for the print on a label. `widths` are half widths, from top to bottom. */
 export function print(y: number, widths: readonly number[], color = INK, thick = 4, gap = 5, x = 0): string {
-  return widths.map((half, i) => rect(x - half, y + i * (thick + gap), 2 * half, i ? Math.max(2, thick - 1.5) : thick, color)).join("");
+  return widths.map((width, i) => [width * nameLength(i), i]).map(([half, i]) => rect(x - half, y + i * (thick + gap), 2 * half, i ? Math.max(2, thick - 1.5) : thick, color)).join("");
 }
 
 export interface Portrait {

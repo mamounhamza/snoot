@@ -1,5 +1,5 @@
 import { type BottleFacts, drawFacts } from "./described";
-import { drawPortrait, type Drawings } from "./kit";
+import { drawNamed, drawPortrait, type Drawings } from "./kit";
 import factRows from "./facts.json" with { type: "json" };
 import { alhambra } from "./alhambra";
 import { designerA } from "./designerA";
@@ -8,6 +8,8 @@ import { designerC } from "./designerC";
 import { gulfA } from "./gulfA";
 import { gulfB } from "./gulfB";
 import { gulfC } from "./gulfC";
+import { iconsA } from "./iconsA";
+import { iconsB } from "./iconsB";
 import { iconsC } from "./iconsC";
 import { iconsD } from "./iconsD";
 import { lattafa } from "./lattafa";
@@ -19,13 +21,13 @@ import { sample } from "./sample";
 
 /** Every bottle that was drawn by hand to resemble the real one. */
 export const drawings: Drawings = {
-  ...alhambra, ...designerA, ...designerB, ...designerC, ...gulfA, ...gulfB, ...gulfC, ...iconsC, ...iconsD, ...lattafa, ...nicheA, ...nicheB, ...nicheC, ...nicheD, ...sample,
+  ...alhambra, ...designerA, ...designerB, ...designerC, ...gulfA, ...gulfB, ...gulfC, ...iconsA, ...iconsB, ...iconsC, ...iconsD, ...lattafa, ...nicheA, ...nicheB, ...nicheC, ...nicheD, ...sample,
 };
 
 const facts = factRows as Record<string, BottleFacts>;
 
 /** The portrait of a known fragrance: its own drawing, or one made from the facts of its bottle. Null when we have neither. */
 export function portraitSvg(slug: string): string | null {
-  if (Object.hasOwn(drawings, slug)) return drawPortrait(drawings[slug].draw());
+  if (Object.hasOwn(drawings, slug)) return drawNamed(slug, drawings[slug].draw);
   return Object.hasOwn(facts, slug) ? drawPortrait(drawFacts(facts[slug], slug)) : null;
 }

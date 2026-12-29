@@ -4,13 +4,16 @@ import Link from "next/link";
 import { useState } from "react";
 import type { CollectionEntry } from "@/domain/collection";
 import { capitalize, OCCASIONS, SEASONS, type Occasion, type Season } from "@/domain/labels";
-import { monthGrid, mostWorn, suggestWear, type WearLog } from "@/domain/wear";
+import { dayName, FIRST_LOG_YEAR, monthGrid, mostWorn, suggestWear, yearGrid, type WearLog } from "@/domain/wear";
 import { fieldOf } from "@/domain/palette";
 import { Bottle } from "./Bottle";
 import { fitName, touchingFields } from "./fit";
 import { ScentName } from "./ScentName";
 import { useToday } from "./useToday";
 import { WearToday } from "./WearToday";
+import { DayPanel } from "./wear/DayPanel";
+import { TurnList } from "./wear/TurnList";
+import { YearQuilt } from "./wear/YearQuilt";
 
 export function WearBoard({ entries, wears }: { entries: CollectionEntry[]; wears: WearLog[] }) {
   const today = useToday();
@@ -23,8 +26,12 @@ export function WearBoard({ entries, wears }: { entries: CollectionEntry[]; wear
       <Suggestion entries={entries} wears={shownWears} today={today} />
       <div className="grid gap-16 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:gap-14">
         <Calendar known={known} wears={shownWears} today={today} />
-        <MostWorn known={known} wears={shownWears} />
+        <div className="grid gap-16">
+          <MostWorn known={known} wears={shownWears} />
+          <YearLink known={known} wears={shownWears} today={today} />
+        </div>
       </div>
+      <TurnList entries={entries} wears={shownWears} today={today} />
     </div>
   );
 }
@@ -85,6 +92,8 @@ const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satur
 function Calendar({ known, wears, today }: { known: Map<string, CollectionEntry>; wears: WearLog[]; today: string }) {
   const [thisYear, thisMonth] = today.split("-").map(Number);
   const [offset, setOffset] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const selected = picked ?? today;
   const first = new Date(Date.UTC(thisYear, thisMonth - 1 + offset, 1));
   const title = first.toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" });
   const byDay = Map.groupBy(wears, (wear) => wear.wornOn);
@@ -92,9 +101,9 @@ function Calendar({ known, wears, today }: { known: Map<string, CollectionEntry>
   return (
     <section aria-labelledby="calendar">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 id="calendar" className="text-4xl md:text-5xl" aria-live="polite">{title}</h2>
+        <h2 id="calendar" className="text-3xl min-[360px]:text-4xl md:text-5xl" aria-live="polite">{title}</h2>
         <div className="flex gap-2">
-          <button type="button" className="tag" aria-label="Previous month" onClick={() => setOffset(offset - 1)}>←</button>
+          <button type="button" className="tag disabled:opacity-40" aria-label="Previous month" disabled={first.getUTCFullYear() === FIRST_LOG_YEAR && first.getUTCMonth() === 0} onClick={() => setOffset(offset - 1)}>←</button>
           <button type="button" className="tag disabled:opacity-40" aria-label="Next month" disabled={offset === 0} onClick={() => setOffset(offset + 1)}>→</button>
         </div>
       </div>
@@ -107,12 +116,7 @@ function Calendar({ known, wears, today }: { known: Map<string, CollectionEntry>
                 const worn = day ? (byDay.get(day) ?? []).map((wear) => known.get(wear.fragranceId)!) : [];
                 return (
                   <td key={day ?? column} className="p-0">
-                    {day && (
-                      <div className={`relative flex h-16 overflow-clip rounded-[14px] md:h-24 ${worn.length ? "" : "bg-mist"} ${day === today ? "ring-[2.5px] ring-ink" : ""}`}>
-                        {worn.length > 0 && <WornDay worn={worn} />}
-                        <span className={`pointer-events-none absolute left-2 top-1 text-[13px] md:text-base ${worn.length || day === today ? "font-semibold" : "text-soft"}`}>{Number(day.slice(8))}</span>
-                      </div>
-                    )}
+                    {day && <DayButton day={day} worn={worn} today={today} selected={day === selected} onPick={() => setPicked(day)} />}
                   </td>
                 );
               })}
@@ -120,20 +124,39 @@ function Calendar({ known, wears, today }: { known: Map<string, CollectionEntry>
           ))}
         </tbody>
       </table>
+      <DayPanel key={selected} day={selected} today={today} shelf={[...known.values()]} wears={wears} reveal={picked !== null} />
     </section>
   );
 }
 
-/** A day takes the color of what was worn, or a stripe of each. */
-function WornDay({ worn }: { worn: CollectionEntry[] }) {
+/** A day takes the color of what was worn, or a stripe of each. Pressing it opens that day below the calendar. */
+function DayButton({ day, worn, today, selected, onPick }: { day: string; worn: CollectionEntry[]; today: string; selected: boolean; onPick: () => void }) {
   const fields = touchingFields(worn.map((entry) => entry.slug));
+  const isFuture = day > today;
   return (
-    <Link href={`/collection/${worn[0].slug}`} className="flex w-full focus-visible:outline-offset-[-3px]" aria-label={`Wore ${worn.map((entry) => entry.name).join(" and ")}`}>
+    <button type="button" disabled={isFuture} aria-pressed={selected} onClick={onPick}
+      aria-label={`${dayName(day, today)}${day === today ? ", today" : ""}: ${worn.length ? worn.map((entry) => entry.name).join(" and ") : "nothing logged"}`}
+      className={`relative flex h-16 w-full overflow-clip rounded-[14px] focus-visible:rounded-[14px] disabled:cursor-default md:h-24 ${worn.length || isFuture ? "" : "bg-mist hover:bg-line"} ${selected ? "ring-[2.5px] ring-ink" : ""}`}>
       {worn.map((entry, index) => (
-        <span key={entry.fragranceId} className="flex min-w-0 flex-1 items-end justify-center overflow-clip" style={{ background: fields[index] }}>
+        <span key={entry.fragranceId} className="flex h-full min-w-0 flex-1 items-end justify-center overflow-clip" style={{ background: fields[index] }}>
           <Bottle slug={entry.slug} height={72} className="h-11 w-auto md:h-18" />
         </span>
       ))}
+      <span className={`absolute left-1 top-1 rounded-full px-1.5 text-[13px] md:text-base ${day === today ? "bg-ink font-semibold text-paper" : worn.length ? "font-semibold" : "text-soft"}`}>{Number(day.slice(8))}</span>
+    </button>
+  );
+}
+
+function YearLink({ known, wears, today }: { known: Map<string, CollectionEntry>; wears: WearLog[]; today: string }) {
+  const [thisYear, month] = today.split("-").map(Number);
+  // In January, the year people want to look back on is the one that just ended.
+  const lastYear = String(thisYear - 1);
+  const year = month === 1 && wears.some((wear) => wear.wornOn.startsWith(lastYear)) ? thisYear - 1 : thisYear;
+  if (wears.length === 0) return null;
+  return (
+    <Link href={`/wear/year/${year}`} className="group block">
+      <YearQuilt grid={yearGrid(year, wears, new Map([...known].map(([id, entry]) => [id, entry.slug])))} className="h-40" />
+      <span className="mt-3 block font-display text-3xl leading-none underline-offset-4 group-hover:underline md:text-4xl">Your {year} in scent</span>
     </Link>
   );
 }

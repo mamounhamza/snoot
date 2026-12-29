@@ -189,12 +189,12 @@ describe("export", () => {
 });
 
 describe("wear log", () => {
-  it("counts once a day and rejects other dates", async () => {
+  it("counts once a day and rejects the future", async () => {
     await setLabel(db, me, A, "sample");
     await logWear(db, me, A, "2026-06-15", "2026-06-15");
     await logWear(db, me, A, "2026-06-15", "2026-06-15");
     expect(await listWears(db, me)).toHaveLength(1);
-    await expect(logWear(db, me, A, "2026-06-10", "2026-06-15")).rejects.toThrow("Check the date");
+    await expect(logWear(db, me, A, "2026-06-20", "2026-06-15")).rejects.toThrow("Check the date");
     await expect(logWear(db, me, B, "2026-06-15", "2026-06-15")).rejects.toThrow("Add this fragrance");
   });
 });
