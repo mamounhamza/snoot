@@ -2,6 +2,12 @@
 
 Log your fragrances, rank them by choosing between two at a time, find cheaper scents people compare to expensive ones, and ask Nez for a recommendation in plain words.
 
+| Your shelf | Ranking | Dupe finder | Nez |
+|---|---|---|---|
+| ![A collection page with Shalimar ranked first at 10.0](docs/shelf.png) | ![Two bottles side by side under the question "Which do you like more?"](docs/ranking.png) | ![Baccarat Rouge 540 at about $360 next to a dupe at about $20](docs/dupes.png) | ![Nez answering "A dupe for Oud Wood under $50" with three scents](docs/nez.png) |
+
+The shelf in these pictures is made-up demo data. Bottles are drawn in code, not copied from brand photos.
+
 The name is set in `src/config/app.ts`.
 
 ## Run it
