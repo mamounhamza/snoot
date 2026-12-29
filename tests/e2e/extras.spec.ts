@@ -83,3 +83,25 @@ test("main screens pass an accessibility scan", async ({ page }) => {
   await addAndRank(page, "khamrah", "Khamrah");
   for (const path of ["/collection", "/collection?view=shelf", "/collection/creed-aventus-edp", "/rank/chanel-no-5-edp", "/add", "/submit", "/matchups", "/matchups/creed-aventus-edp-vs-lattafa-khamrah-edp", "/fragrances", "/fragrances/creed-aventus-edp", "/share", "/wear", "/taste", "/settings"]) await scan(path);
 });
+
+test("pages don't jump while they load", async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = window as unknown as { jumped: number };
+    seen.jumped = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!entry.hadRecentInput) seen.jumped += entry.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await signUp(page);
+  await addAndRank(page, "aventus", "Aventus");
+  const check = async (paths: string[]) => {
+    for (const path of paths) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      // Google's limit for "good" is 0.1.
+      expect(await page.evaluate(() => (window as unknown as { jumped: number }).jumped), path).toBeLessThan(0.1);
+    }
+  };
+  await check(["/collection", "/collection/creed-aventus-edp", "/add", "/wear", "/matchups", "/settings"]);
+  await page.context().clearCookies();
+  await check(["/", "/try", "/find", "/ask", "/dupes", "/fragrances", "/fragrances/versace-eros-edt"]);
+});

@@ -125,7 +125,7 @@ test("a real bottle photo is credited on its page and in the credits", async ({ 
   await expect(page.getByRole("link", { name: "Versace Eros" })).toBeVisible();
   await expect(page.getByText("by Benny191")).toBeVisible();
   // A picture that can't be read has no natural size.
-  const image = page.locator('img[src="/bottles/versace-eros-edt.svg"]');
+  const image = page.locator('img[src="/bottles/versace-eros-edt.svg?small"]');
   await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await accessible(page, "/credits");

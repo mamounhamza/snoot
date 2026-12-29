@@ -16,8 +16,8 @@ import { ScentName, type Scent } from "./ScentName";
 import { SearchList } from "./SearchList";
 
 export function GuestTry({ scents }: { scents: Scent[] }) {
-  const progress = useGuest();
-  if (!progress) return <p role="status" className="waiting py-24 text-center text-soft">Setting up your shelf</p>;
+  // The server can't know the saved progress, so it draws the first step. That is right for new visitors, and nothing jumps.
+  const progress = useGuest() ?? NO_PROGRESS;
 
   const bySlug = new Map(scents.map((scent) => [scent.slug, scent]));
   // An entry can leave the catalog while a visitor's list still mentions it.

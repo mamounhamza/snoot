@@ -46,8 +46,8 @@
   "license": "CC BY-SA 3.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
   "source": "https://commons.wikimedia.org/wiki/File:Guerlain_vetiver.jpg",
-  "width": 650,
-  "height": 1000
+  "width": 546,
+  "height": 840
  },
  {
   "slug": "hermes-terre-dhermes-parfum",
@@ -56,8 +56,8 @@
   "license": "CC BY-SA 3.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Terre_d%E2%80%99Herm%C3%A8s_(cropped).JPG",
-  "width": 663,
-  "height": 1000
+  "width": 557,
+  "height": 840
  },
  {
   "slug": "rabanne-1-million-edt",
@@ -66,8 +66,8 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:2023_Woda_toaletowa_Paco_Rabanne_1_Million.jpg",
-  "width": 380,
-  "height": 1000
+  "width": 320,
+  "height": 840
  },
  {
   "slug": "versace-eros-edt",
@@ -76,7 +76,7 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:VersaceEros121.jpg",
-  "width": 702,
-  "height": 1000
+  "width": 590,
+  "height": 840
  }
 ]

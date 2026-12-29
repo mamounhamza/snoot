@@ -19,13 +19,16 @@ describe("the bottle photos", () => {
     }
   });
   it("never include a file nobody is credited for", () => {
-    expect(readdirSync("assets/photos").sort()).toEqual(bottlePhotos.map(({ slug }) => `${slug}.webp`).sort());
+    const files = bottlePhotos.map(({ slug }) => `${slug}.webp`).sort();
+    expect(readdirSync("assets/photos").filter((name) => name !== "small").sort()).toEqual(files);
+    expect(readdirSync("assets/photos/small").sort()).toEqual(files);
     expect(new Set(bottlePhotos.map(({ slug }) => slug)).size).toBe(bottlePhotos.length);
   });
   it("replace the drawing on the site, but never in shared images", () => {
     for (const { slug } of bottlePhotos) {
       expect(existsSync(`assets/photos/${slug}.webp`)).toBe(true);
       expect(bottleSvg(slug)).toContain("data:image/webp;base64,");
+      expect(bottleSvg(slug, true).length).toBeLessThan(bottleSvg(slug).length);
       expect(bottleDataUri(slug)).not.toContain("webp");
     }
     expect(photoOf("dior-sauvage-edt")).toBeUndefined();
