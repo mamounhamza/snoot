@@ -8,6 +8,7 @@ import { NoteBands } from "@/components/fragrance/NoteBands";
 import { OnYourShelf } from "@/components/fragrance/OnYourShelf";
 import { ScentTile } from "@/components/fragrance/ScentTile";
 import { hasUncheckedNotes, joinWords } from "@/components/fragrance/words";
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { MatchupRow } from "@/components/MatchupRow";
 import { affiliateLinksFor } from "@/config/affiliates";
 import { getDb } from "@/db/client";
@@ -136,6 +137,7 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
               <div key={term} className="flex justify-between gap-6 border-b border-line py-4"><dt className="text-soft">{term}</dt><dd className="text-right font-semibold">{value}</dd></div>
             ))}
           </dl>
+          <PhotoCredit slug={fragrance.slug} />
           {fragrance.needsReview && <p className="mt-3 text-sm text-soft">We’re still checking some of these details.</p>}
         </div>
       </section>

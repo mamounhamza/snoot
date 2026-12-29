@@ -15,6 +15,7 @@ const HEIGHT = 270;
 
 /** Width divided by height. The drawing is cropped so every bottle stands exactly on its bottom edge. */
 export const BOTTLE_ASPECT = WIDTH / HEIGHT;
+export { WIDTH as BOTTLE_WIDTH, HEIGHT as BOTTLE_HEIGHT };
 
 const INK = "#1d1226";
 

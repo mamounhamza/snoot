@@ -112,3 +112,17 @@ test("cost per wear appears after three wears and a price", async ({ page }) => 
   await expect(cost).toContainText("3 wears");
   await accessible(page, "/collection/[slug]");
 });
+
+test("a real bottle photo is credited on its page and in the credits", async ({ page }) => {
+  await page.goto("/fragrances/versace-eros-edt");
+  await expect(page.getByRole("link", { name: "CC BY-SA 4.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by-sa/4.0");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Photo credits" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Photo credits");
+  await expect(page.getByRole("link", { name: "Versace Eros" })).toBeVisible();
+  await expect(page.getByText("by Benny191")).toBeVisible();
+  // A picture that can't be read has no natural size.
+  const image = page.locator('img[src="/bottles/versace-eros-edt.svg"]');
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await accessible(page, "/credits");
+});

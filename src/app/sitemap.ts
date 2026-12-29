@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [fragrances, matchups, dupes] = await Promise.all([listFragrances(getDb(), null), decidedMatchups(getDb()), listDupes(getDb())]);
   return [
-    "/", "/find", "/dupes", "/ask", "/fragrances", "/houses", "/matchups",
+    "/", "/find", "/dupes", "/ask", "/fragrances", "/houses", "/matchups", "/credits",
     ...new Set(dupes.map(({ original }) => `/dupes/${original.slug}`)),
     ...fragrances.map(({ slug }) => `/fragrances/${slug}`),
     ...listHouses(fragrances).map(({ slug }) => `/houses/${slug}`),

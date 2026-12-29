@@ -225,7 +225,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts` or `popular.json`, c
 
 ## Bottles drawn from a guess (1329)
 
-Every bottle is a drawing from written descriptions and general knowledge. No photo was copied. For these, some part of the bottle (often the cap) could be wrong. Compare them with the real thing before a public launch.
+Eight bottles are openly licensed photos, listed on the credits page. Every other bottle is a drawing from written descriptions and general knowledge. For these, some part of the bottle (often the cap) could be wrong. Compare them with the real thing before a public launch.
 
 ### Drawn one by one
 

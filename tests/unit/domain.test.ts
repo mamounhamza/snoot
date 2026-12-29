@@ -137,7 +137,8 @@ describe("bottles", () => {
     expect(bottleSvg("dior-sauvage-edt")).toBe(bottleSvg("dior-sauvage-edt"));
     const drawings = new Set(catalog.map((item) => bottleSvg(item.slug)));
     expect(drawings.size).toBe(catalog.length);
-    for (const drawing of drawings) expect(drawing).not.toMatch(/NaN|undefined/);
+    // The encoded bytes of a photo can spell "NaN" by chance. Everything around them is still checked.
+    for (const drawing of drawings) expect(drawing.replace(/data:image\/webp;base64,[A-Za-z0-9+/=]+/, "")).not.toMatch(/NaN|undefined/);
   });
 });
 
