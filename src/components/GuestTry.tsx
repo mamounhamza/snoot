@@ -5,7 +5,7 @@ import { GUEST_LIMIT } from "@/config/app";
 import type { Label } from "@/domain/labels";
 import { guestGroups, NO_PROGRESS, settle, stepBack, type GuestProgress } from "@/domain/guest";
 import { flattenGroups, formatScore, replay, type Choice, type Reaction } from "@/domain/ranking";
-import { Bottle } from "./Bottle";
+import { Bottle, Swatch } from "./Bottle";
 import { Duel, Notches } from "./Duel";
 import { saveGuest, useGuest } from "./guestStore";
 import { UndoIcon } from "./icons";
@@ -15,7 +15,7 @@ import { SearchList } from "./SearchList";
 
 export function GuestTry({ scents }: { scents: Scent[] }) {
   const progress = useGuest();
-  if (!progress) return <p role="status" className="waiting py-24 text-center text-smoke">Setting up your shelf</p>;
+  if (!progress) return <p role="status" className="waiting py-24 text-center text-soft">Setting up your shelf</p>;
 
   const bySlug = new Map(scents.map((scent) => [scent.slug, scent]));
   // An entry can leave the catalog while a visitor's list still mentions it.
@@ -35,19 +35,19 @@ function PickThree({ scents, progress }: { scents: Scent[]; progress: GuestProgr
   return (
     <div>
       <h1 className="text-4xl">Pick three you know</h1>
-      <p className="mb-5 mt-3 text-smoke">Ones you own, or have smelled well enough to have an opinion.</p>
+      <p className="mb-5 mt-3 text-soft">Ones you own, or have smelled well enough to have an opinion.</p>
       <Notches done={progress.picks.length} total={GUEST_LIMIT} label={`${progress.picks.length} of ${GUEST_LIMIT} picked`} />
       <div className="mt-3">
         <SearchList scents={scents} renderEmpty={(query) => (
-          <p className="py-10 text-center text-smoke">Nothing matches “{query}”. Try the brand name instead.</p>
+          <p className="py-10 text-center text-soft">Nothing matches “{query}”. Try the brand name instead.</p>
         )} renderRow={(scent) => {
           const picked = progress.picks.includes(scent.slug);
           return (
             <button type="button" aria-pressed={picked} onClick={() => toggle(scent.slug)}
-              className={`flex min-h-20 w-full items-center gap-4 px-1 text-left hover:bg-alcove ${picked ? "bg-alcove" : ""}`}>
-              <Bottle slug={scent.slug} height={64} />
+              className={`flex min-h-20 w-full items-center gap-4 px-1 text-left hover:bg-mist ${picked ? "bg-mist" : ""}`}>
+              <Swatch slug={scent.slug} size={68} />
               <span className="flex-1"><ScentName scent={scent} /></span>
-              <span className={picked ? "text-lamp" : "text-smoke"}>{picked ? "Picked" : "Pick"}</span>
+              <span className={picked ? "text-pop" : "text-soft"}>{picked ? "Picked" : "Pick"}</span>
             </button>
           );
         }} />
@@ -70,7 +70,7 @@ function RankPicks({ progress, bySlug }: { progress: GuestProgress; bySlug: Map<
     <div className="grid gap-6">
       <div>
         <Notches done={progress.done.length} total={GUEST_LIMIT} label={place} />
-        <p className="text-center text-sm text-smoke">{place}</p>
+        <p className="text-center text-sm text-soft">{place}</p>
       </div>
       {step?.status === "comparing" ? (
         <Duel key={`${scent.slug}-${choices.length}`} question="Which do you like more?" left={scent} right={bySlug.get(group[step.opponentIndex])!} leftNote="Ranking now"
@@ -84,7 +84,7 @@ function RankPicks({ progress, bySlug }: { progress: GuestProgress; bySlug: Map<
             <Bottle slug={scent.slug} height={132} />
             <div>
               <h1 className="text-3xl">{scent.name}</h1>
-              <p className="mt-1 text-smoke">{scent.brand}{scent.concentration && `, ${scent.concentration}`}</p>
+              <p className="mt-1 text-soft">{scent.brand}{scent.concentration && `, ${scent.concentration}`}</p>
             </div>
           </div>
           <section aria-labelledby="have" className="grid gap-3">
@@ -109,7 +109,7 @@ function GuestResult({ progress, bySlug }: { progress: GuestProgress; bySlug: Ma
   return (
     <div className="rise">
       <h1 className="text-4xl">Your first three</h1>
-      <p className="mt-3 text-smoke">Scores move as your list grows. Save it and keep going.</p>
+      <p className="mt-3 text-soft">Scores move as your list grows. Save it and keep going.</p>
       <ol className="mt-8">
         {list.map((entry) => {
           const scent = bySlug.get(entry.id)!;
@@ -118,15 +118,14 @@ function GuestResult({ progress, bySlug }: { progress: GuestProgress; bySlug: Ma
               <div className="flex items-end gap-4 px-2 pt-6">
                 <span className={entry.rank === 1 ? "lit" : ""}><Bottle slug={scent.slug} height={entry.rank === 1 ? 128 : 96} /></span>
                 <span className="flex-1 self-center"><ScentName scent={scent} size="font-display text-xl" /></span>
-                <span className="self-center font-display text-4xl font-semibold text-lamp">{formatScore(entry.score)}</span>
+                <span className="self-center font-display text-4xl font-semibold text-pop">{formatScore(entry.score)}</span>
               </div>
-              <div className="plank" aria-hidden="true" />
             </li>
           );
         })}
       </ol>
       <div className="mt-10 grid gap-3">
-        <Link href="/sign-up" className="btn btn-lamp">Save my list</Link>
+        <Link href="/sign-up" className="btn btn-main">Save my list</Link>
         <button type="button" onClick={() => saveGuest(null)} className="btn btn-line">Start over</button>
       </div>
     </div>

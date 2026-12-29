@@ -47,20 +47,19 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6">
       <div className="text-center"><Bottle slug={fragrance.slug} height={230} className="mx-auto" /></div>
-      <div className="plank" aria-hidden="true" />
       <h1 className="mt-8 text-4xl sm:text-5xl">{fragrance.name}</h1>
-      <p className="mt-2 text-lg text-smoke">{fragrance.brand}</p>
+      <p className="mt-2 text-lg text-soft">{fragrance.brand}</p>
       <div className="mt-6">
         {item
           ? <Link href={`/collection/${fragrance.slug}`} className="btn btn-line">{LABEL_TEXT[item.label]}, open in your collection</Link>
-          : <Link href={user ? `/rank/${fragrance.slug}` : "/try"} className="btn btn-lamp">{user ? "Add to my collection" : "Start ranking"}</Link>}
+          : <Link href={user ? `/rank/${fragrance.slug}` : "/try"} className="btn btn-main">{user ? "Add to my collection" : "Start ranking"}</Link>}
       </div>
-      <dl className="mt-8 border-t border-plank">
+      <dl className="mt-8 border-t border-line">
         {facts.map(([term, value]) => (
-          <div key={term} className="flex justify-between gap-6 border-b border-plank py-3"><dt className="text-smoke">{term}</dt><dd className="text-right">{value}</dd></div>
+          <div key={term} className="flex justify-between gap-6 border-b border-line py-3"><dt className="text-soft">{term}</dt><dd className="text-right">{value}</dd></div>
         ))}
       </dl>
-      {fragrance.needsReview && <p className="mt-3 text-sm text-smoke">We’re still checking some of these details.</p>}
+      {fragrance.needsReview && <p className="mt-3 text-sm text-soft">We’re still checking some of these details.</p>}
       {shops.length > 0 && (
         <section aria-labelledby="shops" className="mt-10">
           <h2 id="shops" className="mb-3 text-2xl">Where to buy</h2>
@@ -68,7 +67,7 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
             {shops.map((shop) => (
               <li key={shop.url} className="flex flex-wrap items-center gap-x-3">
                 <a href={shop.url} rel="sponsored nofollow noopener" target="_blank" className="link">{shop.retailer}</a>
-                <span className="text-sm text-smoke">We may earn a commission</span>
+                <span className="text-sm text-soft">We may earn a commission</span>
               </li>
             ))}
           </ul>
@@ -76,8 +75,8 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
       )}
       <section aria-labelledby="matchups" className="mt-12">
         <h2 id="matchups" className="mb-3 text-2xl">Matchups</h2>
-        {decided.length === 0 && <p className="mb-4 text-smoke">Not enough votes yet for a result.</p>}
-        <ul className="divide-y divide-plank border-y border-plank">
+        {decided.length === 0 && <p className="mb-4 text-soft">Not enough votes yet for a result.</p>}
+        <ul className="divide-y divide-line border-y border-line">
           {decided.map((matchup) => <MatchupRow key={`${matchup.a.slug}-${matchup.b.slug}`} {...matchup} />)}
           {similar.map((other) => <MatchupRow key={other.slug} a={fragrance} b={other} result={null} />)}
         </ul>

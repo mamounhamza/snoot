@@ -2,8 +2,8 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import type { PGlite } from "@electric-sql/pglite";
 import type { Database } from "./client";
-import { catalog } from "./seed/catalog";
-import { fragrance } from "./schema";
+import { catalog, seedDupes } from "./seed/catalog";
+import { dupe, fragrance } from "./schema";
 
 export async function runMigrations(client: PGlite) {
   await migrate(drizzle(client), { migrationsFolder: "drizzle" });
@@ -17,4 +17,12 @@ export async function seedCatalog(db: Database) {
       .values({ id: `cat_${entry.slug}`, ...values })
       .onConflictDoUpdate({ target: fragrance.slug, set: values });
   }
+
+  // Replaced as a whole, so a pair removed from the seed also leaves the site.
+  await db.transaction(async (tx) => {
+    await tx.delete(dupe);
+    for (const { original, dupe: copy, ...rest } of seedDupes) {
+      await tx.insert(dupe).values({ originalId: `cat_${original}`, dupeId: `cat_${copy}`, ...rest });
+    }
+  });
 }

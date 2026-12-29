@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Bottle } from "@/components/Bottle";
+import { Swatch } from "@/components/Bottle";
 import { Page } from "@/components/Page";
 import { getDb } from "@/db/client";
 import { compareLists, type SharedEntry } from "@/domain/compareLists";
@@ -35,16 +35,16 @@ function Rows({ title, empty, rows, names }: { title: string; empty: string; row
   return (
     <section>
       <h2 className="mb-3 text-2xl">{title}</h2>
-      {rows.length === 0 ? <p className="border-y border-plank py-5 text-smoke">{empty}</p> : (
-        <ul className="divide-y divide-plank border-y border-plank">
+      {rows.length === 0 ? <p className="border-y border-line py-5 text-soft">{empty}</p> : (
+        <ul className="divide-y divide-line border-y border-line">
           {rows.map((row) => (
             <li key={row.slug} className="flex min-h-22 items-center gap-3 py-2">
-              <Bottle slug={row.slug} height={64} />
-              <Link href={`/fragrances/${row.slug}`} className="min-w-0 flex-1"><span className="block font-semibold">{row.name}</span><span className="text-sm text-smoke">{row.brand}</span></Link>
+              <Swatch slug={row.slug} size={68} />
+              <Link href={`/fragrances/${row.slug}`} className="min-w-0 flex-1"><span className="block font-semibold">{row.name}</span><span className="text-sm text-soft">{row.brand}</span></Link>
               {[row.mine, row.theirs].map((score, index) => (
                 <span key={index} className="w-18 text-center">
-                  <span className={`block font-display text-2xl font-semibold ${score >= Math.max(row.mine, row.theirs) ? "text-lamp" : "text-smoke"}`}>{formatScore(score)}</span>
-                  <span className="block truncate text-[13px] text-smoke">{names[index]}</span>
+                  <span className={`block font-display text-2xl font-semibold ${score >= Math.max(row.mine, row.theirs) ? "text-pop" : "text-soft"}`}>{formatScore(score)}</span>
+                  <span className="block truncate text-[13px] text-soft">{names[index]}</span>
                 </span>
               ))}
             </li>

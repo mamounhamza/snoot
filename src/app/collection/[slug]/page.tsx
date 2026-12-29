@@ -29,17 +29,16 @@ export default async function ItemPage({ params }: PageProps<"/collection/[slug]
         <span className={entry.rank === 1 ? "lit" : ""}><Bottle slug={slug} height={190} /></span>
         {entry.score !== null && (
           <p className="pb-6">
-            <span className="block font-display text-6xl font-semibold text-lamp">{formatScore(entry.score)}</span>
-            <span className="text-smoke">Number {entry.rank}. {REACTION_TEXT[entry.reaction!]}.</span>
+            <span className="block font-display text-6xl font-semibold text-pop">{formatScore(entry.score)}</span>
+            <span className="text-soft">Number {entry.rank}. {REACTION_TEXT[entry.reaction!]}.</span>
           </p>
         )}
       </div>
-      <div className="plank" aria-hidden="true" />
       <h1 className="mt-7 text-4xl">{fragrance.name}</h1>
-      <p className="mt-2 text-smoke">{fragrance.brand}{fragrance.concentration && `, ${fragrance.concentration}`}</p>
+      <p className="mt-2 text-soft">{fragrance.brand}{fragrance.concentration && `, ${fragrance.concentration}`}</p>
       {fragrance.status === "approved"
         ? <Link href={`/fragrances/${slug}`} className="link">What owners say</Link>
-        : <p className="mt-3 text-patina">Waiting for review. Only you can see this fragrance.</p>}
+        : <p className="mt-3 text-leaf">Waiting for review. Only you can see this fragrance.</p>}
       {canBeRanked(item.label) && (
         <div className="mt-5">
           <WearToday slug={slug} days={(await listWears(getDb(), user.id)).filter((wear) => wear.fragranceId === fragrance.id).map((wear) => wear.wornOn)} />

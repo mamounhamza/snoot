@@ -17,3 +17,4 @@ export const WearIcon = icon(<><path d="M4 7h16v13H4zM4 11h16M8 4v4M16 4v4" /><p
 export const AccountIcon = icon(<><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5" /></>);
 export const SearchIcon = icon(<><circle cx="11" cy="11" r="6" /><path d="m16 16 4.5 4.5" /></>);
 export const UndoIcon = icon(<path d="M9 7 4 12l5 5M4.5 12H15a5 5 0 0 1 0 10h-2" transform="translate(0 -3)" />);
+export const FindIcon = icon(<><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>);

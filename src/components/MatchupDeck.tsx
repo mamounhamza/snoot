@@ -63,8 +63,8 @@ export function MatchupDeck({ deck }: { deck: Pair[] }) {
       ) : (
         <div className="rise grid justify-items-center gap-5 py-12 text-center">
           <h2 className="text-4xl">{votes === 0 ? "That’s all of them" : `${votes} ${votes === 1 ? "vote" : "votes"} cast`}</h2>
-          <p className="max-w-sm text-smoke">Your votes count for as long as you own both fragrances.</p>
-          <button type="button" onClick={dealAgain} disabled={dealing} className="btn btn-lamp">{dealing ? "Dealing" : "Deal another round"}</button>
+          <p className="max-w-sm text-soft">Your votes count for as long as you own both fragrances.</p>
+          <button type="button" onClick={dealAgain} disabled={dealing} className="btn btn-main">{dealing ? "Dealing" : "Deal another round"}</button>
         </div>
       )}
       <div aria-live="polite" className="min-h-24">

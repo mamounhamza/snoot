@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Bottle } from "@/components/Bottle";
+import { Swatch } from "@/components/Bottle";
 import { EmptyShelf, Page } from "@/components/Page";
 import { REACTION_COLOR } from "@/components/reactionColor";
 import { ScentName } from "@/components/ScentName";
@@ -31,16 +31,16 @@ export default async function ProfilePage({ params }: PageProps<"/u/[handle]">) 
     <Page title={`${profile.name}’s fragrances`} intro={`${profile.entries.length} ranked`}
       action={isMine ? <Link href="/settings" className="link">Change who sees this</Link>
         : own?.isPublic ? <Link href={`/u/${own.handle}/with/${profile.handle}`} className="btn btn-line">Compare with mine</Link>
-        : !user ? <Link href="/try" className="btn btn-lamp">Rank yours</Link> : null}>
+        : !user ? <Link href="/try" className="btn btn-main">Rank yours</Link> : null}>
       {profile.entries.length === 0 ? <EmptyShelf title="Nothing ranked yet"><p>Check back later.</p></EmptyShelf> : (
-        <ol className="divide-y divide-plank border-y border-plank">
+        <ol className="divide-y divide-line border-y border-line">
           {profile.entries.map((entry) => (
             <li key={entry.slug}>
-              <Link href={`/fragrances/${entry.slug}`} prefetch={false} className="flex min-h-22 items-center gap-3 py-2 hover:bg-alcove">
-                <span className="w-7 text-right font-display text-lg font-semibold text-smoke">{entry.rank}</span>
-                <Bottle slug={entry.slug} height={68} />
+              <Link href={`/fragrances/${entry.slug}`} prefetch={false} className="flex min-h-22 items-center gap-3 py-2 hover:bg-mist">
+                <span className="w-7 text-right font-display text-lg font-semibold text-soft">{entry.rank}</span>
+                <Swatch slug={entry.slug} size={68} />
                 <span className="min-w-0 flex-1"><ScentName scent={entry} /></span>
-                <span className={`pr-2 font-display text-3xl font-semibold ${REACTION_COLOR[entry.reaction]}`}><span className="sr-only">Score </span>{formatScore(entry.score)}</span>
+                <span className={`pr-2 font-display text-3xl ${REACTION_COLOR[entry.reaction]}`}><span className="sr-only">Score </span>{formatScore(entry.score)}</span>
               </Link>
             </li>
           ))}

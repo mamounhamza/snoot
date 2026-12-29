@@ -1,12 +1,14 @@
-/** Empty places on a shelf, so the page keeps its shape while it loads. */
+/** Two plain colors, so the page keeps its shape while it loads. */
 export function LoadingShelf() {
   return (
-    <div role="status" className="mx-auto w-full max-w-2xl px-4 pt-14">
+    <div role="status" className="mx-auto w-full max-w-3xl px-4 pt-12">
       <span className="sr-only">Loading</span>
-      <div className="waiting flex items-end justify-around">
-        {[110, 150, 124].map((height) => <span key={height} style={{ height }} className="w-16 bg-alcove" />)}
+      <div className="waiting grid gap-4">
+        <span className="h-14 w-2/3 rounded-[14px] bg-mist" />
+        <span className="h-56 rounded-[28px] bg-mist" />
+        <span className="h-16 rounded-[14px] bg-mist" />
+        <span className="h-16 rounded-[14px] bg-mist" />
       </div>
-      <div className="plank" />
     </div>
   );
 }

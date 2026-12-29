@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SEGMENTS, SEGMENT_TEXT, type Segment } from "@/domain/labels";
-import { Bottle } from "./Bottle";
+import { Swatch } from "./Bottle";
 import { ScentName, type Scent } from "./ScentName";
 import { SearchList } from "./SearchList";
 
@@ -19,11 +19,11 @@ export function CatalogList({ scents }: { scents: (Scent & { segment: Segment | 
         ))}
       </div>
       <SearchList scents={segment ? scents.filter((scent) => scent.segment === segment) : scents} renderRow={(scent) => (
-        <Link href={`/fragrances/${scent.slug}`} prefetch={false} className="flex min-h-20 items-center gap-4 px-1 hover:bg-alcove">
-          <Bottle slug={scent.slug} height={64} />
+        <Link href={`/fragrances/${scent.slug}`} prefetch={false} className="flex min-h-20 items-center gap-4 px-1 hover:bg-mist">
+          <Swatch slug={scent.slug} size={68} />
           <ScentName scent={scent} />
         </Link>
-      )} renderEmpty={(query) => <p className="py-12 text-center text-smoke">Nothing matches “{query}”.</p>} />
+      )} renderEmpty={(query) => <p className="py-12 text-center text-soft">Nothing matches “{query}”.</p>} />
     </div>
   );
 }

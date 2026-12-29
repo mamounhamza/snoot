@@ -13,7 +13,7 @@ export function WearToday({ slug, days }: { slug: string; days: string[] }) {
   const worn = today !== null && days.includes(today);
   return (
     <div className="grid justify-items-start gap-3">
-      <button type="button" aria-pressed={worn} disabled={busy || !today} className={`btn ${worn ? "border-[1.5px] border-patina text-patina" : "btn-line"}`}
+      <button type="button" aria-pressed={worn} disabled={busy || !today} className={`btn ${worn ? "border-[1.5px] border-leaf text-leaf" : "btn-line"}`}
         onClick={() => today && void save(() => (worn ? removeWearAction(slug, today) : logWearAction(slug, today)))}>
         <WearIcon size={20} />
         {worn ? "Worn today" : "Wore this today"}

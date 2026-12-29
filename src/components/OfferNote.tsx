@@ -13,9 +13,9 @@ export function OfferNote({ offer, onAccept, onClose }: {
 }) {
   const { busy, error, save } = useSave();
   const [moved, setMoved] = useState(false);
-  if (moved) return <p className="bg-alcove p-4 text-patina">{offer.winner} is now just above {offer.loser} on your list.</p>;
+  if (moved) return <p className="bg-mist p-4 text-leaf">{offer.winner} is now just above {offer.loser} on your list.</p>;
   return (
-    <div className="rise grid gap-3 bg-alcove p-4">
+    <div className="rise grid gap-3 bg-mist p-4">
       <p>
         Your list has {offer.loser} above {offer.winner}. Want it to match your vote?
         {offer.joins && ` ${offer.winner} would move to “${REACTION_TEXT[offer.joins]}”.`}

@@ -102,20 +102,20 @@ export function RankFlow({ scent, startLabel, list, resume }: {
         <div className="grid gap-4">
           <div>
             <Notches done={placement.asked} total={placement.asked + placement.mostLeft} label={left} />
-            <p className="text-center text-sm text-smoke">{left}</p>
+            <p className="text-center text-sm text-soft">{left}</p>
           </div>
           {message && <ErrorNote>{message}</ErrorNote>}
           <Duel key={`${opponentId}-${placement.asked}`} question="Which do you like more?" left={scent} right={opponent} leftNote="Ranking now"
             onPick={(side) => answer(side === "left" ? "newcomer" : "opponent")} onTie={() => answer("tie")}>
             <button type="button" onClick={undo} disabled={busy} className="btn btn-line"><UndoIcon size={20} />Undo</button>
           </Duel>
-          <button type="button" onClick={cancel} disabled={busy} className="link mx-auto text-smoke">Stop and keep my list as it was</button>
+          <button type="button" onClick={cancel} disabled={busy} className="link mx-auto text-soft">Stop and keep my list as it was</button>
         </div>
       );
     }
   }
 
-  if (ranking && placement?.status === "placed") return <p role="status" className="waiting py-24 text-center text-smoke">Finding its place</p>;
+  if (ranking && placement?.status === "placed") return <p role="status" className="waiting py-24 text-center text-soft">Finding its place</p>;
 
   return (
     <div className="grid gap-8">
@@ -123,7 +123,7 @@ export function RankFlow({ scent, startLabel, list, resume }: {
         <Bottle slug={scent.slug} height={132} />
         <div>
           <h1 className="text-3xl">{scent.name}</h1>
-          <p className="mt-1 text-smoke">{scent.brand}{scent.concentration && `, ${scent.concentration}`}</p>
+          <p className="mt-1 text-soft">{scent.brand}{scent.concentration && `, ${scent.concentration}`}</p>
         </div>
       </div>
       {message && <ErrorNote>{message}</ErrorNote>}
@@ -135,7 +135,7 @@ export function RankFlow({ scent, startLabel, list, resume }: {
         <section aria-labelledby="felt" className="rise grid gap-3">
           <h2 id="felt" className="text-2xl">How do you feel about it?</h2>
           <ReactionPicker onPick={pickReaction} disabled={busy} />
-          <Link href="/collection" className="link text-smoke">Rank it later</Link>
+          <Link href="/collection" className="link text-soft">Rank it later</Link>
         </section>
       )}
     </div>
@@ -160,12 +160,11 @@ function Placed({ scent, ranking, index, list, busy, message, onUndo }: {
     <div className="rise grid justify-items-center gap-6 text-center">
       <div className="w-full max-w-xs">
         <div className="lit mx-auto w-fit"><Bottle slug={scent.slug} height={190} /></div>
-        <div className="plank" aria-hidden="true" />
       </div>
       <div>
         <h1 ref={heading} tabIndex={-1} className="text-3xl outline-none">{scent.name} is number {above + index + 1}</h1>
         <p className={`mt-3 font-display text-7xl font-semibold ${REACTION_COLOR[ranking.reaction]}`} data-testid="new-score">{formatScore(score)}</p>
-        <p className="mt-2 text-smoke">
+        <p className="mt-2 text-soft">
           {REACTION_TEXT[ranking.reaction]}
           {previous && `, just below ${previous.name}`}
           {next && `${previous ? " and" : ", just"} above ${next.name}`}
@@ -173,7 +172,7 @@ function Placed({ scent, ranking, index, list, busy, message, onUndo }: {
       </div>
       {message && <ErrorNote>{message}</ErrorNote>}
       <div className="flex flex-wrap justify-center gap-3">
-        <Link href="/add" className="btn btn-lamp">Add another</Link>
+        <Link href="/add" className="btn btn-main">Add another</Link>
         <Link href="/collection" className="btn btn-line">See my list</Link>
         <button type="button" onClick={onUndo} disabled={busy} className="btn btn-line"><UndoIcon size={20} />Undo</button>
       </div>

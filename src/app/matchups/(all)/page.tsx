@@ -27,8 +27,8 @@ export default async function MatchupsPage() {
       {user && <YourDeck userId={user.id} />}
       <Page title={user ? "What owners say" : "Matchups"} intro="A result appears once 20 people who say they own both have voted.">
         {decided.length > 0
-          ? <ul className="divide-y divide-plank border-y border-plank">{decided.map((matchup) => <MatchupRow key={`${matchup.a.slug}-${matchup.b.slug}`} {...matchup} />)}</ul>
-          : <p className="border-y border-plank py-6">No matchup has 20 votes yet.</p>}
+          ? <ul className="divide-y divide-line border-y border-line">{decided.map((matchup) => <MatchupRow key={`${matchup.a.slug}-${matchup.b.slug}`} {...matchup} />)}</ul>
+          : <p className="border-y border-line py-6">No matchup has 20 votes yet.</p>}
         <section aria-labelledby="any-two" className="mt-12">
           <h2 id="any-two" className="mb-4 text-2xl">Compare any two</h2>
           <MatchupPicker scents={scents.map(toScent)} />
@@ -48,12 +48,12 @@ async function YourDeck({ userId }: { userId: string }) {
       {deck.length > 0 ? <MatchupDeck deck={deck} /> : owned.length < 2 ? (
         <EmptyShelf title="Matchups need two you own">
           <p>Label at least two fragrances as a bottle, decant or sample to start voting.</p>
-          <Link href="/add" className="btn btn-lamp">Add a fragrance</Link>
+          <Link href="/add" className="btn btn-main">Add a fragrance</Link>
         </EmptyShelf>
       ) : (
         <EmptyShelf title="You’ve voted on every pair">
           <p>Each new fragrance you own brings new matchups.</p>
-          <Link href="/add" className="btn btn-lamp">Add a fragrance</Link>
+          <Link href="/add" className="btn btn-main">Add a fragrance</Link>
         </EmptyShelf>
       )}
     </div>

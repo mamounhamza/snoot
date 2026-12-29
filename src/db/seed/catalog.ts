@@ -1,7 +1,12 @@
 import type { Concentration, Family, Season, Segment } from "@/domain/labels";
+import type { Closeness } from "@/domain/dupes";
 import { slugify } from "@/domain/matchup";
+import { NO_NOTES, type NotePyramid } from "@/domain/notes";
+import additions from "./additions.json" with { type: "json" };
+import dupeRows from "./dupes.json" with { type: "json" };
+import noteRows from "./notes.json" with { type: "json" };
 
-export interface SeedFragrance {
+interface BaseFragrance {
   slug: string;
   name: string;
   brand: string;
@@ -12,6 +17,15 @@ export interface SeedFragrance {
   /** What to check, or null when the entry is well established. */
   reviewNote: string | null;
 }
+
+export interface SeedFragrance extends BaseFragrance {
+  notes: NotePyramid;
+  priceUsd: number | null;
+  sizeMl: number | null;
+  sourceUrl: string | null;
+}
+
+export interface SeedDupe { original: string; dupe: string; closeness: Closeness; difference: string | null; sources: string[] }
 
 const SHORT = {
   EDC: "Eau de Cologne",
@@ -27,7 +41,7 @@ type Row = [name: string, concentration: keyof typeof SHORT, options?: Options];
 const COLD: Season[] = ["fall", "winter"];
 const WARM: Season[] = ["spring", "summer"];
 
-function house(brand: string, segment: Segment, rows: Row[]): SeedFragrance[] {
+function house(brand: string, segment: Segment, rows: Row[]): BaseFragrance[] {
   return rows.map(([name, short, options = {}]) => ({
     slug: `${slugify(`${brand} ${name}`)}-${short.toLowerCase()}`,
     name,
@@ -45,7 +59,7 @@ function house(brand: string, segment: Segment, rows: Row[]): SeedFragrance[] {
  * means "not confident", never "none". Occasions are left out of the seed entirely
  * because they are personal taste; people add their own.
  */
-export const catalog: SeedFragrance[] = [
+export const baseCatalog: BaseFragrance[] = [
   // Designer houses
   ...house("Dior", "designer", [
     ["Sauvage", "EDT", { families: ["aromatic"] }],
@@ -247,3 +261,24 @@ export const catalog: SeedFragrance[] = [
     ["Madawi", "EDP", { review: "Scent family left blank. Confirm it with the brand." }],
   ]),
 ];
+
+interface NoteRow extends NotePyramid { slug: string; priceUsd: number | null; sizeMl: number | null; source: string }
+const researched = new Map((noteRows as NoteRow[]).map((row) => [row.slug, row]));
+
+/** The hand-written list, plus what the dupe research added, each with its researched notes and price. */
+export const catalog: SeedFragrance[] = [
+  ...baseCatalog,
+  ...(additions as Pick<BaseFragrance, "slug" | "name" | "brand" | "segment" | "concentration">[])
+    .map((entry): BaseFragrance => ({ ...entry, families: [], seasons: [], reviewNote: null })),
+].map((entry) => {
+  const row = researched.get(entry.slug);
+  return {
+    ...entry,
+    notes: row ? { top: row.top, heart: row.heart, base: row.base } : NO_NOTES,
+    priceUsd: row?.priceUsd ?? null,
+    sizeMl: row?.sizeMl ?? null,
+    sourceUrl: row?.source ?? null,
+  };
+});
+
+export const seedDupes = dupeRows as SeedDupe[];

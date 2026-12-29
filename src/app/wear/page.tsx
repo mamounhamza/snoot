@@ -19,7 +19,7 @@ export default async function WearPage() {
       {wearable.length > 0 ? <WearBoard entries={wearable} wears={wears} /> : (
         <EmptyShelf title="Nothing to wear yet">
           <p>Add what you own, and this page picks one for the day.</p>
-          <Link href="/add" className="btn btn-lamp">Add a fragrance</Link>
+          <Link href="/add" className="btn btn-main">Add a fragrance</Link>
         </EmptyShelf>
       )}
     </Page>

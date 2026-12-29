@@ -16,7 +16,7 @@ export default async function SharePage() {
       <Page title="Share your top five">
         <EmptyShelf title="Rank something first">
           <p>Your best ones will show up here as an image you can post.</p>
-          <Link href="/add" className="btn btn-lamp">Add a fragrance</Link>
+          <Link href="/add" className="btn btn-main">Add a fragrance</Link>
         </EmptyShelf>
       </Page>
     );

@@ -15,8 +15,8 @@ export function ProfileLink({ site, profile, suggestion }: { site: string; profi
     const address = `${site}/u/${profile.handle}`;
     return (
       <div className="mt-2 grid gap-4">
-        <p className="text-smoke">Anyone with this link can see your name and ranked list. Email, notes, prices and want-to-try stay private.</p>
-        <Link href={`/u/${profile.handle}`} className="link break-all text-lamp">{address}</Link>
+        <p className="text-soft">Anyone with this link can see your name and ranked list. Email, notes, prices and want-to-try stay private.</p>
+        <Link href={`/u/${profile.handle}`} className="link break-all text-pop">{address}</Link>
         {error && <ErrorNote>{error}</ErrorNote>}
         <div className="flex flex-wrap gap-3">
           <button type="button" className="btn btn-line" onClick={async () => { await navigator.clipboard.writeText(address); setCopied(true); }}>{copied ? "Copied" : "Copy link"}</button>
@@ -32,14 +32,14 @@ export function ProfileLink({ site, profile, suggestion }: { site: string; profi
       const handle = String(new FormData(event.currentTarget).get("handle"));
       void save(() => publishProfileAction(handle));
     }}>
-      <p className="text-smoke">Your page is private. Turn it on to share your ranked list by link. Email, notes, prices and want-to-try always stay private.</p>
+      <p className="text-soft">Your page is private. Turn it on to share your ranked list by link. Email, notes, prices and want-to-try always stay private.</p>
       {error && <ErrorNote>{error}</ErrorNote>}
       <label className="grid gap-2">
         <span>Link name</span>
         <input name="handle" required minLength={3} maxLength={24} autoCapitalize="none" autoComplete="off" spellCheck={false}
           defaultValue={profile?.handle ?? suggestion} className="field max-w-80" />
       </label>
-      <div><button type="submit" disabled={busy} className="btn btn-lamp">Turn on public page</button></div>
+      <div><button type="submit" disabled={busy} className="btn btn-main">Turn on public page</button></div>
     </form>
   );
 }

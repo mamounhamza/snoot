@@ -10,7 +10,7 @@ export default function NotFound() {
       <h1 className="sr-only">Page not found</h1>
       <EmptyShelf title="Nothing on this shelf">
         <p>The page doesn’t exist, or its owner keeps it private.</p>
-        <Link href="/" className="btn btn-lamp">Go to the start</Link>
+        <Link href="/" className="btn btn-main">Go to the start</Link>
       </EmptyShelf>
     </div>
   );

@@ -48,10 +48,10 @@ export default async function MatchupPage({ params }: PageProps<"/matchups/[pair
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6">
-      <h1 className="mb-4 text-center font-body! text-base font-normal! tracking-normal text-smoke">{a.brand} {a.name} vs {b.brand} {b.name}</h1>
+      <h1 className="mb-4 text-center font-body! text-base font-normal! tracking-normal text-soft">{a.brand} {a.name} vs {b.brand} {b.name}</h1>
       <MatchupVote key={user?.id ?? "guest"} a={toScent(a)} b={toScent(b)} signedIn={user !== null} missing={missing}
         startVote={winnerId === a.id ? "left" : winnerId === b.id ? "right" : null} />
-      <section aria-labelledby="owners" className="mt-10 border-t border-plank pt-8">
+      <section aria-labelledby="owners" className="mt-10 border-t border-line pt-8">
         <h2 id="owners" className="text-2xl">What owners say</h2>
         <Result a={a.name} b={b.name} result={result} />
       </section>
@@ -65,19 +65,19 @@ export default async function MatchupPage({ params }: PageProps<"/matchups/[pair
 
 function Result({ a, b, result }: { a: string; b: string; result: MatchupResult }) {
   if (result.status === "waiting") {
-    return <p className="mt-3">Not enough votes yet. <span className="text-smoke">Results appear at {result.needed} votes from people who say they own both.</span></p>;
+    return <p className="mt-3">Not enough votes yet. <span className="text-soft">Results appear at {result.needed} votes from people who say they own both.</span></p>;
   }
   return (
     <div className="mt-4">
       <div className="flex justify-between gap-6 font-display text-5xl font-semibold">
-        <p className={result.percentA >= result.percentB ? "text-lamp" : ""}>{result.percentA}%<span className="block font-body text-base font-normal text-linen">{a}</span></p>
-        <p className={`text-right ${result.percentB >= result.percentA ? "text-lamp" : ""}`}>{result.percentB}%<span className="block font-body text-base font-normal text-linen">{b}</span></p>
+        <p className={result.percentA >= result.percentB ? "text-pop" : ""}>{result.percentA}%<span className="block font-body text-base font-normal text-ink">{a}</span></p>
+        <p className={`text-right ${result.percentB >= result.percentA ? "text-pop" : ""}`}>{result.percentB}%<span className="block font-body text-base font-normal text-ink">{b}</span></p>
       </div>
       <div aria-hidden="true" className="mt-4 flex h-3 gap-1">
-        <span style={{ width: `${result.percentA}%` }} className={result.percentA >= result.percentB ? "bg-lamp" : "bg-edge"} />
-        <span className={`flex-1 ${result.percentB >= result.percentA ? "bg-lamp" : "bg-edge"}`} />
+        <span style={{ width: `${result.percentA}%` }} className={result.percentA >= result.percentB ? "bg-pop" : "bg-edge"} />
+        <span className={`flex-1 ${result.percentB >= result.percentA ? "bg-pop" : "bg-edge"}`} />
       </div>
-      <p className="mt-4 text-smoke">{result.total} votes from people who say they own both.</p>
+      <p className="mt-4 text-soft">{result.total} votes from people who say they own both.</p>
     </div>
   );
 }

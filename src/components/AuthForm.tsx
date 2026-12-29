@@ -38,7 +38,7 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
         <label className="grid gap-2">
           <span>Name</span>
           <input name="name" required maxLength={40} autoComplete="nickname" className="field" />
-          <span className="text-sm text-smoke">Shown on your shared images and public page, if you make one.</span>
+          <span className="text-sm text-soft">Shown on your shared images and public page, if you make one.</span>
         </label>
       )}
       <label className="grid gap-2">
@@ -49,12 +49,12 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
         <span>Password</span>
         <input name="password" type="password" required minLength={isNew ? 10 : undefined} maxLength={128}
           autoComplete={isNew ? "new-password" : "current-password"} className="field" />
-        {isNew && <span className="text-sm text-smoke">At least 10 characters. Save it somewhere safe, because it can’t be reset yet.</span>}
+        {isNew && <span className="text-sm text-soft">At least 10 characters. Save it somewhere safe, because it can’t be reset yet.</span>}
       </label>
-      <button type="submit" disabled={busy} className="btn btn-lamp mt-2">
+      <button type="submit" disabled={busy} className="btn btn-main mt-2">
         {busy ? "One moment" : isNew ? "Create account" : "Sign in"}
       </button>
-      <p className="text-center text-smoke">
+      <p className="text-center text-soft">
         {isNew ? "Already have an account? " : "New here? "}
         <Link href={isNew ? "/sign-in" : "/sign-up"} className="link">{isNew ? "Sign in" : "Create an account"}</Link>
       </p>

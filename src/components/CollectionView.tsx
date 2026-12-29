@@ -8,7 +8,7 @@ import {
 } from "@/domain/collection";
 import { capitalize, FAMILIES, LABEL_TEXT, OCCASIONS, SEASONS } from "@/domain/labels";
 import { formatScore, REACTION_TEXT, REACTIONS } from "@/domain/ranking";
-import { Bottle } from "./Bottle";
+import { Bottle, Swatch } from "./Bottle";
 import { AddIcon } from "./icons";
 import { REACTION_COLOR } from "./reactionColor";
 import { ScentName } from "./ScentName";
@@ -49,17 +49,17 @@ export function CollectionView({ entries }: { entries: CollectionEntry[] }) {
             <button type="button" className="tag" aria-pressed={view === "shelf"} onClick={() => set("view", "shelf")}>Shelf</button>
           </div>
           <label className="flex items-center gap-2">
-            <span className="text-sm text-smoke">Sort</span>
+            <span className="text-sm text-soft">Sort</span>
             <select value={filter.sort} onChange={(event) => set("sort", event.target.value === "rank" ? "" : event.target.value)} className="field w-auto!">
               {SORTS.map((sort) => <option key={sort} value={sort}>{SORT_TEXT[sort]}</option>)}
             </select>
           </label>
         </div>
-        <details className="border-y border-plank" open={active ? true : undefined}>
+        <details className="border-y border-line" open={active ? true : undefined}>
           <summary className="group flex min-h-12 list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <span className="font-semibold">Filter</span>
-            <span className="flex-1 text-lamp">{active}</span>
-            <span aria-hidden="true" className="text-xl text-smoke in-open:rotate-45"><AddIcon size={20} /></span>
+            <span className="flex-1 text-pop">{active}</span>
+            <span aria-hidden="true" className="text-xl text-soft in-open:rotate-45"><AddIcon size={20} /></span>
           </summary>
           <div className="grid grid-cols-2 gap-3 pb-4 md:grid-cols-4">
             <FilterSelect name="Show" value={filter.ownership === "all" ? "" : filter.ownership} empty={OWNERSHIP_FILTER_TEXT.all} onChange={(value) => set("show", value)}
@@ -86,7 +86,7 @@ function FilterSelect({ name, value, empty, options, onChange }: {
 }) {
   return (
     <label className="grid gap-1">
-      <span className="text-sm text-smoke">{name}</span>
+      <span className="text-sm text-soft">{name}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)} className="field">
         <option value="">{empty}</option>
         {options.map(([option, text]) => <option key={option} value={option}>{text}</option>)}
@@ -117,20 +117,20 @@ function RankedList({ entries, grouped }: { entries: CollectionEntry[]; grouped:
 
 function Rows({ entries }: { entries: CollectionEntry[] }) {
   return (
-    <ol className="divide-y divide-plank border-y border-plank">
+    <ol className="divide-y divide-line border-y border-line">
       {entries.map((entry) => (
         <li key={entry.slug} className="flex items-center">
-          <Link href={`/collection/${entry.slug}`} prefetch={false} className="flex min-h-22 min-w-0 flex-1 items-center gap-3 py-2 hover:bg-alcove">
-            <span className="w-7 text-right font-display text-lg font-semibold text-smoke">
+          <Link href={`/collection/${entry.slug}`} prefetch={false} className="flex min-h-22 min-w-0 flex-1 items-center gap-3 py-2 hover:bg-mist">
+            <span className="w-7 text-right font-display text-lg font-semibold text-soft">
               {entry.rank && <><span className="sr-only">Number </span>{entry.rank}</>}
             </span>
-            <Bottle slug={entry.slug} height={68} />
+            <Swatch slug={entry.slug} size={68} />
             <span className="min-w-0 flex-1">
               <ScentName scent={entry} />
-              {entry.label !== "want" && <span className="text-sm text-patina">{LABEL_TEXT[entry.label]}</span>}
+              {entry.label !== "want" && <span className="text-sm text-leaf">{LABEL_TEXT[entry.label]}</span>}
             </span>
             {entry.score !== null && (
-              <span className={`pr-2 font-display text-3xl font-semibold ${REACTION_COLOR[entry.reaction!]}`}><span className="sr-only">Score </span>{formatScore(entry.score)}</span>
+              <span className={`pr-2 font-display text-3xl ${REACTION_COLOR[entry.reaction!]}`}><span className="sr-only">Score </span>{formatScore(entry.score)}</span>
             )}
           </Link>
           {entry.score === null && entry.label !== "want" && <Link href={`/rank/${entry.slug}`} prefetch={false} className="btn btn-line ml-2" aria-label={`Rank ${entry.name}`}>Rank</Link>}
@@ -153,10 +153,9 @@ function Shelf({ entries }: { entries: CollectionEntry[] }) {
                 <Bottle slug={entry.slug} height={120} className={`h-30 w-auto transition-transform group-hover:-translate-y-1 ${entry.label === "want" ? "opacity-45" : ""}`} />
               </span>
             </span>
-            <span className="plank" aria-hidden="true" />
             <span className="block px-1.5 pt-3 text-center">
-              <span className="block font-display text-xl font-semibold text-lamp">
-                {entry.score !== null ? <><span className="sr-only">Score </span>{formatScore(entry.score)}</> : <span className="font-body text-sm text-smoke">{entry.label === "want" ? LABEL_TEXT.want : "Not ranked"}</span>}
+              <span className="block font-display text-xl font-semibold text-pop">
+                {entry.score !== null ? <><span className="sr-only">Score </span>{formatScore(entry.score)}</> : <span className="font-body text-sm text-soft">{entry.label === "want" ? LABEL_TEXT.want : "Not ranked"}</span>}
               </span>
               <span className="block text-sm leading-snug">{entry.name}</span>
             </span>

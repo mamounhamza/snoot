@@ -1,0 +1,25 @@
+import Link from "next/link";
+import { app } from "@/config/app";
+import { PRICES_CHECKED } from "@/domain/price";
+
+export function Footer() {
+  return (
+    <footer className="bg-ink text-paper">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1fr_auto] md:px-8">
+        <div>
+          <p className="font-display text-5xl leading-none">{app.name}</p>
+          <p className="mt-4 max-w-md text-sm text-line">
+            Notes and prices come from public listings we looked up in {PRICES_CHECKED}. Shops differ and formulas change, so check before you buy.
+            {" "}{app.name} isn’t connected to any brand shown here.
+          </p>
+        </div>
+        <nav aria-label="Footer" className="grid content-start gap-x-8 sm:grid-flow-col sm:grid-rows-2">
+          <Link href="/find" className="link">Find a scent</Link>
+          <Link href="/dupes" className="link">Dupes</Link>
+          <Link href="/fragrances" className="link">All fragrances</Link>
+          <Link href="/matchups" className="link">Matchups</Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}

@@ -3,6 +3,8 @@ import {
   bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { CONCENTRATIONS, LABELS, SEGMENTS, type Family, type Occasion, type Season } from "@/domain/labels";
+import { CLOSENESS } from "@/domain/dupes";
+import { NO_NOTES, type NotePyramid } from "@/domain/notes";
 import { REACTIONS, type Choice, type Reaction } from "@/domain/ranking";
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });
@@ -83,6 +85,11 @@ export const fragrance = pgTable("fragrance", {
   families: jsonb("families").$type<Family[]>().notNull().default([]),
   seasons: jsonb("seasons").$type<Season[]>().notNull().default([]),
   occasions: jsonb("occasions").$type<Occasion[]>().notNull().default([]),
+  notes: jsonb("notes").$type<NotePyramid>().notNull().default(NO_NOTES),
+  // An ordinary US price seen while researching. Prices drift, so pages say "about" and when it was checked.
+  priceUsd: integer("price_usd"),
+  sizeMl: integer("size_ml"),
+  sourceUrl: text("source_url"),
   needsReview: boolean("needs_review").notNull().default(false),
   status: text("status", { enum: ["approved", "pending", "rejected"] }).notNull(),
   // An approved submission belongs to the catalog, so it outlives the account that sent it.
@@ -92,6 +99,19 @@ export const fragrance = pgTable("fragrance", {
 
 const fragranceId = (name = "fragrance_id") =>
   text(name).notNull().references(() => fragrance.id, { onDelete: "cascade" });
+
+/** "People say B smells like A." Always points from the expensive one to the cheaper one. */
+export const dupe = pgTable("dupe", {
+  originalId: fragranceId("original_id"),
+  dupeId: fragranceId("dupe_id"),
+  closeness: text("closeness", { enum: CLOSENESS }).notNull(),
+  difference: text("difference"),
+  sources: jsonb("sources").$type<string[]>().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.originalId, table.dupeId] }),
+  index("dupe_of").on(table.dupeId),
+  check("not_its_own_dupe", sql`${table.originalId} <> ${table.dupeId}`),
+]);
 
 export const collectionItem = pgTable("collection_item", {
   id: text("id").primaryKey(),

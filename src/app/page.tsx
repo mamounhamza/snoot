@@ -20,7 +20,6 @@ export default async function Home() {
               <span className={`block ${index === 0 ? "lit" : ""}`}>
                 <Bottle slug={scent.slug} height={300} className="mx-auto h-[min(230px,28dvh)] w-auto md:h-[min(300px,48dvh)]" />
               </span>
-              <div className="plank" aria-hidden="true" />
               <p className="mt-4 font-display text-xl font-semibold">{scent.name}</p>
             </div>
           ))}
@@ -28,11 +27,11 @@ export default async function Home() {
       </div>
       <div>
         <h1 className="text-[2.6rem] md:text-6xl">This one, or that one?</h1>
-        <p className="mt-5 max-w-md text-lg text-smoke">
+        <p className="mt-5 max-w-md text-lg text-soft">
           Rank every fragrance you own by choosing between two at a time. Then see which scents other owners prefer.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link href="/try" className="btn btn-lamp">Rank three now</Link>
+          <Link href="/try" className="btn btn-main">Rank three now</Link>
           <Link href="/sign-up" className="link">Create an account</Link>
         </div>
       </div>

@@ -21,14 +21,14 @@ export function SearchList<T extends Scent>({ scents, renderRow, renderEmpty, au
     <div>
       <label htmlFor={inputId} className="sr-only">Search by name or brand</label>
       <div className="relative">
-        <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-smoke"><SearchIcon size={20} /></span>
+        <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-soft"><SearchIcon size={20} /></span>
         <input id={inputId} type="search" value={query} onChange={(event) => { setQuery(event.target.value); setShowAll(false); }}
           autoFocus={autoFocus} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search"
           placeholder="Search by name or brand" className="field pl-11!" />
       </div>
       <p role="status" className="sr-only">{deferred ? `${found.length} found` : ""}</p>
       {found.length === 0 ? renderEmpty(deferred) : (
-        <ul className="mt-4 divide-y divide-plank">{shown.map((scent) => <li key={scent.slug}>{renderRow(scent)}</li>)}</ul>
+        <ul className="mt-4 divide-y divide-line">{shown.map((scent) => <li key={scent.slug}>{renderRow(scent)}</li>)}</ul>
       )}
       {found.length > shown.length && (
         <button type="button" onClick={() => setShowAll(true)} className="btn btn-line mt-6 w-full">Show all {found.length}</button>

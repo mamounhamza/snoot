@@ -20,7 +20,7 @@ export default async function CollectionPage() {
         <GuestImport>
           <EmptyShelf title="Your shelf is empty">
             <p>Start with the one you reach for most.</p>
-            <Link href="/add" className="btn btn-lamp">Add your first fragrance</Link>
+            <Link href="/add" className="btn btn-main">Add your first fragrance</Link>
           </EmptyShelf>
         </GuestImport>
       </Page>
@@ -39,9 +39,9 @@ export default async function CollectionPage() {
         </div>
       }>
       {unfinished && (
-        <Link href={`/rank/${unfinished.slug}`} className="mb-4 flex min-h-14 items-center justify-between gap-4 border-l-4 border-lamp bg-alcove px-4 py-2">
+        <Link href={`/rank/${unfinished.slug}`} className="mb-4 flex min-h-14 items-center justify-between gap-4 border-l-4 border-pop bg-mist px-4 py-2">
           <span>You were ranking {unfinished.name}</span>
-          <span className="font-semibold text-lamp">Continue</span>
+          <span className="font-semibold text-pop">Continue</span>
         </Link>
       )}
       <CollectionView entries={entries} />

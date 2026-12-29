@@ -35,15 +35,15 @@ function ShareImage({ id, title, width, height }: (typeof FORMATS)[number]) {
     <section aria-labelledby={`${id}-title`} className="mx-auto grid w-full max-w-sm gap-4">
       <h2 id={`${id}-title`} className="text-2xl">{title}</h2>
       {state === "failed" ? <ErrorNote>The image didn’t load. Reload the page to try again.</ErrorNote> : (
-        <div className={state === "loading" ? "waiting bg-alcove" : ""}>
+        <div className={state === "loading" ? "waiting bg-mist" : ""}>
           {/* Private and made on request, so the image optimizer must not store a copy. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={(image) => { if (image?.complete && image.naturalWidth) setState("ready"); }}
-            src={address} width={width} height={height} alt={`Your top fragrances, ${title.toLowerCase()} size`} onLoad={() => setState("ready")} onError={() => setState("failed")} className="h-auto w-full border-2 border-plank" />
+            src={address} width={width} height={height} alt={`Your top fragrances, ${title.toLowerCase()} size`} onLoad={() => setState("ready")} onError={() => setState("failed")} className="h-auto w-full border-2 border-line" />
         </div>
       )}
       <div className="flex flex-wrap gap-3">
-        <a href={address} download={fileName} className="btn btn-lamp">Download</a>
+        <a href={address} download={fileName} className="btn btn-main">Download</a>
         <button type="button" onClick={share} className="btn btn-line">Share</button>
       </div>
       {error && <ErrorNote>{error}</ErrorNote>}

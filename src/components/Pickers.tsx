@@ -18,9 +18,9 @@ export function LabelPicker({ current, onPick, disabled, canWant = true }: {
 }
 
 const REACTION_STYLE: Record<Reaction, string> = {
-  loved: "border-lamp text-lamp",
-  fine: "border-patina text-patina",
-  disliked: "border-rosewood text-rosewood",
+  loved: "border-pop text-pop",
+  fine: "border-leaf text-leaf",
+  disliked: "border-alarm text-alarm",
 };
 
 export function ReactionPicker({ onPick, disabled }: { onPick: (reaction: Reaction) => void; disabled?: boolean }) {
@@ -28,7 +28,7 @@ export function ReactionPicker({ onPick, disabled }: { onPick: (reaction: Reacti
     <div role="group" aria-label="Your first reaction" className="grid gap-3">
       {REACTIONS.map((reaction) => (
         <button key={reaction} type="button" disabled={disabled} onClick={() => onPick(reaction)}
-          className={`min-h-16 rounded-[4px] border-l-8 bg-alcove px-5 text-left font-display text-2xl font-semibold hover:bg-plank disabled:opacity-55 ${REACTION_STYLE[reaction]}`}>
+          className={`min-h-16 rounded-[4px] border-l-8 bg-mist px-5 text-left font-display text-2xl font-semibold hover:bg-line disabled:opacity-55 ${REACTION_STYLE[reaction]}`}>
           {REACTION_TEXT[reaction]}
         </button>
       ))}

@@ -31,7 +31,7 @@ export function SubmitForm({ startName }: { startName: string }) {
           {CONCENTRATIONS.map((name) => <option key={name}>{name}</option>)}
         </select>
       </label>
-      <button type="submit" disabled={busy} className="btn btn-lamp mt-2">{busy ? "Adding" : "Add and rank it"}</button>
+      <button type="submit" disabled={busy} className="btn btn-main mt-2">{busy ? "Adding" : "Add and rank it"}</button>
     </form>
   );
 }

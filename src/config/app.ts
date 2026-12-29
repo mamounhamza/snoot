@@ -1,9 +1,9 @@
 /** The working name lives only here, so a rename is a one-line change. */
 export const app = {
-  name: "Vialry",
-  tagline: "Rank the fragrances you own, one choice at a time.",
+  name: "Snoot",
+  tagline: "Know your scent. Find it for less.",
   description:
-    "Log your fragrances, rank them by choosing between two at a time, and see which scents owners prefer.",
+    "Rank the fragrances you own, find new ones by the notes you love, and get the Middle Eastern dupe of the expensive ones.",
   url: process.env.APP_URL ?? "http://localhost:3000",
 } as const;
 

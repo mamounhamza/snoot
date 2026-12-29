@@ -17,7 +17,7 @@ export default async function SettingsPage() {
   return (
     <Page title={user.name} intro={user.email} action={<SignOut />}>
       <div className="grid gap-12">
-        <nav aria-label="More" className="flex flex-wrap gap-x-6 border-y border-plank py-2">
+        <nav aria-label="More" className="flex flex-wrap gap-x-6 border-y border-line py-2">
           <Link href="/share" className="link">Share your top five</Link>
           <Link href="/taste" className="link">Your taste</Link>
         </nav>
@@ -27,7 +27,7 @@ export default async function SettingsPage() {
         </section>
         <section aria-labelledby="export">
           <h2 id="export" className="text-2xl">Your data</h2>
-          <p className="mb-4 mt-2 text-smoke">JSON has everything. CSV has your collection, ready for a spreadsheet.</p>
+          <p className="mb-4 mt-2 text-soft">JSON has everything. CSV has your collection, ready for a spreadsheet.</p>
           <div className="flex flex-wrap gap-3">
             <a href="/api/export?format=json" download className="btn btn-line">Download JSON</a>
             <a href="/api/export?format=csv" download className="btn btn-line">Download CSV</a>

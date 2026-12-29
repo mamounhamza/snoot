@@ -14,7 +14,7 @@ export function MatchupPicker({ scents }: { scents: Scent[] }) {
 
   const menu = (label: string, value: string, onChange: (slug: string) => void, taken: string) => (
     <label className="grid gap-2">
-      <span className="text-sm text-smoke">{label}</span>
+      <span className="text-sm text-soft">{label}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)} required className="field">
         <option value="">Choose one</option>
         {[...brands].map(([brand, items]) => (

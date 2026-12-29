@@ -1,3 +1,6 @@
+import { hash } from "./hash";
+import { GROUP_COLORS, groupsOf } from "./palette";
+
 /**
  * Original abstract bottles, drawn from a fragrance's slug. The same slug always
  * gives the same bottle. Returned as an SVG string so the pages and the shared
@@ -6,16 +9,6 @@
 
 /** Width divided by height. The drawing is cropped so every bottle stands exactly on its bottom edge. */
 export const BOTTLE_ASPECT = 104 / 135;
-
-/** FNV-1a: small, fast, and spreads similar slugs far apart. */
-function hash(text: string): number {
-  let value = 0x811c9dc5;
-  for (const char of text) {
-    value ^= char.codePointAt(0)!;
-    value = Math.imul(value, 0x01000193);
-  }
-  return value >>> 0;
-}
 
 /** A small seeded generator, so each feature of the bottle is picked independently. */
 function picker(seed: number) {
@@ -49,13 +42,8 @@ const BODIES: readonly ((width: number, top: number) => string)[] = [
   (w, t) => `M${60 - w * 0.8} ${t}H${60 + w * 0.8}C${60 + w * 1.05} ${t + 30} ${60 + w * 0.6} ${t + 38} ${60 + w} 146q0 6-6 6H${66 - w}q-6 0-6-6C${60 - w * 0.6} ${t + 38} ${60 - w * 1.05} ${t + 30} ${60 - w * 0.8} ${t}Z`,
 ];
 
-const LIQUIDS = [
-  ["#ffcf7a", "#c9731f"], ["#ffb089", "#a83f2b"], ["#f3e2b0", "#b89545"], ["#b9dccb", "#3f7f6d"],
-  ["#f2b8c0", "#9c4358"], ["#c6d3ef", "#4b5f94"], ["#e0a35c", "#6b2f14"], ["#d9c2e6", "#6d4a86"],
-] as const;
-
 const CAPS = [
-  ["#e9c98d", "#8a5a26"], ["#8d7a72", "#43332d"], ["#efe5d6", "#a8957e"], ["#a9674a", "#4f2415"],
+  ["#43344f", "#1d1226"], ["#ffe3a1", "#c08a2c"], ["#ffffff", "#c9c2d4"], ["#d9dbe6", "#8b8ca3"],
 ] as const;
 
 type CapDrawer = (y: number, width: number) => string;
@@ -69,38 +57,47 @@ const CAP_SHAPES: readonly CapDrawer[] = [
 
 export function bottleSvg(slug: string): string {
   const pick = picker(hash(slug));
-  const top = pick.between(56, 82);
-  const width = pick.between(27, 41);
+  const top = pick.between(56, 78);
+  const width = pick.between(31, 43);
   const body = pick.from(BODIES)(width, top);
-  const [light, deep] = pick.from(LIQUIDS);
   const [capLight, capDeep] = pick.from(CAPS);
-  const fill = pick.between(top + 14, top + 34);
+  const fill = pick.between(top + 10, top + 24);
   const neckY = top - 7;
-  const cap = pick.from(CAP_SHAPES)(neckY, pick.between(10, 15));
-  const mark = pick.from([
+  const cap = pick.from(CAP_SHAPES)(neckY, pick.between(11, 16));
+  // The bottle stands on its first color, so the liquid takes the second to stay visible.
+  const [first, second] = groupsOf(slug);
+  const { light, deep } = GROUP_COLORS[second === first ? first : second];
+  const label = pick.from([
     "",
-    `<rect x="48" y="112" width="24" height="16" fill="#fff6e6" opacity=".55"/>`,
-    `<circle cx="60" cy="118" r="10" fill="none" stroke="#fff6e6" stroke-width="1.5" opacity=".6"/>`,
-    `<path d="M46 116h28M46 121h28" stroke="#fff6e6" stroke-width="1.5" opacity=".55"/>`,
+    `<rect x="44" y="104" width="32" height="24" rx="1.5" fill="#fff"/><path d="M50 113h20M54 119h12" stroke="#1d1226" stroke-width="2"/>`,
+    `<circle cx="60" cy="116" r="13" fill="#fff"/><circle cx="60" cy="116" r="5" fill="#1d1226"/>`,
+    `<rect x="52" y="98" width="16" height="36" rx="8" fill="#1d1226"/><path d="M60 106v20" stroke="#fff" stroke-width="2"/>`,
+    `<path d="M46 112h28M46 118h28M46 124h16" stroke="#fff" stroke-width="2.4"/>`,
   ]);
 
+  // Light comes from the upper left: bright streak on the left, shade on the right, thick glass at the foot.
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 18 104 135" width="${Math.round(320 * BOTTLE_ASPECT)}" height="320">
 <defs>
-<linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></linearGradient>
+<linearGradient id="l" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></linearGradient>
 <linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${capLight}"/><stop offset="1" stop-color="${capDeep}"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset=".55" stop-color="${deep}" stop-opacity="0"/><stop offset="1" stop-color="${deep}" stop-opacity=".55"/></linearGradient>
 <clipPath id="b"><path d="${body}"/></clipPath>
+<clipPath id="i"><path d="${body}" transform="translate(60 100) scale(.86 .9) translate(-60 -100)"/></clipPath>
 </defs>
 <rect x="53" y="${neckY - 1}" width="14" height="10" fill="${capDeep}"/>
 <g fill="url(#c)">${cap}</g>
-<path d="${body}" fill="#fff1dc" fill-opacity=".2"/>
-<g clip-path="url(#b)">
+<path d="${body}" fill="#fff" fill-opacity=".62"/>
+<g clip-path="url(#i)">
 <rect x="0" y="${fill}" width="120" height="${152 - fill}" fill="url(#l)"/>
-<rect x="0" y="${fill}" width="120" height="2" fill="#fff6e6" opacity=".5"/>
-<rect x="${60 - width + 6}" y="0" width="5" height="160" fill="#fff" opacity=".28"/>
-<rect x="0" y="147" width="120" height="5" fill="#000" opacity=".18"/>
+<ellipse cx="60" cy="${fill}" rx="${width}" ry="3" fill="${light}"/>
 </g>
-${mark}
-<path d="${body}" fill="none" stroke="#fff1dc" stroke-opacity=".5" stroke-width="1.5"/>
+<g clip-path="url(#b)">
+<rect x="${60 - width}" y="0" width="${2 * width}" height="160" fill="url(#s)"/>
+<rect x="${60 - width + 7}" y="${top + 8}" width="5" height="${128 - top}" rx="2.5" fill="#fff" opacity=".75"/>
+<rect x="${60 - width + 15}" y="${top + 8}" width="2" height="${100 - top}" rx="1" fill="#fff" opacity=".5"/>
+</g>
+${label}
+<path d="${body}" fill="none" stroke="${deep}" stroke-opacity=".45" stroke-width="1.2"/>
 </svg>`;
 }
 

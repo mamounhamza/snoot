@@ -41,9 +41,9 @@ export function DeleteAccount() {
 
   return (
     <div className="mt-2 grid gap-4">
-      <p className="text-smoke">This deletes your collection, rankings, votes, wear log and public page. It can’t be undone. Fragrances you added stay only if they were approved for everyone, without your name.</p>
+      <p className="text-soft">This deletes your collection, rankings, votes, wear log and public page. It can’t be undone. Fragrances you added stay only if they were approved for everyone, without your name.</p>
       {!open ? <div><button type="button" className="btn btn-danger" onClick={() => setOpen(true)}>Delete my account</button></div> : (
-        <form onSubmit={submit} className="grid gap-4 border-l-4 border-rosewood bg-alcove p-4">
+        <form onSubmit={submit} className="grid gap-4 border-l-4 border-alarm bg-mist p-4">
           {error && <ErrorNote>{error}</ErrorNote>}
           <label className="grid gap-2"><span>Enter your password to confirm</span><input name="password" type="password" required autoFocus autoComplete="current-password" className="field" /></label>
           <div className="flex flex-wrap gap-3">

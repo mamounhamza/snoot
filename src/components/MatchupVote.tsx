@@ -45,18 +45,18 @@ export function MatchupVote({ a, b, signedIn, missing, startVote }: {
       <div aria-live="polite" className="mt-4 grid justify-items-center gap-3 text-center">
         {error && <ErrorNote>{error}</ErrorNote>}
         {canVote ? (
-          <p className="text-smoke">{note === "saved" ? "Vote saved. You can change it any time." : vote ? "You’ve voted. Tap the other one to change it." : "You own both, so your vote counts."}</p>
+          <p className="text-soft">{note === "saved" ? "Vote saved. You can change it any time." : vote ? "You’ve voted. Tap the other one to change it." : "You own both, so your vote counts."}</p>
         ) : signedIn ? (
           <>
-            <p className={note ? "text-linen" : "text-smoke"}>Only owners vote. You haven’t marked {missing.map((scent) => scent.name).join(" or ")} as owned.</p>
+            <p className={note ? "text-ink" : "text-soft"}>Only owners vote. You haven’t marked {missing.map((scent) => scent.name).join(" or ")} as owned.</p>
             <div className="flex flex-wrap justify-center gap-3">
               {missing.map((scent) => <Link key={scent.slug} href={`/collection/${scent.slug}`} className="btn btn-line">I own {scent.name}</Link>)}
             </div>
           </>
         ) : (
           <>
-            <p className={note ? "text-linen" : "text-smoke"}>Own both? Sign in and your vote counts.</p>
-            <Link href="/sign-up" className="btn btn-lamp">Create an account</Link>
+            <p className={note ? "text-ink" : "text-soft"}>Own both? Sign in and your vote counts.</p>
+            <Link href="/sign-up" className="btn btn-main">Create an account</Link>
           </>
         )}
         {offer && <div className="w-full text-left"><OfferNote offer={offer} onClose={() => setOffer(null)} onAccept={() => applyVoteAction(a.slug, b.slug)} /></div>}

@@ -7,11 +7,11 @@ interface Side { slug: string; name: string; brand: string }
 export function MatchupRow({ a, b, result }: { a: Side; b: Side; result: MatchupResult | null }) {
   return (
     <li>
-      <Link href={`/matchups/${matchupSlug(a.slug, b.slug)}`} prefetch={false} className="flex min-h-20 items-center gap-4 py-2 hover:bg-alcove">
+      <Link href={`/matchups/${matchupSlug(a.slug, b.slug)}`} prefetch={false} className="flex min-h-20 items-center gap-4 py-2 hover:bg-mist">
         <span className="flex"><Bottle slug={a.slug} height={56} /><Bottle slug={b.slug} height={56} /></span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{a.name} vs {b.name}</span>
-          <span className="block text-sm text-smoke">{result ? describe(a, b, result) : `${a.brand} and ${b.brand}`}</span>
+          <span className="block text-sm text-soft">{result ? describe(a, b, result) : `${a.brand} and ${b.brand}`}</span>
         </span>
       </Link>
     </li>
