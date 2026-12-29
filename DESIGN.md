@@ -38,7 +38,7 @@ Two whole colors meet down the middle of the screen, a bottle in each. The one y
 
 ## Bottles
 
-Drawn in code by `src/domain/bottle.ts`. The slug picks the shape, so a fragrance always gets the same bottle. They are abstract on purpose and copy no brand's real bottle.
+Drawn in code in `src/domain/bottles/`, to resemble the real bottle in the app's flat style. Well-known shapes are drawn one by one with the pieces in `kit.ts`. The rest are built by `described.ts` from facts such as body, cap and label. Printed names are plain bars, so no logo is copied.
 
 ## What changed and why
 

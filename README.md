@@ -57,9 +57,9 @@ Not done, and needed before real people use it:
 
 - **Email verification.** Accounts currently work with unproven addresses.
 - **Password reset.** There is none. The signup form says so. Both need an email service.
-- **Name check.** Search trademarks and domains for "Vialry".
+- **Name check.** Search trademarks and domains for "Snoot".
 - **Privacy policy and terms**, and an affiliate disclosure page if links are added. The app stores login IP addresses.
-- **Catalog check.** Nothing was checked against brand sites. Start with [DATA_REVIEW.md](DATA_REVIEW.md).
+- **Catalog check.** 1,315 of 1,522 scents come from general knowledge and were never looked up. The other 207 came from search results, not brand sites. Start with [DATA_REVIEW.md](DATA_REVIEW.md).
 - **Backups and error monitoring.**
 - **Vote abuse.** Ownership is self-reported and one person could make several accounts.
 - **Moderation.** Submissions need someone to review them, and public names are not filtered.

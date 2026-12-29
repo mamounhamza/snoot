@@ -1,8 +1,10 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bottle } from "@/components/Bottle";
 import { fitName } from "@/components/fit";
 import type { Scent } from "@/components/ScentName";
+import { slugify } from "@/domain/matchup";
 import { fieldOf } from "@/domain/palette";
+import { TravelingBottle } from "./TravelingBottle";
 
 /** The whole first screen: one color, one name, one bottle standing on the bottom edge. */
 export function FragranceHero({ scent, children }: { scent: Scent; children: ReactNode }) {
@@ -13,13 +15,13 @@ export function FragranceHero({ scent, children }: { scent: Scent; children: Rea
     <div style={{ background: fieldOf(scent.slug) }} className="overflow-hidden">
       <div className="relative mx-auto flex h-[max(600px,calc(100svh-150px))] w-full max-w-6xl flex-col px-4 pt-7 md:h-[max(560px,calc(100svh-100px))] md:px-8 md:pt-12">
         <div className="@container relative z-10 md:w-[62%]">
-          <p className="text-lg font-semibold md:text-2xl">{scent.brand}</p>
+          <Link href={`/houses/${slugify(scent.brand)}`} className="link -my-2 text-lg font-semibold md:text-2xl">{scent.brand}</Link>
           <h1 style={{ fontSize: fitName(scent.name, largest) }} className="mt-2 leading-[0.86]">{scent.name}</h1>
           {scent.concentration && <p className="mt-4 text-lg md:mt-6">{scent.concentration}</p>}
         </div>
         <div className="relative z-10 mt-auto max-w-[62%] pb-6 md:pb-12">{children}</div>
         <div className="rise pointer-events-none absolute bottom-0 -right-14 md:right-0">
-          <Bottle slug={scent.slug} height={620} className="h-[min(470px,58svh)] w-auto md:h-[min(720px,84svh)]" />
+          <TravelingBottle eager slug={scent.slug} height={620} className="h-[min(470px,58svh)] w-auto md:h-[min(720px,84svh)]" />
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
+import { OnPaper } from "@/components/fragrance/OnPaper";
 import { MatchupVote } from "@/components/MatchupVote";
 import { getDb } from "@/db/client";
 import { isOwned } from "@/domain/labels";
@@ -56,6 +57,7 @@ export default async function MatchupPage({ params }: PageProps<"/matchups/[pair
         <h2 id="owners" className="mx-auto max-w-6xl px-4 text-5xl md:px-8 md:text-7xl">What owners say</h2>
         <Result a={a} b={b} result={result} />
       </section>
+      <OnPaper a={a} b={b} />
       <div className="mx-auto mt-6 flex max-w-6xl flex-wrap gap-x-8 px-4 md:px-8">
         <Link href={`/fragrances/${a.slug}`} className="link">About {a.name}</Link>
         <Link href={`/fragrances/${b.slug}`} className="link">About {b.name}</Link>

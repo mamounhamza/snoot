@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { app } from "@/config/app";
 import { getDb } from "@/db/client";
+import { listHouses } from "@/domain/houses";
 import { matchupSlug } from "@/domain/matchup";
 import { listDupes } from "@/server/dupes";
 import { listFragrances } from "@/server/fragrances";
@@ -13,9 +14,10 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [fragrances, matchups, dupes] = await Promise.all([listFragrances(getDb(), null), decidedMatchups(getDb()), listDupes(getDb())]);
   return [
-    "/", "/find", "/dupes", "/ask", "/fragrances", "/matchups",
+    "/", "/find", "/dupes", "/ask", "/fragrances", "/houses", "/matchups",
     ...new Set(dupes.map(({ original }) => `/dupes/${original.slug}`)),
     ...fragrances.map(({ slug }) => `/fragrances/${slug}`),
+    ...listHouses(fragrances).map(({ slug }) => `/houses/${slug}`),
     ...matchups.map(({ a, b }) => `/matchups/${matchupSlug(a.slug, b.slug)}`),
   ].map((path) => ({ url: `${app.url}${path}` }));
 }

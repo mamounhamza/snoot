@@ -62,7 +62,7 @@ function Poster({ match, wish, bySlug, labels }: Shared & { match: Match }) {
           </div>
         </div>
         <div className="mt-8 flex items-end justify-center self-end md:mt-0">
-          <Bottle slug={scent.slug} height={600} className="stage h-[400px] w-auto md:h-[600px]" />
+          <Bottle eager slug={scent.slug} height={600} className="stage h-[400px] w-auto md:h-[600px]" />
         </div>
       </div>
     </article>

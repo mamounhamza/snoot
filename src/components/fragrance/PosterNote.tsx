@@ -12,7 +12,7 @@ export function PosterNote({ title, bottle, children }: { title: string; bottle:
       </div>
       {/* Turned on its side and pushed down by the empty part of its frame, so the glass touches the floor. */}
       <div aria-hidden="true" className="absolute -bottom-16 right-2 md:-bottom-24 md:right-[8%]">
-        <Bottle slug={bottle} height={400} className="h-[270px] w-auto rotate-90 md:h-[400px]" />
+        <Bottle eager slug={bottle} height={400} className="h-[270px] w-auto rotate-90 md:h-[400px]" />
       </div>
     </div>
   );

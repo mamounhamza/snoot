@@ -40,7 +40,7 @@ export function Podium({ entries, base, children }: { entries: readonly PodiumEn
               <span className="mt-3 block"><ScentName scent={first} size="font-display text-4xl lg:text-5xl" onColor /></span>
             </span>
             <span className="stage rise -mt-6 block self-end lg:mt-0 lg:flex-none">
-              <Bottle slug={first.slug} height={460} className="h-[330px] w-auto lg:h-[clamp(260px,31vw,460px)]" />
+              <Bottle eager slug={first.slug} height={460} className="h-[330px] w-auto lg:h-[clamp(260px,31vw,460px)]" />
             </span>
           </Link>
         </li>

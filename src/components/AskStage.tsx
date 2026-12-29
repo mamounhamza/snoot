@@ -53,7 +53,7 @@ export function AskStage({ scent, label, canWant = true, disabled, top, error, l
           </div>
           <div className="relative hidden md:block">
             <span className="absolute inset-0 flex items-end justify-center">
-              <Bottle slug={scent.slug} height={620} className="h-[min(92%,44rem)] w-auto" />
+              <Bottle eager slug={scent.slug} height={620} className="h-[min(92%,44rem)] w-auto" />
             </span>
           </div>
         </div>

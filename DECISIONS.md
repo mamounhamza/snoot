@@ -20,9 +20,24 @@ Choices made while building, with the reason and the tradeoff.
 - **A dupe needs a source.** Every pair stores the pages that compare the two, and the app shows them. If nobody has compared a scent, the page says so and offers "closest by notes" as something different.
 - **No similarity percentages.** Two note lists can match while the scents don't, so a number would look more certain than it is. The app shows shared notes and words like "close".
 - **Savings compare price per ml**, because dupes often come in other sizes. Prices are rounded, dated, and left blank when unsure.
-- **The recommender is a scoring rule, not AI.** Rare notes count more than common ones (the same idea search engines use), notes you avoid are never shown, and each result says why it was picked. "What you want" text is read with a word list, so it works offline and the same words always give the same answer.
+- **The notes finder (`/find`) is a scoring rule, not AI.** Nez, below, is the AI one. Rare notes count more than common ones (the same idea search engines use), notes you avoid are never shown, and each result says why it was picked. "What you want" text is read with a word list, so it works offline and the same words always give the same answer.
 - **Unknown prices are left out when a budget is set.** Showing them could break the one rule the person asked for.
-- **Colors are a generated file**, not a database read, so the browser can draw any bottle from its slug alone. The cost: rerun `npm run data:merge` when notes change.
+- **Colors are a generated file**, not a database read, so the browser can draw any bottle from its slug alone. The cost: rerun `npm run data:colors` when notes change.
+
+## Nez, the scent guide
+
+- **Claude picks, the catalog decides.** Nez sends the question and the catalog to Claude, and only slugs that exist in the catalog are shown. A made-up fragrance can't reach the page.
+- **Without a key, Nez falls back to the word-list finder** and says so. The live Claude call has not been tested, because no key was available.
+- **Cost, estimated:** the catalog is about 47,000 tokens. The first question costs roughly $0.19 to $0.24, and later ones a cent or two while the catalog is cached. A per-person limit and `NEZ_DAILY_LIMIT` cap the bill.
+- **Claude Opus 5.6 needs 30-day data retention**, and questions a safety filter declines are retried on another Claude model (server-side fallbacks).
+
+## Catalog and bottles
+
+- **1,522 scents, of which 207 were looked up.** The other 1,315 come from general knowledge. They have no price and no source link, their pages say the notes are unchecked, and 245 have no notes at all. The alternative was a much smaller catalog.
+- **Bottles are drawings that resemble the real ones.** 1,051 are drawn one by one in code and the rest are built from a short description. Guessed details are listed in `DATA_REVIEW.md`. Bottle shapes can be protected designs, so get advice before a public launch.
+- **No product photos were copied.** Fragrantica and shop photos are copyrighted and their terms forbid scraping. The legal route is a retailer's affiliate feed, which needs an account.
+- **Bottles are served as SVG files from `/bottles/<slug>.svg`** instead of being drawn in the browser, so pages stay small and the files are cached.
+- **Two tests changed with the catalog.** Searching "egoiste" now expects Chanel Égoïste, which didn't exist in the catalog before. The seed test allows notes without a source only for the unchecked scents.
 
 ## Ranking
 
@@ -35,7 +50,8 @@ Choices made while building, with the reason and the tradeoff.
 
 - **Scores are calculated, never stored.** They depend on the group's size, so stored ones would go stale after every insert.
 - **Positions are 0, 1, 2 and the group is rewritten on each change.** Fractional positions would save writes but are harder to explain, and personal lists are small.
-- **Search runs in the browser** over the whole catalog, so it's instant. At several thousand entries, move it to Postgres with `pg_trgm`.
+- **Search runs in the browser** over the whole catalog, so it's instant. It compares each distinct word once, which keeps it near 50 ms at ten thousand entries. Past that, move it to Postgres with `pg_trgm`.
+- **The approved catalog is kept in memory for five minutes.** Reading 1,522 rows took about 56 ms on every page. The app never changes approved scents while it runs, so the copy can't go stale on one server. With several servers, a change can take five minutes to show.
 - **Better Auth** for accounts. It hashes passwords with scrypt and enforces login and signup limits itself.
 - **A lock file guards the PGlite folder**, because a second process would corrupt it. Admin scripts need the app stopped.
 - **No offline mode.** The app installs to the home screen, but ranking offline would need syncing.

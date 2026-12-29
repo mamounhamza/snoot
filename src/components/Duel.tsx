@@ -102,7 +102,7 @@ export function Duel({ question, left, right, leftNote, current, progress, onPic
           <span className="relative mt-3 block flex-1 lg:mt-0">
             {/* Drawn wider than its half on a phone: the empty margin of the drawing is what gets cropped. */}
             <span className="stage absolute inset-0 flex items-end justify-center">
-              <Bottle slug={scent.slug} height={340} className="h-[min(100%,150cqi)] w-auto" />
+              <Bottle eager slug={scent.slug} height={340} className="h-[min(100%,150cqi)] w-auto" />
             </span>
           </span>
         </span>

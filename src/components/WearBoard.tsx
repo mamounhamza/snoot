@@ -59,7 +59,7 @@ function Suggestion({ entries, wears, today }: { entries: CollectionEntry[]; wea
               <WearToday slug={entry.slug} days={wears.filter((wear) => wear.fragranceId === entry.fragranceId).map((wear) => wear.wornOn)} />
               {picks.length > 1 && <button type="button" className="btn btn-line" onClick={() => setTurn(turn + 1)}>Show another</button>}
             </div>
-            <span className="absolute -right-6 bottom-0 md:right-8"><Bottle slug={entry.slug} height={460} className="h-[19rem] w-auto md:h-[27rem]" /></span>
+            <span className="absolute -right-6 bottom-0 md:right-8"><Bottle eager slug={entry.slug} height={460} className="h-[19rem] w-auto md:h-[27rem]" /></span>
           </div>
         ) : (
           <p className="mx-auto max-w-3xl px-4 py-16 text-xl md:px-8">

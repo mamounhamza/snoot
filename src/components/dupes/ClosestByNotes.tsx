@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hasUncheckedNotes, notesOrigin } from "@/components/fragrance/words";
 import { Bottle } from "@/components/Bottle";
 import { NoteMark } from "@/components/Notes";
 import { sharedNotes } from "@/domain/dupes";
@@ -36,6 +37,7 @@ export function ClosestByNotes({ target, closest }: { target: Fragrance; closest
           </li>
         ))}
       </ul>
+      {closest.length > 0 && [target, ...closest].some(hasUncheckedNotes) && <p className="mt-8 max-w-prose text-sm text-soft">{notesOrigin(target, ...closest)}</p>}
       <a href={fragranticaSearch(target.brand, target.name)} target="_blank" rel="nofollow noopener" className="link mt-8">Look up {target.name} on Fragrantica</a>
     </section>
   );

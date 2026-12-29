@@ -8,9 +8,12 @@ import { DupeStrip } from "@/components/dupes/DupeStrip";
 import { FaceOff, NextFace } from "@/components/dupes/FaceOff";
 import { PairDetails } from "@/components/dupes/PairDetails";
 import { PriceTag } from "@/components/dupes/PriceTag";
+import { YourVerdict } from "@/components/dupes/YourVerdict";
+import { NameBar } from "@/components/fragrance/NameBar";
 import { getDb } from "@/db/client";
 import { fieldOf } from "@/domain/palette";
-import { findItem } from "@/server/collection";
+import { yourVerdict } from "@/domain/verdict";
+import { listCollection } from "@/server/collection";
 import { closestMiddleEastern, listDupes, type DupePair } from "@/server/dupes";
 import { findFragrance, type Fragrance } from "@/server/fragrances";
 import { currentUser } from "@/server/session";
@@ -49,12 +52,11 @@ export default async function DupePage({ params }: PageProps<"/dupes/[slug]">) {
   if (pairs.length === 0) return <NoKnownDupe scent={scent} closest={await closestMiddleEastern(getDb(), scent)} />;
 
   const user = await currentUser();
-  const actionFor = async ({ dupe }: DupePair) => {
+  const shelf = new Map(user ? (await listCollection(getDb(), user.id)).map((entry) => [entry.slug, entry]) : []);
+  const actionFor = ({ dupe }: DupePair) => {
     if (!user) return { href: "/try", text: "Start ranking" };
-    const item = await findItem(getDb(), user.id, dupe.id);
-    return item ? { href: `/collection/${dupe.slug}`, text: "Open in your collection" } : { href: `/rank/${dupe.slug}`, text: `Add ${dupe.name}` };
+    return shelf.has(dupe.slug) ? { href: `/collection/${dupe.slug}`, text: "Open in your collection" } : { href: `/rank/${dupe.slug}`, text: `Add ${dupe.name}` };
   };
-  const actions = await Promise.all(pairs.map(actionFor));
   const isOriginal = dupes.length > 0;
   /** The page is about one half of each pair. This is the half it leads to. */
   const other = isOriginal ? "dupe" : "original";
@@ -71,12 +73,21 @@ export default async function DupePage({ params }: PageProps<"/dupes/[slug]">) {
         </p>
         <Link href={`/fragrances/${scent.slug}`} className="link">About {scent.name}</Link>
       </header>
-      {pairs.map((pair, index) => (
+      {pairs.map((pair, index) => {
+        const { original, dupe } = pair;
+        const verdict = yourVerdict(shelf.get(original.slug), shelf.get(dupe.slug), { original: original.slug, dupe: dupe.slug });
+        return (
         <section key={`${pair.original.slug} ${pair.dupe.slug}`} aria-label={`${pair.original.name} and ${pair.dupe.name}`} className={index > 0 ? "mt-20 md:mt-28" : ""}>
           {index === 0 ? <FaceOff pair={pair} /> : <NextFace pair={pair} show={other} />}
-          <div className={`${WIDTH} pt-10 md:pt-16`}><PairDetails pair={pair} about={other} action={actions[index]} /></div>
+          {/* Waits behind the poster above and only shows up once that has scrolled away. */}
+          <NameBar a={original} b={dupe} className="z-10 -mt-14" />
+          <div className={`${WIDTH} pt-10 md:pt-16`}>
+            {verdict && <div className="mb-12 md:mb-16"><YourVerdict verdict={verdict} original={original} dupe={dupe} /></div>}
+            <PairDetails pair={pair} about={other} action={actionFor(pair)} />
+          </div>
         </section>
-      ))}
+        );
+      })}
       {isOriginal && originals.length > 0 && (
         <section aria-labelledby="also" className={`${WIDTH} pt-20`}>
           <h2 id="also" className="mb-6 text-4xl md:text-5xl">It’s also a dupe itself</h2>
@@ -105,7 +116,7 @@ function NoKnownDupe({ scent, closest }: { scent: Fragrance; closest: Fragrance[
             </p>
             <div className="mt-6"><PriceTag of={scent} /></div>
           </div>
-          <div className="flex flex-none items-end justify-center"><Bottle slug={scent.slug} height={460} className="h-72! w-auto! md:h-88! lg:h-115!" /></div>
+          <div className="flex flex-none items-end justify-center"><Bottle eager slug={scent.slug} height={460} className="h-72! w-auto! md:h-88! lg:h-115!" /></div>
         </div>
       </section>
       <div className={`${WIDTH} pb-20 pt-14 md:pt-20`}><ClosestByNotes target={scent} closest={closest} /></div>

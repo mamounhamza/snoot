@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bottle } from "@/components/Bottle";
 import { CLOSENESS_TEXT } from "@/domain/dupes";
-import { fieldPair } from "@/domain/palette";
+import { fieldRow } from "@/domain/palette";
 import { aboutPrice } from "@/domain/price";
 import type { DupePair } from "@/server/dupes";
 
@@ -11,17 +11,18 @@ import type { DupePair } from "@/server/dupes";
  */
 export function DupeStrip({ pairs, viewing }: { pairs: DupePair[]; viewing: "original" | "dupe" }) {
   if (pairs.length === 0) return null;
+  // These stand side by side, so their colors only have to differ from each other.
+  const fields = fieldRow(pairs.map((pair) => (viewing === "original" ? pair.dupe : pair.original).slug));
   return (
     <ul className={`grid gap-3 ${pairs.length > 1 ? "md:grid-cols-2" : ""}`}>
-      {pairs.map((pair) => {
+      {pairs.map((pair, index) => {
         const other = viewing === "original" ? pair.dupe : pair.original;
-        const [originalField, dupeField] = fieldPair(pair.original.slug, pair.dupe.slug);
         const price = aboutPrice(other);
         return (
           <li key={other.slug}>
             <Link href={`/dupes/${pair.original.slug}`} prefetch={false}
               className="tile flex h-full min-h-56 items-stretch justify-between gap-2 overflow-hidden rounded-[28px] pl-5 pr-3"
-              style={{ background: viewing === "original" ? dupeField : originalField }}>
+              style={{ background: fields[index] }}>
               <span className="flex min-w-0 flex-1 flex-col justify-between gap-4 py-5">
                 <span>
                   <span className="block font-display text-3xl leading-none wrap-anywhere">{other.name}</span>

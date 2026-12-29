@@ -17,18 +17,21 @@ export interface Poster {
   more: number;
 }
 
-const SHOWN = 12;
+const STEP = 12;
 
 export function PosterWall({ posters }: { posters: Poster[] }) {
-  const [showAll, setShowAll] = useState(false);
-  const shown = showAll ? posters : posters.slice(0, SHOWN);
+  const [limit, setLimit] = useState(STEP);
+  const shown = posters.slice(0, limit);
   return (
     <>
       <ul className="grid grid-cols-1 gap-x-4 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((poster) => <li key={poster.original.slug}><PairPoster {...poster} /></li>)}
       </ul>
       {shown.length < posters.length && (
-        <button type="button" onClick={() => setShowAll(true)} className="btn btn-line mt-10 w-full">Show all {posters.length}</button>
+        <div className="pt-10 text-center">
+          <button type="button" onClick={() => setLimit(limit + STEP)} className="btn btn-main">Show more</button>
+          <p className="mt-3 text-sm text-soft">{shown.length} of {posters.length}</p>
+        </div>
       )}
     </>
   );

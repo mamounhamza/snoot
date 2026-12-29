@@ -54,7 +54,7 @@ export function Placed({ scent, ranking, index, list, busy, error, onUndo }: {
               </div>
             </div>
             <span className="land absolute -right-14 bottom-0 origin-bottom! md:static md:self-end" style={{ animationDelay: "120ms" }}>
-              <Bottle slug={scent.slug} height={480} className="h-[min(33dvh,17.5rem)] w-auto md:h-[min(56dvh,34rem)]" />
+              <Bottle eager slug={scent.slug} height={480} className="h-[min(33dvh,17.5rem)] w-auto md:h-[min(56dvh,34rem)]" />
             </span>
           </div>
           {next && <Neighbor item={next} beside={scent.slug} rank={rank + 1} score={scoreOf(index + 1)} />}

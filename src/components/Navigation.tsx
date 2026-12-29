@@ -7,7 +7,7 @@ import { AccountIcon, AddIcon, FindIcon, ShelfIcon, VersusIcon, SnootMark, WearI
 
 const LINKS = [
   { href: "/collection", text: "Collection", Icon: ShelfIcon, also: ["/rank", "/share", "/taste"] },
-  { href: "/find", text: "Discover", Icon: FindIcon, also: ["/dupes", "/ask", "/fragrances"] },
+  { href: "/find", text: "Discover", Icon: FindIcon, also: ["/dupes", "/ask", "/fragrances", "/houses"] },
   { href: "/add", text: "Add", Icon: AddIcon, also: ["/submit"] },
   { href: "/matchups", text: "Matchups", Icon: VersusIcon, also: [] },
   { href: "/wear", text: "Wear", Icon: WearIcon, also: [] },

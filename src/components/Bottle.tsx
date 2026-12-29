@@ -1,12 +1,17 @@
 import { BOTTLE_ASPECT } from "@/domain/bottle";
 import { fieldOf } from "@/domain/palette";
 
-/** Decorative, so it has empty alt text. The name is always written next to it. */
-export function Bottle({ slug, height, className = "" }: { slug: string; height: number; className?: string }) {
+/**
+ * Decorative, so it has empty alt text. The name is always written next to it.
+ * Browsers fetch it only once it comes near the screen. A hero sets "eager" to be fetched first.
+ */
+export function Bottle({ slug, height, className = "", eager = false }: { slug: string; height: number; className?: string; eager?: boolean }) {
   return (
     // A small vector drawing gains nothing from the image optimizer.
+    // Width and height keep its place free, so nothing jumps when a lazy one arrives.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/bottles/${slug}.svg`} alt="" width={Math.round(height * BOTTLE_ASPECT)} height={height} className={`max-w-none ${className}`} draggable={false} />
+    <img src={`/bottles/${slug}.svg`} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined}
+      width={Math.round(height * BOTTLE_ASPECT)} height={height} className={`max-w-none ${className}`} draggable={false} />
   );
 }
 

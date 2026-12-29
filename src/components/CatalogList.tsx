@@ -1,85 +1,149 @@
 "use client";
 
-import { useDeferredValue, useId, useMemo, useState } from "react";
-import { SEGMENTS, SEGMENT_TEXT, type Segment } from "@/domain/labels";
-import { NOTE_GROUP_NAMES, type NoteGroup } from "@/domain/notes";
+import { useSearchParams } from "next/navigation";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  catalogFilterFromParams, catalogUrl, NO_CATALOG_FILTER, pagesFromParam, PRICE_LIMITS, viewCatalog,
+  type CatalogFilter, type CatalogScent, type CatalogView,
+} from "@/domain/catalog";
+import { capitalize, SEASONS, SEGMENTS, SEGMENT_TEXT } from "@/domain/labels";
+import { NOTE_GROUP_NAMES } from "@/domain/notes";
 import { GROUP_COLORS, GROUP_TEXT } from "@/domain/palette";
-import { SCENT_GROUPS } from "@/domain/scentGroups.generated";
-import { searchFragrances } from "@/domain/search";
-import { ScentTile } from "./fragrance/ScentTile";
-import type { Scent } from "./ScentName";
+import { ScentWall, WALL_PAGE } from "./fragrance/ScentWall";
 import { SearchField } from "./SearchField";
 
-/**
- * One big tile and eight small ones fill whole rows at 2, 4 and 6 columns, so the wall never has holes.
- * The big one switches sides in every second set.
- */
-const SET = 9;
-const PAGE = SET * 4;
-const isBig = (index: number) => index % SET === (Math.floor(index / SET) % 2 === 0 ? 0 : 4);
+/** Safari refuses more than about 100 address changes in 10 seconds, so typing waits for a short pause. */
+const PAUSE = 300;
 
-export function CatalogList({ scents }: { scents: (Scent & { segment: Segment | null })[] }) {
-  const [query, setQuery] = useState("");
-  const [segment, setSegment] = useState<Segment | null>(null);
-  const [group, setGroup] = useState<NoteGroup | null>(null);
-  const [limit, setLimit] = useState(PAGE);
+/**
+ * The filters live in the address, so the back button, a reload and a shared link all keep them.
+ * Changing the address this way redraws the list without asking the server again.
+ */
+export function CatalogList({ scents }: { scents: CatalogScent[] }) {
+  const params = useSearchParams();
+  const inAddress = useMemo(() => catalogFilterFromParams(params), [params]);
+  const pages = pagesFromParam(params.get("page"));
+  const { query, type, flush } = useTypedQuery(inAddress.query);
   const deferred = useDeferredValue(query);
-  const found = useMemo(
-    // A tile's color is its main group, so picking a group turns the whole wall that color.
-    // Scents without known notes have a made-up color, so they never count as a match.
-    () => searchFragrances(scents, deferred).filter((scent) => (!segment || scent.segment === segment) && (!group || SCENT_GROUPS[scent.slug]?.[0] === group)),
-    [scents, deferred, segment, group],
-  );
-  const shown = found.slice(0, limit);
-  const fullSets = Math.floor(shown.length / SET) * SET;
-  const filtered = deferred !== "" || segment !== null || group !== null;
+  const { found, counts, hidden } = useMemo(() => viewCatalog(scents, { ...inAddress, query: deferred }), [scents, inAddress, deferred]);
+  const { segment, group, season, maxPrice } = inAddress;
+  const shown = found.slice(0, pages * WALL_PAGE);
+  const filtered = catalogUrl({ ...inAddress, query: deferred }) !== "/fragrances";
+
+  /** Every tap is a step you can go back from. */
+  function pick(change: Partial<CatalogFilter>) {
+    flush(change.query ?? query);
+    window.history.pushState(null, "", catalogUrl({ ...filterNow(), query, ...change }));
+  }
+  const clear = () => pick(NO_CATALOG_FILTER);
 
   return (
     <div>
-      <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 md:grid-cols-[1fr_auto] md:items-center md:px-8">
-        <SearchField id={useId()} value={query} onChange={(next) => { setQuery(next); setLimit(PAGE); }} />
-        <div role="group" aria-label="Kind of house" className="flex flex-wrap gap-2">
-          {SEGMENTS.map((option) => (
-            <button key={option} type="button" className="tag" aria-pressed={segment === option}
-              onClick={() => { setSegment(segment === option ? null : option); setLimit(PAGE); }}>
-              {SEGMENT_TEXT[option]}
-            </button>
-          ))}
-        </div>
+      <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
+        <SearchField id={useId()} value={query} onChange={type} />
+      </div>
+      {/* One line you can push sideways on a phone, so the bottles start on the first screen. */}
+      <div className="mx-auto mt-3 flex w-full max-w-6xl gap-x-6 gap-y-2 overflow-x-auto px-4 py-1 md:flex-wrap md:px-8">
+        <Options label="Kind of house" options={SEGMENTS} counts={counts.segment} picked={segment} onPick={(option) => pick({ segment: option })} textOf={(option) => SEGMENT_TEXT[option]} />
+        <Options label="Price" options={PRICE_LIMITS} counts={counts.maxPrice} picked={maxPrice} onPick={(option) => pick({ maxPrice: option })} textOf={(option) => `Under $${option}`} />
+        <Options label="Often worn in" options={SEASONS} counts={counts.season} picked={season} onPick={(option) => pick({ season: option })} textOf={capitalize} />
       </div>
 
-      <div role="group" aria-label="Smells mostly of" className="mt-6 flex overflow-x-auto">
+      <div role="group" aria-label="Smells mostly of" className="mt-4 flex overflow-x-auto">
         {NOTE_GROUP_NAMES.map((option) => (
-          <button key={option} type="button" aria-pressed={group === option} style={{ background: GROUP_COLORS[option].field }}
-            onClick={() => { setGroup(group === option ? null : option); setLimit(PAGE); }}
-            className="group flex min-h-16 flex-auto items-center justify-center whitespace-nowrap px-2 font-semibold focus-visible:-outline-offset-4">
-            <span className="rounded-full px-3 py-1.5 group-hover:underline group-aria-pressed:bg-ink group-aria-pressed:text-paper">{GROUP_TEXT[option]}</span>
+          <button key={option} type="button" aria-pressed={group === option} disabled={counts.group[option] === 0 && group !== option}
+            style={{ background: GROUP_COLORS[option].field }} onClick={() => pick({ group: group === option ? null : option })}
+            className="group flex min-h-16 flex-auto items-center justify-center whitespace-nowrap px-2 font-semibold focus-visible:-outline-offset-4 disabled:cursor-default">
+            <span className="rounded-full px-3 py-1.5 group-hover:underline group-disabled:no-underline group-disabled:opacity-45 group-aria-pressed:bg-ink group-aria-pressed:text-paper">
+              {GROUP_TEXT[option]} <span className="font-normal">{counts.group[option]}</span>
+            </span>
           </button>
         ))}
       </div>
 
-      <p role="status" className={!filtered ? "h-3" : found.length > 0 ? "px-4 py-4 text-center text-soft" : "sr-only"}>{filtered ? `${found.length} found` : ""}</p>
-      {found.length === 0 ? (
+      <div className={filtered && found.length > 0 ? "mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-5 px-4 py-3 md:px-8" : ""}>
+        <p role="status" className={!filtered ? "h-3" : found.length === 0 ? "sr-only" : ""}>
+          {filtered && <><strong>{found.length} found.</strong> <span className="text-soft">{describeHidden(hidden)}</span></>}
+        </p>
+        {filtered && found.length > 0 && <button type="button" className="link" onClick={clear}>Clear filters</button>}
+      </div>
+
+      {found.length > 0 ? <ScentWall scents={shown} sameColor={group !== null} /> : (
         <div className="px-4 py-20 text-center">
           <p className="font-display text-4xl leading-none">Nothing here.</p>
-          <p className="mt-3 text-soft">{deferred ? <>No match for “{deferred}”{segment || group ? " with these filters" : ""}.</> : "No scent fits both filters."}</p>
-          <button type="button" className="btn btn-line mt-6" onClick={() => { setQuery(""); setSegment(null); setGroup(null); setLimit(PAGE); }}>Show everything</button>
+          <p className="mx-auto mt-3 max-w-md text-soft">
+            {deferred ? <>No match for “{deferred}”{catalogUrl(inAddress) !== catalogUrl({ ...NO_CATALOG_FILTER, query: inAddress.query }) ? " with these filters" : ""}.</> : "No scent fits all of that at once."}
+            {" "}{describeHidden(hidden)}
+          </p>
+          <button type="button" className="btn btn-line mt-6" onClick={clear}>Show everything</button>
         </div>
-      ) : (
-        // On a wall of one color, thin gaps show which name belongs to which bottle.
-        <ul className={`grid grid-cols-2 md:grid-cols-4 ${found.length >= SET ? "lg:grid-cols-6" : ""} ${group ? "gap-1" : ""}`}>
-          {shown.map((scent, index) => {
-            const big = index < fullSets && isBig(index);
-            return <li key={scent.slug} className={big ? "col-span-2 md:row-span-2" : ""}><ScentTile scent={scent} big={big} /></li>;
-          })}
-        </ul>
       )}
       {found.length > shown.length && (
         <div className="px-4 pt-10 text-center">
-          <button type="button" onClick={() => setLimit(limit + PAGE)} className="btn btn-main">Show more</button>
+          {/* Kept in the address too, so coming back from a scent lands on the same spot. */}
+          <button type="button" className="btn btn-main" onClick={() => window.history.replaceState(null, "", catalogUrl({ ...filterNow(), query }, pages + 1))}>Show more</button>
           <p className="mt-3 text-sm text-soft">{shown.length} of {found.length}</p>
         </div>
       )}
     </div>
   );
+}
+
+/** Read at the moment of a change, because after two quick taps the page itself is still one behind. */
+const filterNow = () => catalogFilterFromParams(new URLSearchParams(window.location.search));
+
+/** The text box answers at once, and the address follows after a pause. */
+function useTypedQuery(inAddress: string) {
+  const [query, setQuery] = useState(inAddress);
+  // The last text that this box itself put in the address.
+  const [written, setWritten] = useState(inAddress);
+  const [seen, setSeen] = useState(inAddress);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // The address changed without us, for example through the back button, so the box follows it.
+  if (inAddress !== seen) {
+    setSeen(inAddress);
+    if (inAddress !== written) {
+      setWritten(inAddress);
+      setQuery(inAddress);
+    }
+  }
+
+  function flush(text: string) {
+    clearTimeout(timer.current);
+    setQuery(text);
+    setWritten(text.trim());
+  }
+  function type(text: string) {
+    setQuery(text);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      setWritten(text.trim());
+      window.history.replaceState(null, "", catalogUrl({ ...filterNow(), query: text }));
+    }, PAUSE);
+  }
+  return { query, type, flush };
+}
+
+/** One row of choices, each with the number of scents it leads to. A dead end can't be picked. */
+function Options<T extends string | number>({ label, options, counts, picked, onPick, textOf }: {
+  label: string; options: readonly T[]; counts: Record<T, number>; picked: T | null; onPick: (option: T | null) => void; textOf: (option: T) => string;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-none gap-2 md:flex-wrap">
+      {options.map((option) => (
+        <button key={option} type="button" className="tag whitespace-nowrap disabled:cursor-default disabled:opacity-45" aria-pressed={picked === option}
+          disabled={counts[option] === 0 && picked !== option} onClick={() => onPick(picked === option ? null : option)}>
+          {textOf(option)} <span className={`text-sm ${picked === option ? "" : "text-soft"}`}>{counts[option]}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function describeHidden({ price, season }: CatalogView["hidden"]): string {
+  const parts = [price > 0 && `${price} with no known price`, season > 0 && `${season} with no season listed`].filter(Boolean);
+  if (parts.length === 0) return "";
+  return `${parts.join(" and ")} ${price + season === 1 ? "is" : "are"} hidden.`;
 }

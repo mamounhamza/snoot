@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NoteLink, NoteMark } from "@/components/Notes";
+import { notesOrigin } from "@/components/fragrance/words";
 import { CLOSENESS_TEXT, pricePerMl } from "@/domain/dupes";
 import { matchupSlug } from "@/domain/matchup";
 import { allNotes, type Note } from "@/domain/notes";
@@ -88,7 +89,7 @@ function NotesCompared({ pair: { original, dupe, shared } }: { pair: DupePair })
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-sm text-soft">From published note lists. Matching lists don’t promise a matching smell.</p>
+      <p className="mt-4 text-sm text-soft">{notesOrigin(original, dupe)} Matching lists don’t promise a matching smell.</p>
     </div>
   );
 }

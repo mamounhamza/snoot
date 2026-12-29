@@ -49,7 +49,7 @@ export function LiveDuel() {
           </span>
           <span className={`absolute bottom-0 flex w-full justify-center ${side === "left" ? "md:left-[10%]" : "md:right-[10%]"}`}>
             <span className={`${styles.bottle} block`}>
-              <Bottle slug={scent.slug} height={460} className="h-[min(40svh,74vw)] w-auto md:h-[min(56svh,50vw)]" />
+              <Bottle eager slug={scent.slug} height={460} className="h-[min(40svh,74vw)] w-auto md:h-[min(56svh,50vw)]" />
             </span>
           </span>
         </span>
