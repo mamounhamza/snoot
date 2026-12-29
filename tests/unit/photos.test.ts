@@ -5,7 +5,7 @@ import { bottlePhotos, photoOf } from "@/domain/photos";
 import { bottleDataUri, bottleSvg } from "@/server/bottle";
 
 /** Licenses that allow commercial use and changed copies. NC and ND ones would not. */
-const OPEN = /^(CC BY(-SA)? \d\.\d|Public domain)$/;
+const OPEN = /^(CC BY(-SA)? \d\.\d|CC0|Public domain)$/;
 
 describe("the bottle photos", () => {
   it("each belong to a scent and carry the credit their license asks for", () => {
@@ -15,7 +15,7 @@ describe("the bottle photos", () => {
       expect(photo.author, photo.slug).not.toBe("");
       expect(photo.license, photo.slug).toMatch(OPEN);
       expect(photo.source, photo.slug).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
-      if (photo.license !== "Public domain") expect(photo.licenseUrl, photo.slug).toMatch(/^https:\/\/creativecommons\.org\/licenses\//);
+      if (photo.license !== "Public domain") expect(photo.licenseUrl, photo.slug).toMatch(photo.license === "CC0" ? /^https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\// : /^https:\/\/creativecommons\.org\/licenses\//);
     }
   });
   it("never include a file nobody is credited for", () => {

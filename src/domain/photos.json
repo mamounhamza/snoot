@@ -1,5 +1,15 @@
 [
  {
+  "slug": "azzaro-pour-homme-edt",
+  "title": "2022062201 Azzaro-EdT-Flasche vor Jalousie available light 2022",
+  "author": "VSchagow",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2022062201_Azzaro-EdT-Flasche_vor_Jalousie_available_light_2022.jpg",
+  "width": 350,
+  "height": 721
+ },
+ {
   "slug": "calvin-klein-eternity-for-men-edt",
   "title": "Ck-Eternity Men",
   "author": "Arad",
@@ -30,6 +40,16 @@
   "height": 555
  },
  {
+  "slug": "dior-eau-sauvage-edt",
+  "title": "Eau Sauvage Christian Dior",
+  "author": "Olinone",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Eau_Sauvage_Christian_Dior.jpg",
+  "width": 555,
+  "height": 840
+ },
+ {
   "slug": "giorgio-armani-acqua-di-gio-edt",
   "title": "Armani acqua di Gio M",
   "author": "Zuska",
@@ -57,6 +77,26 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Terre_d%E2%80%99Herm%C3%A8s_(cropped).JPG",
   "width": 557,
+  "height": 840
+ },
+ {
+  "slug": "hugo-boss-boss-bottled-edt",
+  "title": "Boss Bottled",
+  "author": "CoffeeAddict",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Boss_Bottled.jpg",
+  "width": 252,
+  "height": 582
+ },
+ {
+  "slug": "nina-ricci-lair-du-temps-edt",
+  "title": "L'Air du Temps Nina Ricci",
+  "author": "GorboGreeblis",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:L%27Air_du_Temps_Nina_Ricci.jpg",
+  "width": 627,
   "height": 840
  },
  {

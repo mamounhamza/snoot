@@ -35,7 +35,8 @@ async function nezScents(db: Db): Promise<NezScent[]> {
     add(original.slug, dupe.slug, closeness);
     add(dupe.slug, original.slug, closeness);
   }
-  return everything.filter(hasNotes).map(({ slug, name, brand, concentration, segment, families, seasons, notes, priceUsd, sizeMl }) =>
+  // Without notes there is nothing to match on, unless people already compare it to something.
+  return everything.filter((scent) => hasNotes(scent) || like.has(scent.slug)).map(({ slug, name, brand, concentration, segment, families, seasons, notes, priceUsd, sizeMl }) =>
     ({ slug, name, brand, concentration, segment, families, seasons, notes, priceUsd, sizeMl, like: like.get(slug) ?? [] }));
 }
 

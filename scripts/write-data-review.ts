@@ -30,7 +30,7 @@ ${uncertain.map((entry) => `| ${entry.brand} ${entry.name} | ${entry.concentrati
 
 ## Bottles drawn from a guess (${guessedDrawings.length + guessedFacts.length})
 
-Eight bottles are openly licensed photos, listed on the credits page. Every other bottle is a drawing from written descriptions and general knowledge. For these, some part of the bottle (often the cap) could be wrong. Compare them with the real thing before a public launch.
+Twelve bottles are openly licensed photos, listed on the credits page. Every other bottle is a drawing from written descriptions and general knowledge. For these, some part of the bottle (often the cap) could be wrong. Compare them with the real thing before a public launch.
 
 ### Drawn one by one
 

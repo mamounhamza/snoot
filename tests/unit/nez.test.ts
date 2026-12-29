@@ -103,6 +103,13 @@ describe("the simple Nez", () => {
     expect(picks.every((pick) => pick.name !== name)).toBe(true);
   });
 
+  it("suggests a known dupe even when we don't have its notes, and says so", () => {
+    const { picks } = ask("dupe for ganymede");
+    expect(picks[0]).toMatchObject({ slug: "lattafa-pride-masa-edp", why: "People call it close to Ganymede. We don’t have its notes yet." });
+    // "No rose" can't be promised for a scent whose notes nobody looked up.
+    expect(ask("dupe for ganymede, no rose").picks.map((pick) => pick.slug)).not.toContain("lattafa-pride-masa-edp");
+  });
+
   it("keeps the second half of 'like Aventus but smokier'", () => {
     const { reply, picks } = ask("like creed aventus but smokier");
     expect(reply).toContain("Aventus");

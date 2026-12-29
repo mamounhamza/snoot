@@ -149,20 +149,27 @@ export function basicAnswer({ said, before }: AskInput, scents: readonly NezScen
   const closeness = new Map(named?.like.map((pair) => [pair.slug, pair.closeness]));
   const known = compared.flatMap((slug) => matches.filter((match) => match.slug === slug));
 
+  const compare = (slug: string) => `${COMPARED[closeness.get(slug)!]} ${named!.name}.`;
+  // Some known dupes have no notes on file. They still fit when nothing was asked that only notes could answer.
+  const blank = wish.love.length > 0 || wish.avoid.length > 0 ? [] : compared.flatMap((slug) => bySlug.get(slug) ?? []).filter((scent) => !hasNotes(scent) &&
+    (!wish.segment || scent.segment === wish.segment) && (wish.maxPrice === null || (scent.priceUsd !== null && scent.priceUsd <= wish.maxPrice)));
+  const reasons = new Map(blank.map(({ slug }) => [slug, `${compare(slug)} We don’t have its notes yet.`]));
+
   const picks: NezPick[] = [];
   // One strength of a perfume is enough, and never another strength of the one they named.
   const seen = new Set(named ? [bottleName(named)] : []);
-  for (const match of [...known, ...matches]) {
-    const scent = bySlug.get(match.slug)!;
+  for (const match of known) reasons.set(match.slug, `${compare(match.slug)} ${explain(match, wanted, bySlug.get(match.slug)!.seasons)}`);
+  const ordered = [...compared.filter((slug) => reasons.has(slug)), ...matches.map(({ slug }) => slug)];
+  for (const slug of ordered) {
+    const scent = bySlug.get(slug)!;
     if (picks.length === MAX_PICKS) break;
-    if (suggested.has(match.slug) || seen.has(bottleName(scent))) continue;
+    if (suggested.has(slug) || seen.has(bottleName(scent))) continue;
     seen.add(bottleName(scent));
-    const why = explain(match, wanted, scent.seasons);
-    picks.push(toPick(scent, known.includes(match) ? `${COMPARED[closeness.get(match.slug)!]} ${named!.name}. ${why}` : why));
+    picks.push(toPick(scent, reasons.get(slug) ?? explain(matches.find((match) => match.slug === slug)!, wanted, scent.seasons)));
   }
   if (picks.length === 0) return { reply: "Nothing in here fits all of that. Give up one thing and ask me again.", picks };
   if (!named) return { reply: "Going by their notes, start with these.", picks };
-  return { reply: known.some(({ slug }) => slug === picks[0].slug) ? `If you like ${named.name}, start with these.` : `These share the most telling notes of ${named.name}.`, picks };
+  return { reply: reasons.has(picks[0].slug) ? `If you like ${named.name}, start with these.` : `These share the most telling notes of ${named.name}.`, picks };
 }
 
 export const hasNotes = (scent: { notes: NotePyramid }) => allNotes(scent.notes).length > 0;
