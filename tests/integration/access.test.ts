@@ -246,6 +246,38 @@ describe("accounts through the real auth handler", () => {
     expect((await post("/sign-in/email", { email: "leaver@test.invalid", password }, "", "10.0.0.9")).status).toBe(401);
   });
 
+  it("changes the password only for someone who knows the old one, and signs other devices out", async () => {
+    const [old, next] = ["the first password", "the second password"];
+    const login = (password: string, ip: string) => post("/sign-in/email", { email: "changer@test.invalid", password }, "", ip);
+    const here = cookieFrom(await post("/sign-up/email", { name: "Changer", email: "changer@test.invalid", password: old }, "", "10.0.0.20"));
+    const elsewhere = cookieFrom(await login(old, "10.0.0.21"));
+    const isIn = async (cookie: string) => (await (await auth.handler(new Request(`${origin}/api/auth/get-session`, { headers: { cookie } }))).json()) !== null;
+    expect(await isIn(elsewhere)).toBe(true);
+
+    const change = (currentPassword: string, newPassword: string, cookie = here) =>
+      post("/change-password", { currentPassword, newPassword, revokeOtherSessions: true }, cookie, "10.0.0.22");
+    expect((await change("a wrong password", next)).status).toBe(400);
+    expect((await change(old, "short")).status).toBe(400);
+    expect((await change(old, next, "")).status).toBe(401);
+    const changed = await change(old, next);
+    expect(changed.status).toBe(200);
+    expect(await isIn(cookieFrom(changed))).toBe(true);
+    expect(await isIn(elsewhere)).toBe(false);
+    expect((await login(old, "10.0.0.23")).status).toBe(401);
+    expect((await login(next, "10.0.0.24")).status).toBe(200);
+
+    const tries = [];
+    for (let i = 0; i < 6; i++) tries.push((await post("/change-password", { currentPassword: "guess number " + i, newPassword: next }, cookieFrom(changed), "10.0.0.25")).status);
+    expect(tries.at(-1)).toBe(429);
+  });
+
+  it("changes the name, within the same limit as at signup", async () => {
+    const cookie = cookieFrom(await post("/sign-up/email", { name: "Before", email: "renamer@test.invalid", password: "long enough pass" }, "", "10.0.0.26"));
+    expect((await post("/update-user", { name: "  After " }, cookie, "10.0.0.26")).status).toBe(200);
+    expect((await db.select().from(schema.user).where(eq(schema.user.email, "renamer@test.invalid")))[0].name).toBe("After");
+    for (const name of ["   ", "N".repeat(41)]) expect((await post("/update-user", { name }, cookie, "10.0.0.26")).status).toBe(400);
+  });
+
   it("never stores the password itself", async () => {
     await post("/sign-up/email", { name: "Keeper", email: "keeper@test.invalid", password: "plain text here" }, "", "10.0.0.2");
     expect(JSON.stringify(await db.select().from(schema.account))).not.toContain("plain text here");

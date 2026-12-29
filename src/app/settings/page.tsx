@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DeleteAccount, SignOut } from "@/components/AccountControls";
+import { ChangeName, ChangePassword, DeleteAccount, SignOut } from "@/components/AccountControls";
 import { Page } from "@/components/Page";
 import { ProfileLink } from "@/components/ProfileLink";
 import { app } from "@/config/app";
@@ -23,6 +23,12 @@ export default async function SettingsPage() {
       </nav>
       <Section id="public" title="Public page">
         <ProfileLink site={app.url} profile={profile} suggestion={slugify(user.name).slice(0, 24).replace(/-$/, "")} />
+      </Section>
+      <Section id="account" title="Name and password">
+        <div className="grid gap-10">
+          <ChangeName key={user.name} name={user.name} />
+          <ChangePassword email={user.email} />
+        </div>
       </Section>
       <Section id="export" title="Your data">
         <p className="mb-4 text-soft">JSON has everything. CSV has your collection, ready for a spreadsheet.</p>

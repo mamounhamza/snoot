@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "./authClient";
 import { ErrorNote } from "./Page";
@@ -24,6 +25,65 @@ export function SignOut() {
   );
 }
 
+interface Problem { status: number; message?: string }
+const explain = ({ status, message }: Problem) => (status === 429 ? "Too many tries. Wait a minute, then try again." : message ?? "That didn’t work. Try again.");
+
+/** Runs one account change and says how it went, right where the button is. */
+function useChange() {
+  const [state, setState] = useState<{ busy: boolean; error: string | null; done: boolean }>({ busy: false, error: null, done: false });
+  async function run(change: () => Promise<{ error: Problem | null }>) {
+    setState({ busy: true, error: null, done: false });
+    const { error } = await change().catch(() => ({ error: { status: 0, message: "No connection. Try again in a moment." } }));
+    setState({ busy: false, error: error && explain(error), done: !error });
+    return !error;
+  }
+  return { ...state, run };
+}
+
+export function ChangeName({ name }: { name: string }) {
+  const router = useRouter();
+  const { busy, error, run } = useChange();
+  return (
+    <form className="grid gap-3" onSubmit={async (event) => {
+      event.preventDefault();
+      const next = String(new FormData(event.currentTarget).get("name"));
+      if (await run(() => authClient.updateUser({ name: next }))) router.refresh();
+    }}>
+      {error && <ErrorNote>{error}</ErrorNote>}
+      <label className="grid gap-2"><span className="font-semibold">Name</span><input name="name" defaultValue={name} required maxLength={40} autoComplete="name" className="field max-w-md" /></label>
+      <div><button type="submit" disabled={busy} className="btn btn-line">Save name</button></div>
+    </form>
+  );
+}
+
+export function ChangePassword({ email }: { email: string }) {
+  const { busy, error, done, run } = useChange();
+  return (
+    <form className="grid gap-3" onSubmit={async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = new FormData(form);
+      const changed = await run(() => authClient.changePassword({
+        currentPassword: String(data.get("current")), newPassword: String(data.get("next")),
+        // If someone else knew the old password, this puts them out.
+        revokeOtherSessions: true,
+      }));
+      if (changed) form.reset();
+    }}>
+      {error && <ErrorNote>{error}</ErrorNote>}
+      {/* Tells a password manager which login to update. */}
+      <input type="text" name="username" value={email} readOnly autoComplete="username" hidden />
+      <label className="grid gap-2"><span className="font-semibold">Current password</span><input name="current" type="password" required autoComplete="current-password" className="field max-w-md" /></label>
+      <label className="grid gap-2"><span className="font-semibold">New password</span><input name="next" type="password" required minLength={10} maxLength={128} autoComplete="new-password" aria-describedby="new-password-help" className="field max-w-md" /></label>
+      <p id="new-password-help" className="text-sm text-soft">At least 10 characters. Your other devices get signed out.</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <button type="submit" disabled={busy} className="btn btn-line">Change password</button>
+        <p role="status" className="font-semibold text-leaf">{done && "Password changed"}</p>
+      </div>
+    </form>
+  );
+}
+
 export function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -35,7 +95,7 @@ export function DeleteAccount() {
     setError(null);
     const { error: problem } = await authClient.deleteUser({ password: String(new FormData(event.currentTarget).get("password")) });
     if (!problem) return leave();
-    setError(problem.status === 429 ? "Too many tries. Wait a minute, then try again." : problem.message ?? "That didn’t work. Try again.");
+    setError(explain(problem));
     setBusy(false);
   }
 

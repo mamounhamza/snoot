@@ -26,7 +26,7 @@ export function SearchList<T extends Scent>({ scents, renderRow, renderEmpty, re
         <ul className="mt-4 divide-y divide-line">{shown.map((scent) => <li key={scent.slug}>{renderRow(scent)}</li>)}</ul>
       )}
       {found.length > shown.length && (
-        <button type="button" onClick={() => setShowAll(true)} className="btn btn-line mt-6 w-full">Show all {found.length}</button>
+        <button type="button" onClick={() => setShowAll(true)} className="btn btn-line mt-6 w-full">Show all {found.length.toLocaleString("en-US")}</button>
       )}
       {found.length > 0 && renderAfter?.(query.trim())}
     </div>

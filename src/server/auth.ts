@@ -55,6 +55,8 @@ export function createAuth(db: Database, secret: string) {
         "/sign-in/email": { window: MINUTE, max: 8 },
         "/sign-up/email": { window: 10 * MINUTE, max: 5 },
         "/delete-user": { window: MINUTE, max: 5 },
+        // It checks the current password, so it could be used to guess it.
+        "/change-password": { window: MINUTE, max: 5 },
       },
     },
     telemetry: { enabled: false },

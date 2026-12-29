@@ -167,6 +167,29 @@ test.describe("deleting an account", () => {
   });
 });
 
+test.describe("changing the account", () => {
+  test.use({ allowedErrors: [/400/] });
+
+  test("a new name shows at once, and a new password replaces the old one", async ({ page }) => {
+    await signUp(page);
+    await page.goto("/settings");
+    await page.getByLabel("Name", { exact: true }).fill("Renamed Person");
+    await page.getByRole("button", { name: "Save name" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Renamed Person");
+
+    await page.getByLabel("Current password").fill("not my password");
+    await page.getByLabel("New password").fill("a brand new password");
+    await page.getByRole("button", { name: "Change password" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /password/i })).toBeVisible();
+    await page.getByLabel("Current password").fill(PASSWORD);
+    await page.getByRole("button", { name: "Change password" }).click();
+    await expect(page.getByText("Password changed")).toBeVisible();
+    // Still signed in here.
+    await page.goto("/collection");
+    await expect(page).toHaveURL(/\/collection$/);
+  });
+});
+
 test("nothing scrolls sideways on the smallest phones", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signUp(page);

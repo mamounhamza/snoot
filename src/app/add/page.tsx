@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AddList } from "@/components/AddList";
 import { Page } from "@/components/Page";
+import { STARTERS } from "@/config/app";
 import { getDb } from "@/db/client";
 import { checkedFirst } from "@/domain/catalog";
 import { listCollection } from "@/server/collection";
@@ -19,7 +20,9 @@ export default async function AddPage() {
     const entry = owned.get(fragrance.slug);
     return { ...toScent(fragrance), label: entry?.label ?? null, score: entry?.score ?? null };
   });
-  // You came to add something new, so what you already have goes to the end. The sort keeps the rest in order.
-  scents.sort((a, b) => Number(a.label !== null) - Number(b.label !== null));
+  // You came to add something new, so what you already have goes to the end. Bottles many people
+  // own come first, so a new shelf can start without typing. The sort keeps the rest in order.
+  const place = (scent: (typeof scents)[number]) => (scent.label !== null ? 2 : STARTERS.includes(scent.slug) ? 0 : 1);
+  scents.sort((a, b) => place(a) - place(b));
   return <Page title="Add a fragrance" action={<Link href="/add/paste" className="link">Paste a list</Link>}><AddList scents={scents} /></Page>;
 }
