@@ -49,7 +49,7 @@ function anaAbiyedh(cap: Material, stone: Material, liquid: string): Portrait {
 }
 
 /** A round, flat flask with an embossed rim and a raised shield in the middle. */
-function fakharRound(glass: string, metal: Material, cap: Material, ring: string): Portrait {
+export function fakharRound(glass: string, metal: Material, cap: Material, ring: string): Portrait {
   const flask = `M-27 -158Q-24 -164 -18 -164H18Q24 -164 27 -158A82 82 0 0 1 46 -8Q38 0 28 0H-28Q-38 0 -46 -8A82 82 0 0 1 -27 -158Z`;
   return {
     body: flask, half: 82, top: -164, glass,

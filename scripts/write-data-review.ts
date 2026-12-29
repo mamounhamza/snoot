@@ -1,15 +1,26 @@
 /** Writes DATA_REVIEW.md from the seed catalog, so the two can't disagree. */
 import { writeFileSync } from "node:fs";
 import { catalog } from "@/db/seed/catalog";
+import { drawings } from "@/domain/bottles";
+import facts from "@/domain/bottles/facts.json" with { type: "json" };
 
 const uncertain = catalog.filter((entry) => entry.reviewNote);
-const blank = catalog.filter((entry) => entry.families.length === 0 && !entry.reviewNote);
+
+const names = new Map(catalog.map((entry) => [entry.slug, `${entry.brand} ${entry.name}`]));
+const noNotes = catalog.filter(({ notes }) => notes.top.length + notes.heart.length + notes.base.length === 0);
+const unchecked = catalog.filter((entry) => !entry.sourceUrl);
+const guessedDrawings = Object.entries(drawings).filter(([, drawing]) => !drawing.sure);
+const guessedFacts = Object.entries(facts).filter(([, bottle]) => !bottle.sure);
 
 writeFileSync("DATA_REVIEW.md", `# Data to review
 
-The ${catalog.length} catalog entries were written from general knowledge. None were copied from a site, and **none were checked against a brand's own page**. The entries below are the ones I was least sure about.
+The catalog has ${catalog.length} entries. None were copied from a site, and **none were checked against a brand's own page**.
 
-After checking an entry, fix it in \`src/db/seed/catalog.ts\`, remove its \`review\` note, then run \`npm run data:review\` and \`npm run setup\`.
+- **${catalog.length - unchecked.length} have notes or a price found through web searches**, each with a link to where. Those came from search result summaries, and prices are rough.
+- **${unchecked.length} come from general knowledge only.** They have no price and no source link, and the app says their notes are unchecked.
+- **${noNotes.length} have no notes**, because nobody was sure enough to write them down.
+
+After checking an entry, fix it in \`src/db/seed/catalog.ts\` or \`popular.json\`, clear its review note, then run \`npm run data:colors\`, \`npm run data:review\` and \`npm run setup\`.
 
 ## Needs review (${uncertain.length})
 
@@ -17,11 +28,21 @@ After checking an entry, fix it in \`src/db/seed/catalog.ts\`, remove its \`revi
 |---|---|---|---|
 ${uncertain.map((entry) => `| ${entry.brand} ${entry.name} | ${entry.concentration} | ${entry.reviewNote} | \`${entry.slug}\` |`).join("\n")}
 
-## Scent family left blank on purpose (${blank.length})
+## Bottles drawn from a guess (${guessedDrawings.length + guessedFacts.length})
 
-I wasn't confident enough to pick a family for these, so the app shows none.
+Every bottle is a drawing from written descriptions and general knowledge. No photo was copied. For these, some part of the bottle (often the cap) could be wrong. Compare them with the real thing before a public launch.
 
-${blank.map((entry) => `- ${entry.brand} ${entry.name}`).join("\n")}
+### Drawn one by one
+
+${guessedDrawings.map(([slug, drawing]) => `- ${names.get(slug)}${drawing.note ? `: ${drawing.note}` : ""}`).join("\n")}
+
+### Built from a few facts
+
+${guessedFacts.map(([slug]) => names.get(slug)).join(", ") || "None."}
+
+## No notes (${noNotes.length})
+
+${noNotes.map((entry) => `${entry.brand} ${entry.name}`).join(", ") || "None."}
 
 ## Also worth knowing
 

@@ -1,3 +1,4 @@
+import { hash } from "../hash";
 import { box, clipped, type Corner, CRYSTAL, INK, line, type Material, mirrored, mix, n, oval, paint, PAPER, polygon, type Portrait, print, rect, shape, solid, STEEL } from "./kit";
 
 /** The facts that make a bottle recognizable, for scents that don't have their own drawing. */
@@ -82,27 +83,35 @@ function drawCap(cap: BottleFacts["cap"], metal: Material, half: number, tall: n
   return solid(path, metal, half) + clipped(path, detail);
 }
 
-function drawLabel({ label, labelColor: color }: BottleFacts, half: number, top: number, ground: string): string {
-  if (label === "none") return "";
+/** The name on a bottle, reduced to bars. Every name gives its own lengths, so no two bottles are the same. */
+function nameBars(slug: string): [number, number, number] {
+  const seed = hash(slug);
+  return [0.62 + (seed % 97) / 260, 0.34 + ((seed >>> 8) % 89) / 260, 0.16 + ((seed >>> 16) % 83) / 460];
+}
+
+function drawLabel({ label, labelColor: color }: BottleFacts, slug: string, half: number, top: number, ground: string): string {
   const ink = inkOn(color);
+  const [long, middle, short] = nameBars(slug);
   const w = Math.min(40, half * 0.62);
   const y = top * 0.46;
   const frame = (wide: number, tall: number) => rect(-wide, y - tall, 2 * wide, 2 * tall, color);
-  const printed = (wide: number, tint = ink) => print(y - 9, [wide * 0.66, wide * 0.42, wide * 0.24], tint, 4.5, 4.5);
+  const printed = (wide: number, tint = ink) => print(y - 9, [wide * long * 0.8, wide * middle * 0.8, wide * short], tint, 4.5, 4.5);
   switch (label) {
+    // Even a bare bottle has its name in small letters near the foot.
+    case "none": { const tint = inkOn(ground); return rect(-w * long * 0.6, -31, w * long * 1.2, 2.5, tint, 0.75) + rect(-w * middle * 0.6, -25, w * middle * 1.2, 1.5, tint, 0.75); }
     case "paper": return frame(w, 23) + line(`M${n(-w + 4)} ${n(y - 19)}H${n(w - 4)}V${n(y + 19)}H${n(-w + 4)}Z`, ink, 1, 0.45) + printed(w);
     case "paper-tall": return frame(w * 0.8, 34) + line(`M${n(-w * 0.8 + 4)} ${n(y - 30)}H${n(w * 0.8 - 4)}V${n(y + 30)}H${n(-w * 0.8 + 4)}Z`, ink, 1, 0.45) + rect(-5, y - 23, 10, 6, ink) + printed(w * 0.8) + rect(-w * 0.3, y + 22, w * 0.6, 1.5, ink);
     case "plate": return solid(box(w, y - 16, y + 16, 2), paint(color), w) + printed(w * 0.94);
     case "band": return rect(-104, y - 17, 208, 34, color) + printed(w);
     // Letters straight on the glass need to stand out from the glass, whatever color was noted.
-    case "print": { const tint = Math.abs(luminance(color) - luminance(ground)) < 60 ? inkOn(ground) : color; return print(y - 7, [w * 0.95, w * 0.5], tint, 6, 6) + rect(-w * 0.25, -20, w * 0.5, 2, tint); }
+    case "print": { const tint = Math.abs(luminance(color) - luminance(ground)) < 60 ? inkOn(ground) : color; return print(y - 7, [w * long, w * middle], tint, 6, 6) + rect(-w * short, -20, w * short * 2, 2, tint); }
     case "oval": return shape(oval(0, y, w, w * 0.7), color) + line(oval(0, y, w - 4, w * 0.7 - 4), ink, 1, 0.45) + printed(w * 0.8);
-    case "medallion": { const metal = paint(color); return shape(oval(0, y, 24, 24), metal.shade) + shape(oval(-1, y - 1, 21, 21), color) + line(oval(-1, y - 1, 16, 16), metal.lit, 2) + rect(-9, y - 3, 16, 4, ink) + rect(-5, y + 4, 8, 2, ink) + print(y + 34, [w * 0.6], inkOn(ground), 3); }
+    case "medallion": { const metal = paint(color); return shape(oval(0, y, 24, 24), metal.shade) + shape(oval(-1, y - 1, 21, 21), color) + line(oval(-1, y - 1, 16, 16), metal.lit, 2) + rect(-9, y - 3, 16, 4, ink) + rect(-5, y + 4, 8, 2, ink) + print(y + 34, [w * long * 0.8], inkOn(ground), 3); }
   }
 }
 
 /** Draws a bottle from its facts, with the same light, glass and edges as the hand-drawn ones. */
-export function drawFacts(facts: BottleFacts): Portrait {
+export function drawFacts(facts: BottleFacts, slug: string): Portrait {
   const { body, glass, opaque, juice, cap } = facts;
   // A full circle has no flat side to stand on, so a round bottle is always cut a little at the floor.
   const ratio = body === "round" ? Math.min(facts.tall, 0.95) : facts.tall;
@@ -124,7 +133,7 @@ export function drawFacts(facts: BottleFacts): Portrait {
     behind: solid(box(neckHalf, top - neck - 2, top + 6, 1), STEEL, neckHalf),
     front: (clear
       ? clipped(outline(body, half - 10, top + 10, -18), shape(`M${n(-half * 0.7)} 0L${n(-half * 0.1)} ${n(top)}H${n(half * 0.42)}L${n(-half * 0.16)} 0Z`, "#ffffff", 0.13))
-      : line(rim, mix(glass, "#ffffff", 0.55), 1.5, 0.5)) + drawLabel(facts, half, top, clear ? juice : glass),
+      : line(rim, mix(glass, "#ffffff", 0.55), 1.5, 0.5)) + drawLabel(facts, slug, half, top, clear ? juice : glass),
     over: drawCap(cap, metal, w, capTall, top - neck),
     shine: body === "round" || body === "drop" || body === "oval" ? `M${n(-half * 0.7)} ${n(top * 0.62)}V${n(top * 0.4)}` : body === "shoulder" || body === "flask" ? `M${n(-half * 0.76)} ${n(top * 0.66)}V${n(top * 0.36)}` : undefined,
   };

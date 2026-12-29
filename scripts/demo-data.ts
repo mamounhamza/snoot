@@ -12,7 +12,6 @@ rmSync("data/demo", { recursive: true, force: true });
 const { closeDb, getClient, getDb } = await import("@/db/client");
 const { runMigrations, seedCatalog } = await import("@/db/setup");
 const { user } = await import("@/db/schema");
-const { catalog } = await import("@/db/seed/catalog");
 const { setLabel } = await import("@/server/collection");
 const { voteOnMatchup } = await import("@/server/votes");
 
@@ -20,7 +19,11 @@ await runMigrations(getClient());
 const db = getDb();
 await seedCatalog(db);
 
-const popular = catalog.filter((_, index) => index % 14 === 0).map((entry) => entry.slug);
+const popular = [
+  "dior-sauvage-edt", "chanel-bleu-de-chanel-edp", "creed-aventus-edp", "armaf-club-de-nuit-intense-man-edt", "lattafa-khamrah-edp", "kilian-angels-share-edp",
+  "maison-francis-kurkdjian-baccarat-rouge-540-edp", "tom-ford-lost-cherry-edp", "maison-alhambra-lovely-cherie-edp", "parfums-de-marly-delina-edp", "maison-alhambra-delilah-edp",
+  "yves-saint-laurent-libre-edp", "carolina-herrera-good-girl-edp", "jean-paul-gaultier-le-male-edt",
+];
 for (let person = 0; person < 26; person++) {
   const id = `${DEMO_ID_PREFIX}${person}`;
   await db.insert(user).values({ id, name: `Demo person ${person + 1}`, email: `${id}@demo.invalid` });

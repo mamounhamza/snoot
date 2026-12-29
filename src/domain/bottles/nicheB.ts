@@ -86,7 +86,7 @@ function loveDontBeShy(): Portrait {
 }
 
 /** Plain heavy glass like a well made book: a black drum cap and a small typographic label. */
-function malle(liquid: string, label: string, words: readonly number[]): Portrait {
+export function malle(liquid: string, label: string, words: readonly number[]): Portrait {
   return {
     body: mirrored([[44, -172, 20], [54, -152, 16], [54, 0, 9]]), half: 54, top: -172,
     inner: mirrored([[37, -163, 16], [46, -146, 12], [46, -23, 9]]), glass: "#f7fafc", liquid, fill: -146,
@@ -190,7 +190,7 @@ function halfeti(): Portrait {
 }
 
 /** The square London bottle: thick clear glass, silver cap, cream label ruled in black. */
-function joMalone(liquid: string, words: readonly number[]): Portrait {
+export function joMalone(liquid: string, words: readonly number[]): Portrait {
   return {
     body: box(62, -162, 0, 7, 6), half: 62, top: -162, inner: box(53, -153, -23, 4), glass: "#f6fafb", liquid, fill: -137,
     behind: solid(box(23, -174, -157, 1), STEEL, 23) + solid(box(35, -238, -170, 3, 2), STEEL, 35) + rect(-35, -177, 70, 2, STEEL.shade) + rect(-35, -232, 70, 2, "#ffffff"),
@@ -216,7 +216,7 @@ function megamare(): Portrait {
 }
 
 /** The Amouage man's bottle: tall, with a cap like the grip of an Omani dagger. */
-function amouageMan(glass: string, metal: Material, printed: string, jewel: string, liquid?: string): Portrait {
+export function amouageMan(glass: string, metal: Material, printed: string, jewel: string, liquid?: string): Portrait {
   const grip = "M-37 -258Q0 -268 37 -258Q41 -249 35 -241C21 -234 17 -227 17 -218C17 -207 23 -199 32 -193V-182H-32V-193C-23 -199 -17 -207 -17 -218C-17 -227 -21 -234 -35 -241Q-41 -249 -37 -258Z";
   const edge = mix(glass, "#ffffff", 0.35), deep = mix(glass, INK, 0.4);
   return {
@@ -232,7 +232,7 @@ function amouageMan(glass: string, metal: Material, printed: string, jewel: stri
 }
 
 /** The Amouage woman's bottle: lower and boxier, under a golden mosque dome. */
-function epicWoman(): Portrait {
+export function epicWoman(): Portrait {
   const glass = "#0f6b4a";
   const dome = "M-37 -160V-170C-49 -186 -43 -212 -18 -227C-9 -233 -3 -240 0 -249C3 -240 9 -233 18 -227C43 -212 49 -186 37 -170V-160Z";
   return {
@@ -246,7 +246,7 @@ function epicWoman(): Portrait {
 }
 
 const NISHANE_NOTE = "White heavy glass, gold cap and a black and gold label are described by shops; the exact shape and label layout are from memory. All scents in the line share this bottle.";
-const MALLE_NOTE = "Heavy clear glass and red or black labels are documented; which color this scent carries, and the label layout, are not confirmed.";
+export const MALLE_NOTE = "Heavy clear glass and red or black labels are documented; which color this scent carries, and the label layout, are not confirmed.";
 const LUTENS_NOTE = "Tall with wide angular shoulders is documented; the slim black cap and pale label are from memory.";
 
 export const nicheB: Drawings = {

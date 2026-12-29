@@ -8,7 +8,6 @@ import path from "node:path";
 import { z } from "zod";
 import { catalog } from "@/db/seed/catalog";
 import popular from "@/db/seed/popular.json" with { type: "json" };
-import facts from "@/domain/bottles/facts.json" with { type: "json" };
 import { BODIES, type BottleFacts, CAPS, LABELS } from "@/domain/bottles/described";
 import { type Concentration, CONCENTRATIONS, FAMILIES, SEASONS, SEGMENTS } from "@/domain/labels";
 import { slugify } from "@/domain/matchup";
@@ -56,7 +55,7 @@ for (const file of readdirSync(folder).filter((name) => name.endsWith(".json")).
 
 const sorted = [...rows.values()].sort((a, b) => (a.slug < b.slug ? -1 : 1));
 const bottles: Record<string, BottleFacts> = Object.fromEntries(sorted.map(({ slug, bottle }) => [slug, bottle]));
-if (sorted.length < popular.length || Object.keys(bottles).length < Object.keys(facts).length) throw new Error(`Only ${sorted.length} rows, fewer than the ${popular.length} we have. Nothing was written.`);
+if (sorted.length < popular.length && !process.argv.includes("--fewer")) throw new Error(`Only ${sorted.length} rows, fewer than the ${popular.length} we have. Nothing was written. Add --fewer if that is right.`);
 
 writeFileSync("src/db/seed/popular.json", `[\n${sorted.map(({ slug, name, brand, segment, concentration, families, seasons, unsure, top, heart, base }) =>
   JSON.stringify({ slug, name, brand, segment, concentration, families, seasons, reviewNote: unsure, notes: { top, heart, base } })).join(",\n")}\n]\n`);

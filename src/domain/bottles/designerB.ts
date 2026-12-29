@@ -3,18 +3,18 @@ import { BLACK, box, circle, clipped, CRYSTAL, type Drawings, GOLD, INK, line, t
 type Point = readonly [x: number, y: number];
 
 /** A flat facet with sharp corners. */
-const facet = (points: readonly Point[], fill: string, opacity = 1) =>
+export const facet = (points: readonly Point[], fill: string, opacity = 1) =>
   shape(polygon(points.map(([x, y]) => [x, y, 0] as const)), fill, opacity);
 
 /** The same facet on both sides of the bottle, lighter on the left and darker on the right. */
-const pair = (points: readonly Point[], left: string, right: string, opacity = 1) =>
+export const pair = (points: readonly Point[], left: string, right: string, opacity = 1) =>
   facet(points.map(([x, y]) => [-x, y] as const), left, opacity) + facet(points, right, opacity);
 
 /** A stroke on both sides. `draw` gets the side as -1 or 1. */
-const sides = (draw: (side: 1 | -1) => string) => draw(-1) + draw(1);
+export const sides = (draw: (side: 1 | -1) => string) => draw(-1) + draw(1);
 
 /** A soft symmetric outline through the points of its right side, listed top to bottom. */
-function curved(right: readonly Point[]): string {
+export function curved(right: readonly Point[]): string {
   const run = (points: readonly Point[]) => points.slice(1).map((to, i) => {
     const from = points[i], before = points[i - 1] ?? from, after = points[i + 2] ?? to;
     return `C${n(from[0] + (to[0] - before[0]) / 6)} ${n(from[1] + (to[1] - before[1]) / 6)} ${n(to[0] - (after[0] - from[0]) / 6)} ${n(to[1] - (after[1] - from[1]) / 6)} ${to[0]} ${to[1]}`;
@@ -24,7 +24,7 @@ function curved(right: readonly Point[]): string {
 }
 
 /** The hand grenade shared by the two Spicebombs: a cut-glass egg, a metal belt, a fuse and a pin. */
-function grenade(glass: string, cuts: string, juice: string, belt: Material, mark: string, pin: string): Portrait {
+export function grenade(glass: string, cuts: string, juice: string, belt: Material, mark: string, pin: string): Portrait {
   const body = curved([[30, -178], [52, -168], [68, -140], [74, -100], [71, -56], [58, -16], [46, 0]]);
   const rows = [-150, -118, -46, -20];
   return {

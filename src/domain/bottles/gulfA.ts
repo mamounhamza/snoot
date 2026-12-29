@@ -24,7 +24,7 @@ function medal(y: number, r: number, metal: Material, face: string): string {
 
 // Armaf Club de Nuit: a mirrored slab cut like shattered glass, a studded cube cap, and a medallion on a chain.
 interface Club { glass: string; shards: readonly string[]; seam: string; cap: Material; stud: Material; metal: Material; face: string; ink: string; clear?: string }
-function club(c: Club): Portrait {
+export function club(c: Club): Portrait {
   const facets = [
     cut(-72, -168, -14, -168, -30, -118), cut(-14, -168, 44, -168, 22, -112, -30, -118), cut(44, -168, 72, -168, 72, -104, 22, -112),
     cut(-72, -168, -30, -118, -72, -78), cut(-72, -78, -30, -118, -18, -66), cut(72, -104, 22, -112, 26, -62), cut(72, -104, 26, -62, 72, -34),
@@ -45,12 +45,12 @@ function club(c: Club): Portrait {
     shine: "M-58 -154V-96",
   };
 }
-const tones = (base: string, light = "#ffffff", dark = "#120d17") =>
+export const tones = (base: string, light = "#ffffff", dark = "#120d17") =>
   [mix(base, light, 0.4), mix(base, light, 0.12), mix(base, dark, 0.22), base, mix(base, dark, 0.3), mix(base, light, 0.26), mix(base, dark, 0.12), mix(base, light, 0.08), mix(base, dark, 0.3), mix(base, light, 0.18), mix(base, dark, 0.08)];
 
 // Afnan Supremacy: a heavy block, a round badge, and a drum cap with an upright ring on top.
 interface Supreme { glass: string; bands: readonly string[]; cap: Material; ring: Material; badge: Material; face: string; ink: string }
-const supremacy = (s: Supreme): Portrait => ({
+export const supremacy = (s: Supreme): Portrait => ({
   body: box(66, -160, 0, 6, 8), half: 66, top: -160, glass: s.glass,
   behind: line("M-19 -231A19 19 0 1 1 19 -231A19 19 0 1 1 -19 -231Z", s.ring.shade, 10) + line("M-19 -232A19 19 0 1 1 19 -232A19 19 0 1 1 -19 -232Z", s.ring.base, 7)
     + line("M-18 -238A19 19 0 0 1 -4 -250", s.ring.lit, 3.5)
@@ -63,7 +63,7 @@ const supremacy = (s: Supreme): Portrait => ({
 });
 
 // Al Haramain Amber Oud: a metal-look block pressed with wood grain, with a flat name plate.
-function amberOud(metal: Material, grain: string, panel?: string): Portrait {
+export function amberOud(metal: Material, grain: string, panel?: string): Portrait {
   const face = panel ?? metal.base;
   const veins = [-46, -35, -23, 23, 35, 46].map((x, i) => {
     const bow = (i % 2 ? 7 : -6);

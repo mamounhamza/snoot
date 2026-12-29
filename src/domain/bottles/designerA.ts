@@ -17,7 +17,7 @@ const thickGlass = (half: number, top: number, foot: number, tint: string) =>
   + rect(-half + 12, -foot + 5, 2 * half - 24, 3, tint, 0.8);
 
 /** Dior Sauvage: a round-shouldered lacquered flacon, a steel ring and a heavy black cap. */
-const sauvage = (sure: boolean, lacquer: readonly string[], note?: string): Drawing => ({
+export const sauvage = (sure: boolean, lacquer: readonly string[], note?: string): Drawing => ({
   sure, note,
   draw: () => ({
     body: mirrored([[62, -178, 27], [62, 0, 11]]), half: 62, top: -178, glass: lacquer[0],
@@ -32,7 +32,7 @@ const sauvage = (sure: boolean, lacquer: readonly string[], note?: string): Draw
 
 interface PrivateBlend { glass: string; plate: Material; ink?: string; rim?: string }
 /** Tom Ford Private Blend: a chess piece with cut shoulders, a stepped neck, a block cap and a metal plate. */
-const privateBlend = ({ glass, plate, ink = INK, rim = mix(glass, "#ffffff", 0.35) }: PrivateBlend, note?: string): Drawing => ({
+export const privateBlend = ({ glass, plate, ink = INK, rim = mix(glass, "#ffffff", 0.35) }: PrivateBlend, note?: string): Drawing => ({
   sure: !note, note,
   draw: () => {
     const dark = mix(glass, INK, 0.4);

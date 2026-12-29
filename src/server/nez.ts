@@ -18,7 +18,9 @@ let client: Anthropic | undefined;
  */
 const today = { day: "", asked: 0 };
 function withinDailyLimit(): boolean {
-  const limit = Number(process.env.NEZ_DAILY_LIMIT) || 200;
+  // Zero is a real answer: it switches Claude off without removing the key.
+  const wanted = Number(process.env.NEZ_DAILY_LIMIT?.trim() || 200);
+  const limit = Number.isFinite(wanted) && wanted >= 0 ? wanted : 200;
   const day = new Date().toISOString().slice(0, 10);
   if (today.day !== day) Object.assign(today, { day, asked: 0 });
   return ++today.asked <= limit;
@@ -78,5 +80,6 @@ async function askClaude(scents: NezScent[], input: AskInput): Promise<NezAnswer
   const kept = checkedPicks(picks, scents);
   // All of its picks were made up, so the sentence about them is worthless too.
   if (picks.length > 0 && kept.length === 0) return null;
+  if (kept.length === 0 && reply.trim() === "") return null;
   return { mode: "claude", reason: null, reply: shorten(reply, 400), picks: kept };
 }

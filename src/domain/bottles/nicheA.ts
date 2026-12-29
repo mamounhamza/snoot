@@ -18,7 +18,7 @@ const FLASK_INNER: readonly Corner[] = [[15, -196, 2], [17, -178, 14], [56, -160
 
 interface Flask { glass: string; cap: Material; ring: Material; raised: string; ink: string; liquid?: string; label?: string }
 
-function creed({ glass, cap, ring, raised, ink, liquid, label }: Flask): Portrait {
+export function creed({ glass, cap, ring, raised, ink, liquid, label }: Flask): Portrait {
   const plate = box(37, -112, -36, 3);
   return {
     body: mirrored(FLASK), half: 70, top: -203, glass,
@@ -42,7 +42,7 @@ function creed({ glass, cap, ring, raised, ink, liquid, label }: Flask): Portrai
 
 interface Block { glass: string; liquid: string; label: string; edge: string; ink: string; tinted?: boolean }
 
-function kurkdjian({ glass, liquid, label, edge, ink, tinted }: Block): Portrait {
+export function kurkdjian({ glass, liquid, label, edge, ink, tinted }: Block): Portrait {
   return {
     body: mirrored([[57, -184, 4], [62, -177, 4], [62, 0, 5]]), half: 62, top: -184,
     inner: mirrored([[51, -171, 5], [51, -27, 9]]), glass, opacity: tinted ? 0.96 : 0.78, liquid, fill: tinted ? -175 : -160,
@@ -60,7 +60,7 @@ function kurkdjian({ glass, liquid, label, edge, ink, tinted }: Block): Portrait
 
 // ---------------------------------------------------------------- Le Labo: the lab flask with a typed label
 
-function leLabo(liquid: string, title: readonly number[], note: readonly number[]): Portrait {
+export function leLabo(liquid: string, title: readonly number[], note: readonly number[]): Portrait {
   return {
     body: mirrored([[20, -183, 2], [22, -168, 6], [62, -162, 16], [62, 0, 9]]), half: 62, top: -183,
     inner: mirrored([[12, -176, 2], [14, -160, 5], [53, -153, 11], [53, -17, 8]]), glass: "#ffffff", liquid, fill: -140,
@@ -75,7 +75,7 @@ function leLabo(liquid: string, title: readonly number[], note: readonly number[
 
 // ---------------------------------------------------------------- Byredo: the round flacon under a dome
 
-function byredo(liquid: string, title: readonly number[]): Portrait {
+export function byredo(liquid: string, title: readonly number[]): Portrait {
   return {
     body: mirrored([[27, -174, 3], [68, -168, 30], [68, 0, 13]]), half: 68, top: -174,
     inner: mirrored([[20, -165, 3], [58, -159, 24], [58, -20, 12]]), glass: "#ffffff", liquid, fill: -144,
@@ -90,7 +90,7 @@ function byredo(liquid: string, title: readonly number[]): Portrait {
 
 // ---------------------------------------------------------------- Diptyque: the upright oval
 
-function diptyque(liquid: string, scene: string): Portrait {
+export function diptyque(liquid: string, scene: string): Portrait {
   const label = oval(0, -92, 41, 55);
   return {
     body: "M-15 -192H15C48 -190 72 -152 72 -98C72 -52 56 -18 38 -3Q34 0 28 0H-28Q-34 0 -38 -3C-56 -18 -72 -52 -72 -98C-72 -152 -48 -190 -15 -192Z",
@@ -104,12 +104,12 @@ function diptyque(liquid: string, scene: string): Portrait {
 }
 
 /** The title in the middle of the oval, as scattered letters. */
-const scattered = (y: number) => rect(-22, y - 5, 44, 16, PAPER) + [-17, -10, -3, 4, 11].map((x, i) => rect(x, y + (i % 2 ? 2.5 : -1), 5, 5, INK)).join("");
+export const scattered = (y: number) => rect(-22, y - 5, 44, 16, PAPER) + [-17, -10, -3, 4, 11].map((x, i) => rect(x, y + (i % 2 ? 2.5 : -1), 5, 5, INK)).join("");
 
 // ---------------------------------------------------------------- Parfums de Marly
 
 /** The men's flask: broad shoulders, a slow taper, a round relief and a crowned cap. */
-function marlyMen(color: string, metal: Material): Portrait {
+export function marlyMen(color: string, metal: Material): Portrait {
   const light = mix(color, "#ffffff", 0.32);
   const dark = mix(color, INK, 0.45);
   // A pair of scrolling plumes, in place of the house's horses.
@@ -129,7 +129,7 @@ function marlyMen(color: string, metal: Material): Portrait {
 }
 
 /** The women's flacon: a curved urn, a baroque frame, a jewelled lid and a tassel. */
-function marlyWomen(color: string, tassel: string, frame: string, ink: string): Portrait {
+export function marlyWomen(color: string, tassel: string, frame: string, ink: string): Portrait {
   const strand = paint(tassel);
   return {
     body: "M-23 -184H23C27 -170 74 -168 75 -128C76 -92 54 -60 54 -22C54 -14 60 -10 60 -5Q60 0 54 0H-54Q-60 0 -60 -5C-60 -10 -54 -14 -54 -22C-54 -60 -76 -92 -75 -128C-74 -168 -27 -170 -23 -184Z",
@@ -152,7 +152,7 @@ function marlyWomen(color: string, tassel: string, frame: string, ink: string): 
 
 // ---------------------------------------------------------------- Louis Vuitton: the clean cylinder
 
-function vuitton(p: Pick<Portrait, "glass" | "liquid" | "opacity">, ink: string): Portrait {
+export function vuitton(p: Pick<Portrait, "glass" | "liquid" | "opacity">, ink: string): Portrait {
   return {
     ...p, body: mirrored([[24, -190, 3], [28, -180, 8], [59, -172, 30], [59, 0, 14]]), half: 59, top: -190, fill: p.opacity ? -186 : -150,
     inner: mirrored([[17, -181, 3], [20, -171, 7], [49, -163, 23], [49, -21, 14]]),

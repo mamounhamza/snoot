@@ -7,7 +7,7 @@ const frame = (half: number, top: number, bottom: number, color: string, width =
   line(`M${-half} ${top}H${half}V${bottom}H${-half}Z`, color, width);
 
 /** A field of pyramid studs: each has a bright upper left and a dark lower right. */
-function studs(half: number, top: number, bottom: number, columns: number, rows: number, lit: string, shade: string): string {
+export function studs(half: number, top: number, bottom: number, columns: number, rows: number, lit: string, shade: string): string {
   const w = (2 * half) / columns;
   const h = (bottom - top) / rows;
   let bright = "", dim = "", dark = "";
@@ -30,7 +30,7 @@ const grain = (left: number, top: number, right: number, bottom: number, color: 
 };
 
 /** Round apothecary jar with string around the neck and a cotton label. */
-const replica = (liquid: string): Portrait => ({
+export const replica = (liquid: string): Portrait => ({
   body: mirrored([[25, -190, 4], [28, -178, 6], [60, -164, 22], [60, 0, 10]]), half: 60, top: -190,
   inner: mirrored([[18, -180, 3], [51, -156, 18], [51, -15, 8]]), glass: "#f3f6f8", liquid, fill: -146,
   behind: solid(box(23, -204, -184, 2), STEEL, 23) + solid(box(27, -246, -200, 6, 2), paint("#e6e4e0"), 27) + rect(-27, -206, 54, 3, "#a9a6a4"),
@@ -42,7 +42,7 @@ function neckString(): string {
   return shape(box(28, -192, -174, 5), "#f7f0e2") + line("M-27 -187L27 -190M-28 -182L28 -185M-28 -177L28 -180", "#b5a88f", 2) + line("M20 -178C34 -170 30 -156 36 -148", "#f7f0e2", 3);
 }
 
-const daisy = (x: number, y: number, size: number, turn: number) => place(
+export const daisy = (x: number, y: number, size: number, turn: number) => place(
   Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})">${shape(oval(0, -size * 0.64, size * 0.27, size * 0.4), i % 2 ? "#ffffff" : "#eee7ec")}</g>`).join("")
   + shape(circle(0, 0, size * 0.3), "#8f5a12") + shape(circle(-0.8, -0.8, size * 0.25), "#f0bd48"), x, y, turn);
 

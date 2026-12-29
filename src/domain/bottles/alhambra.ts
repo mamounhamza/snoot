@@ -21,7 +21,7 @@ const plate = (half: number, top: number, bottom: number, metal: Material, width
   + print((top + bottom) / 2 - (widths.length * 7.5 - 4) / 2, widths, mix(metal.shade, INK, 0.5), 4, 4.5);
 
 /** The 80 ml bottles: a stepped slab with pillared edges, a gold plate and a tall block cap. */
-function privateSlab(color: string, options: { cap?: string; metal?: Material; juice?: string } = {}): Portrait {
+export function privateSlab(color: string, options: { cap?: string; metal?: Material; juice?: string } = {}): Portrait {
   const glass = paint(color), cap = paint(options.cap ?? color), metal = options.metal ?? GOLD;
   return {
     body: mirrored([[42, -168, 3], [42, -160, 0], [66, -154, 5], [66, 0, 5]]), half: 66, top: -168,
@@ -43,7 +43,7 @@ const shield = (x: number, y: number, size: number) => polygon([
 ]);
 
 /** The stately bottles: a shouldered slab with a metal shield, an embossed frame and a big domed cap. */
-function royal(color: string, options: { metal?: Material; cap?: Material; tassel?: string } = {}): Portrait {
+export function royal(color: string, options: { metal?: Material; cap?: Material; tassel?: string } = {}): Portrait {
   const glass = paint(color), metal = options.metal ?? STEEL, cap = options.cap ?? glass;
   const scrolls = [-1, 1].map((side) => line(`M${side * 32} -108Q${side * 50} -84 ${side * 30} -58`, glass.shade, 4)
     + line(`M${side * 31} -109Q${side * 48} -84 ${side * 29} -59`, glass.lit, 1.5)).join("");

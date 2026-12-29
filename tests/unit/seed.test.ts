@@ -1,3 +1,4 @@
+import popular from "@/db/seed/popular.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { catalog, seedDupes } from "@/db/seed/catalog";
 import { savingPercent } from "@/domain/dupes";
@@ -13,9 +14,13 @@ describe("the researched data", () => {
     for (const entry of catalog) for (const note of allNotes(entry.notes)) expect(isNote(note), `${entry.slug}: ${note}`).toBe(true);
   });
 
-  it("names a source wherever it claims notes or a price", () => {
+  it("names a source for every price, and for all notes except the ones marked as general knowledge", () => {
+    const general = new Set(popular.map(({ slug }) => slug));
     for (const entry of catalog) {
-      if (entry.priceUsd !== null || allNotes(entry.notes).length > 0) expect(entry.sourceUrl, entry.slug).toMatch(/^https:\/\//);
+      const claims = entry.priceUsd !== null || (allNotes(entry.notes).length > 0 && !general.has(entry.slug));
+      if (claims) expect(entry.sourceUrl, entry.slug).toMatch(/^https:\/\//);
+      // No source is what makes the page say "not checked", so these must never have one by accident.
+      if (general.has(entry.slug)) expect(entry.sourceUrl, entry.slug).toBeNull();
       expect(entry.priceUsd === null, entry.slug).toBe(entry.sizeMl === null);
     }
   });

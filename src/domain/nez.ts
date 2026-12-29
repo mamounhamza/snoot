@@ -50,29 +50,31 @@ export interface NezAnswer { mode: Mode; reason: BasicReason | null; reply: stri
 
 const SEGMENTS: Record<Segment, string> = { designer: "designer", niche: "niche", middle_eastern: "Middle Eastern" };
 
-/** One line per scent. The order never changes, so Claude can reuse what it already read, at a tenth of the price. */
+/**
+ * One short line per scent. The slug already holds the house, the name and the strength, and anything
+ * unknown is left out, because every word here is paid for. The order never changes, so Claude can
+ * reuse what it already read, at a fraction of the price.
+ */
 export function catalogText(scents: readonly NezScent[]): string {
   return scents.map((scent) => [
     scent.slug,
-    `${scent.name} by ${scent.brand}`,
-    [scent.concentration, scent.segment && SEGMENTS[scent.segment], scent.families.join("/")].filter(Boolean).join(", "),
-    scent.priceUsd !== null && scent.sizeMl !== null ? `about $${scent.priceUsd} for ${scent.sizeMl} ml` : "price unknown",
-    `top ${list(scent.notes, "top")}; heart ${list(scent.notes, "heart")}; base ${list(scent.notes, "base")}`,
-    scent.seasons.length > 0 ? `suits ${scent.seasons.join(", ")}` : "",
-    scent.like.length > 0 ? `people compare it to ${scent.like.map((other) => `${other.slug} (${other.closeness})`).join(", ")}` : "",
+    [scent.segment && scent.segment !== "designer" && SEGMENTS[scent.segment], ...scent.families].filter(Boolean).join(", "),
+    scent.priceUsd !== null && scent.sizeMl !== null ? `$${scent.priceUsd}/${scent.sizeMl}ml` : "",
+    [scent.notes.top, scent.notes.heart, scent.notes.base].map((layer) => layer.join(", ") || "?").join("; "),
+    scent.seasons.join(", "),
+    scent.like.length > 0 ? `like ${scent.like.map((other) => `${other.slug} (${other.closeness})`).join(", ")}` : "",
   ].filter(Boolean).join(" | ")).join("\n");
 }
-
-const list = (notes: NotePyramid, part: keyof NotePyramid) => notes[part].join(", ") || "unknown";
 
 export const INSTRUCTIONS = `You are Nez, the scent guide inside Snoot, a fragrance app. "Nez" is French for nose, and it is what perfumers are called. You talk like a friend who knows perfume: warm, plain, a little dry. No hype and no emoji.
 
 People describe a mood, a person, a place, a memory, an outfit, a budget or a perfume they like. Turn that into up to three scents from the catalog below, best first.
 
+- Each catalog line starts with a slug: the house, the name and the strength (edt, edp and so on). After it come the kind of house when it isn't a designer one, the scent families, a rough price, the notes as top; heart; base, the seasons it suits, and what people compare it to ("like"). Whatever is missing is unknown.
 - Pick only from the catalog, and copy each slug exactly. If something they name is not in it, say so and offer the nearest thing that is.
 - Budgets and notes they refuse are rules. When a price is unknown and they gave a budget, leave the scent out.
 - Base each reason on the catalog's notes, price, season and comparisons. You have not smelled anything, so do not claim how long it lasts, how strong it is, or what other people think of it.
-- "People compare it to" means exactly that. Never call two scents identical.
+- "Like" means people compare the two, nothing more. Never call two scents identical.
 - Make the picks different from each other when the request leaves room, and include something affordable when you can.
 - If they say what was wrong with earlier picks, change direction and do not repeat those.
 - If the request is too vague to choose, ask one short question and give no picks. If it has nothing to do with scent, say kindly that you only do scent and give no picks. Do not give medical advice about allergies; suggest checking the ingredients on the box.
