@@ -1,0 +1,30 @@
+import { sql } from "drizzle-orm";
+import { actionLimit } from "@/db/schema";
+import { UserError } from "./errors";
+import type { Db } from "./lists";
+
+/** Login and signup limits are in auth.ts, because Better Auth enforces those itself. */
+export const LIMITS = {
+  submit: { max: 10, windowMs: 60 * 60 * 1000 },
+  vote: { max: 60, windowMs: 60 * 1000 },
+} as const;
+
+/**
+ * Counts in fixed time windows. One statement does the check and the increase, so
+ * parallel requests can't slip past the limit together.
+ */
+export async function limitAction(db: Db, userId: string, action: keyof typeof LIMITS, now = Date.now()) {
+  const { max, windowMs } = LIMITS[action];
+  const windowStart = Math.floor(now / windowMs) * windowMs;
+  const [row] = await db.insert(actionLimit)
+    .values({ userId, action, windowStart, count: 1 })
+    .onConflictDoUpdate({
+      target: [actionLimit.userId, actionLimit.action],
+      set: {
+        count: sql`case when ${actionLimit.windowStart} = ${windowStart} then ${actionLimit.count} + 1 else 1 end`,
+        windowStart,
+      },
+    })
+    .returning({ count: actionLimit.count });
+  if (row.count > max) throw new UserError("That's a lot at once. Wait a little and try again.");
+}
