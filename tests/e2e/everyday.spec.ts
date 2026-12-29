@@ -76,3 +76,19 @@ test("browsing by house and narrowing the catalog", async ({ page }) => {
 test("a bad house address is a 404", async ({ request }) => {
   expect((await request.get("/houses/no-such-house")).status()).toBe(404);
 });
+
+test("comparing any two scents by searching for them", async ({ page }) => {
+  await page.goto("/matchups");
+  await expect(page.getByRole("button", { name: "Compare" })).toBeDisabled();
+  await page.getByLabel("First fragrance").fill("creed aventus");
+  await page.getByRole("button", { name: /^Aventus\s*Creed/ }).first().click();
+  // Focus moves to the second search, so the keyboard alone is enough.
+  await expect(page.getByLabel("Second fragrance")).toBeFocused();
+  await page.keyboard.type("lattafa khamrah");
+  await expect(page.getByRole("button", { name: /^Khamrah/ }).first()).toBeVisible();
+  await accessible(page, "/matchups");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Compare" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/matchups/creed-aventus-edp-vs-lattafa-khamrah-edp");
+});

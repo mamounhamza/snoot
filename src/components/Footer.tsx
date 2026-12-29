@@ -19,6 +19,7 @@ export function Footer({ aboveTabs }: { aboveTabs: boolean }) {
           <Link href="/dupes" className="link">Dupes</Link>
           <Link href="/ask" className="link">Ask Nez</Link>
           <Link href="/fragrances" className="link">All fragrances</Link>
+          <Link href="/houses" className="link">Houses</Link>
           <Link href="/matchups" className="link">Matchups</Link>
         </nav>
       </div>

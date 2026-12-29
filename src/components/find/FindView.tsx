@@ -44,7 +44,7 @@ export function FindView({ scents, favorites, labels }: {
       {picking && <Pickers wish={wish} change={change} />}
       <section id={RESULTS} aria-label="Matches" className="scroll-mt-4">
         {empty
-          ? <p className="mx-auto max-w-6xl px-4 py-14 text-lg text-soft md:px-8">Pick one note and the matches show up here. {scents.length} scents are waiting.</p>
+          ? <p className="mx-auto max-w-6xl px-4 py-14 text-lg text-soft md:px-8">Pick one note and the matches show up here. {scents.length.toLocaleString("en-US")} scents are waiting.</p>
           : <Results wish={wish} matches={matches} scents={scents} pool={fresh} labels={labels} change={change} onClear={() => { change(() => NO_WISH); setPicking(true); setRound(round + 1); }} />}
       </section>
     </>
