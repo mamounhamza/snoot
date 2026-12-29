@@ -14,6 +14,7 @@ import { Duel, Notches } from "./Duel";
 import { UndoIcon } from "./icons";
 import { ErrorNote } from "./Page";
 import { LabelPicker, ReactionPicker } from "./Pickers";
+import { REACTION_COLOR } from "./reactionColor";
 import type { Scent } from "./ScentName";
 
 export interface ListedScent extends Scent { fragranceId: string; reaction: Reaction | null }
@@ -163,7 +164,7 @@ function Placed({ scent, ranking, index, list, busy, message, onUndo }: {
       </div>
       <div>
         <h1 ref={heading} tabIndex={-1} className="text-3xl outline-none">{scent.name} is number {above + index + 1}</h1>
-        <p className="mt-3 font-display text-7xl font-semibold text-lamp" data-testid="new-score">{formatScore(score)}</p>
+        <p className={`mt-3 font-display text-7xl font-semibold ${REACTION_COLOR[ranking.reaction]}`} data-testid="new-score">{formatScore(score)}</p>
         <p className="mt-2 text-smoke">
           {REACTION_TEXT[ranking.reaction]}
           {previous && `, just below ${previous.name}`}

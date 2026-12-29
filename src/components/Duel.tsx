@@ -54,12 +54,12 @@ export function Duel({ question, left, right, leftNote, current, onPick, onTie, 
 
   const side = (name: Side, scent: Scent, note?: string) => (
     <button type="button" onClick={() => pick(name)} aria-pressed={current === undefined ? undefined : shown === name}
-      data-state={shown === null ? "open" : shown === name ? "picked" : "passed"} className="choice min-h-80 px-1 pt-6">
-      <span className="bottle-stage lit block">
-        <Bottle slug={scent.slug} height={210} className="mx-auto h-[min(210px,30dvh)] w-auto" />
+      data-state={shown === null ? "open" : shown === name ? "picked" : "passed"} className="choice">
+      <span className="niche">
+        <span className="slide-in block"><span className="bottle-stage lit block"><Bottle slug={scent.slug} height={260} className="h-[min(230px,30dvh)] w-auto md:h-[min(290px,38dvh)]" /></span></span>
       </span>
       <span className="plank block w-full" aria-hidden="true" />
-      <span className="flex min-h-28 w-full flex-col items-center px-2 pt-5">
+      <span className="flex min-h-26 w-full flex-col items-center px-2 pt-4">
         <ScentName scent={scent} size="font-display text-xl md:text-2xl" />
         {note && <span className="mt-1 text-sm text-patina">{note}</span>}
       </span>
@@ -67,9 +67,9 @@ export function Duel({ question, left, right, leftNote, current, onPick, onTie, 
   );
 
   return (
-    <section aria-label={question} className="slide-in">
-      <h2 className="text-center text-3xl md:text-4xl">{question}</h2>
-      <div className="mt-2 grid grid-cols-2">
+    <section aria-label={question}>
+      <h2 className="text-center text-[1.7rem] md:text-4xl">{question}</h2>
+      <div className="mt-5 grid grid-cols-2">
         {side("left", left, leftNote)}
         {side("right", right)}
       </div>

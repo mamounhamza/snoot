@@ -9,6 +9,8 @@ import {
 import { capitalize, FAMILIES, LABEL_TEXT, OCCASIONS, SEASONS } from "@/domain/labels";
 import { formatScore, REACTION_TEXT, REACTIONS } from "@/domain/ranking";
 import { Bottle } from "./Bottle";
+import { AddIcon } from "./icons";
+import { REACTION_COLOR } from "./reactionColor";
 import { ScentName } from "./ScentName";
 
 /** Anything unexpected in the address falls back to "no filter". */
@@ -40,7 +42,7 @@ export function CollectionView({ entries }: { entries: CollectionEntry[] }) {
 
   return (
     <div>
-      <div className="mb-8 grid gap-4">
+      <div className="mb-6 grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div role="group" aria-label="View" className="flex gap-2">
             <button type="button" className="tag" aria-pressed={view === "list"} onClick={() => set("view", "")}>List</button>
@@ -54,9 +56,10 @@ export function CollectionView({ entries }: { entries: CollectionEntry[] }) {
           </label>
         </div>
         <details className="border-y border-plank" open={active ? true : undefined}>
-          <summary className="flex min-h-12 items-center gap-2">
+          <summary className="group flex min-h-12 list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <span className="font-semibold">Filter</span>
-            <span className="text-lamp">{active}</span>
+            <span className="flex-1 text-lamp">{active}</span>
+            <span aria-hidden="true" className="text-xl text-smoke in-open:rotate-45"><AddIcon size={20} /></span>
           </summary>
           <div className="grid grid-cols-2 gap-3 pb-4 md:grid-cols-4">
             <FilterSelect name="Show" value={filter.ownership === "all" ? "" : filter.ownership} empty={OWNERSHIP_FILTER_TEXT.all} onChange={(value) => set("show", value)}
@@ -91,8 +94,6 @@ function FilterSelect({ name, value, empty, options, onChange }: {
     </label>
   );
 }
-
-const REACTION_COLOR = { loved: "text-lamp", fine: "text-patina", disliked: "text-rosewood" };
 
 function RankedList({ entries, grouped }: { entries: CollectionEntry[]; grouped: boolean }) {
   if (!grouped) return <Rows entries={entries} />;

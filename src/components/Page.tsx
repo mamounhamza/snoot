@@ -4,11 +4,11 @@ export function Page({ title, intro, action, wide = false, children }: {
   title: string; intro?: ReactNode; action?: ReactNode; wide?: boolean; children: ReactNode;
 }) {
   return (
-    <div className={`mx-auto w-full ${wide ? "max-w-5xl" : "max-w-2xl"} px-4 pb-16 pt-8 md:pt-12`}>
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className={`mx-auto w-full ${wide ? "max-w-5xl" : "max-w-2xl"} px-4 pb-16 pt-5 md:pt-12`}>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <h1 className="text-4xl md:text-5xl">{title}</h1>
-          {intro && <p className="mt-3 max-w-prose text-smoke">{intro}</p>}
+          {intro && <p className="mt-2 max-w-prose text-smoke">{intro}</p>}
         </div>
         {action}
       </header>

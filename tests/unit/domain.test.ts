@@ -10,6 +10,7 @@ import { scoreAt } from "@/domain/ranking";
 import { editDistance, searchFragrances } from "@/domain/search";
 import { TASTE_MINIMUM, tasteProfile } from "@/domain/taste";
 import { monthGrid, mostWorn, suggestWear } from "@/domain/wear";
+import { STARTERS } from "@/config/app";
 import { catalog } from "@/db/seed/catalog";
 
 function entry(slug: string, extra: Partial<CollectionEntry> = {}): CollectionEntry {
@@ -91,6 +92,10 @@ describe("search", () => {
 });
 
 describe("catalog", () => {
+  it("contains every starter", () => {
+    for (const slug of STARTERS) expect(catalog.map((item) => item.slug)).toContain(slug);
+  });
+
   it("has about 100 unique entries from all three kinds of house", () => {
     expect(catalog.length).toBeGreaterThanOrEqual(95);
     expect(new Set(catalog.map((item) => item.slug)).size).toBe(catalog.length);

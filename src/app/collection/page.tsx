@@ -39,7 +39,7 @@ export default async function CollectionPage() {
         </div>
       }>
       {unfinished && (
-        <Link href={`/rank/${unfinished.slug}`} className="mb-6 flex min-h-14 items-center justify-between gap-4 border-l-4 border-lamp bg-alcove px-4 py-2">
+        <Link href={`/rank/${unfinished.slug}`} className="mb-4 flex min-h-14 items-center justify-between gap-4 border-l-4 border-lamp bg-alcove px-4 py-2">
           <span>You were ranking {unfinished.name}</span>
           <span className="font-semibold text-lamp">Continue</span>
         </Link>

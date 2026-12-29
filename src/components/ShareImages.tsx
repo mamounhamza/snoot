@@ -39,7 +39,7 @@ function ShareImage({ id, title, width, height }: (typeof FORMATS)[number]) {
           {/* Private and made on request, so the image optimizer must not store a copy. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={(image) => { if (image?.complete && image.naturalWidth) setState("ready"); }}
-            src={address} width={width} height={height} alt={`Your top fragrances, ${title.toLowerCase()} size`} onLoad={() => setState("ready")} onError={() => setState("failed")} className="h-auto w-full" />
+            src={address} width={width} height={height} alt={`Your top fragrances, ${title.toLowerCase()} size`} onLoad={() => setState("ready")} onError={() => setState("failed")} className="h-auto w-full border-2 border-plank" />
         </div>
       )}
       <div className="flex flex-wrap gap-3">

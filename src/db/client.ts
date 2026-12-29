@@ -13,10 +13,12 @@ export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 export const DATABASE_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.DATABASE_DIR ?? "data/dev");
 
+const lockPath = (folder: string) => `${folder}.lock`;
+
 /** Two processes writing to one PGlite folder would corrupt it, so the first one leaves a lock. */
 function lockFolder(folder: string) {
   mkdirSync(folder, { recursive: true });
-  const lockFile = `${folder}.lock`;
+  const lockFile = lockPath(folder);
   try {
     const file = openSync(lockFile, "wx");
     writeSync(file, String(process.pid));
@@ -64,8 +66,10 @@ export function getDb(): Database {
 }
 
 export async function closeDb() {
-  await shared.sharedDatabase?.client.close();
+  if (!shared.sharedDatabase) return;
+  await shared.sharedDatabase.client.close();
   shared.sharedDatabase = undefined;
+  rmSync(lockPath(DATABASE_DIR), { force: true });
 }
 
 export function getClient(): PGlite {

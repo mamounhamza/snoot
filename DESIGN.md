@@ -34,6 +34,10 @@ Text pairs are checked for at least 4.5:1 contrast by `tests/unit/contrast.test.
 
 One warm glow, used only to mean "this one". It sits behind the bottle you pick in a matchup, your number one, and the active tab. The background has no decorative gradient.
 
+## The cabinet
+
+Matchups happen in two compartments of a cabinet, with a post between them and one shelf below. The cabinet stays still between questions and only the bottles change.
+
 ## Motion
 
 - Picking a bottle: it rises and its lamp comes on while the other dims, then the next one slides in. 260ms.
@@ -42,3 +46,11 @@ One warm glow, used only to mean "this one". It sits behind the bottle you pick 
 ## Bottles
 
 Drawn in code by `src/domain/bottle.ts`. The slug picks a silhouette, shoulder, cap, liquid color and fill level, so each fragrance always gets the same bottle. Shapes are abstract and carry no logos or lettering.
+
+## Design rounds
+
+**Round 1.** The share image's lamp had hard square edges and a dark centre. Bottles hovered above shelves and looked small. Matchups floated in empty space on two broken shelves. Dark caps vanished. The phone list started too low. Fixed with a drawn lamp, tighter bottle crops, the cabinet, lighter caps and a shorter header. New visitors now see familiar names first.
+
+**Round 2.** The whole matchup faded out between pairs, so now only the bottles move. Desktop landing bottles were squeezed. The share preview had no visible edge.
+
+**Still could be better.** Bottles in the same colour family can look alike in long lists. Landing on a large desktop is sparse.

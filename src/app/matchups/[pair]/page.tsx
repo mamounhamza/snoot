@@ -48,7 +48,7 @@ export default async function MatchupPage({ params }: PageProps<"/matchups/[pair
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6">
-      <h1 className="mb-6 text-center text-lg text-smoke">{a.brand} {a.name} vs {b.brand} {b.name}</h1>
+      <h1 className="mb-4 text-center font-body! text-base font-normal! tracking-normal text-smoke">{a.brand} {a.name} vs {b.brand} {b.name}</h1>
       <MatchupVote key={user?.id ?? "guest"} a={toScent(a)} b={toScent(b)} signedIn={user !== null} missing={missing}
         startVote={winnerId === a.id ? "left" : winnerId === b.id ? "right" : null} />
       <section aria-labelledby="owners" className="mt-10 border-t border-plank pt-8">

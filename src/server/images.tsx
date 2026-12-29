@@ -4,7 +4,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import type { ReactElement } from "react";
 import { app } from "@/config/app";
-import { bottleDataUri } from "@/domain/bottle";
+import { BOTTLE_ASPECT, bottleDataUri } from "@/domain/bottle";
 import { formatScore } from "@/domain/ranking";
 
 const COLOR = { cabinet: "#1c110f", plank: "#4a2f25", edge: "#8f6a55", linen: "#f6e9d6", smoke: "#c9b09a", lamp: "#ffb84d" };
@@ -41,15 +41,19 @@ export function drawable(text: string, fallback: string): string {
   return text.normalize("NFC").replace(/[‘’]/g, "'").replace(/[^\u0020-\u007e\u00a1-\u00ff]/g, "").replace(/\s+/g, " ").trim() || fallback;
 }
 
+/** Drawn as an SVG, because the image library gets soft-edged CSS gradients wrong. */
+const LAMP = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><defs><radialGradient id="g"><stop offset="0" stop-color="${COLOR.lamp}" stop-opacity=".55"/><stop offset=".55" stop-color="${COLOR.lamp}" stop-opacity=".16"/><stop offset="1" stop-color="${COLOR.lamp}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g)"/></svg>`,
+)}`;
+
 function Art({ slug, height, lit = false }: { slug: string; height: number; lit?: boolean }) {
-  const width = height * 0.75;
+  const width = Math.round(height * BOTTLE_ASPECT);
+  const glow = height * 1.9;
   return (
     <div style={{ display: "flex", position: "relative", width, height }}>
       {lit && (
-        <div style={{
-          display: "flex", position: "absolute", left: -width * 0.55, top: -height * 0.2, width: width * 2.1, height: height * 1.35,
-          backgroundImage: "radial-gradient(closest-side, rgba(255,184,77,0.5), rgba(255,184,77,0.14) 55%, rgba(255,184,77,0))",
-        }} />
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={LAMP} width={glow} height={glow} alt="" style={{ position: "absolute", left: (width - glow) / 2, top: (height - glow) / 2 }} />
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={bottleDataUri(slug)} width={width} height={height} alt="" style={{ position: "relative" }} />
@@ -79,13 +83,13 @@ export async function topListImage(name: string, entries: TopEntry[], format: "s
   const firstSize = nameOf(first).length > 20 ? 60 : 78;
 
   return draw(
-    <div style={{ width, height, display: "flex", flexDirection: "column", background: COLOR.cabinet, color: COLOR.linen, fontFamily: BODY, padding: tall ? "210px 72px 200px" : "56px 64px 44px" }}>
+    <div style={{ width, height, display: "flex", flexDirection: "column", background: COLOR.cabinet, color: COLOR.linen, fontFamily: BODY, padding: tall ? "190px 72px 170px" : "56px 64px 44px" }}>
       <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: tall ? titleSize : titleSize * 0.72, lineHeight: 1.05 }}>{title}</div>
 
-      <div style={{ display: "flex", flexDirection: "column", marginTop: tall ? 70 : 24 }}>
-        <div style={{ display: "flex", alignItems: "flex-end", paddingLeft: 60 }}>
-          <Art slug={first.slug} height={tall ? 520 : 330} lit />
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, paddingLeft: 60, paddingBottom: tall ? 60 : 36 }}>
+      <div style={{ display: "flex", flexDirection: "column", marginTop: tall ? 90 : 40 }}>
+        <div style={{ display: "flex", alignItems: "flex-end", paddingLeft: tall ? 36 : 60 }}>
+          <Art slug={first.slug} height={tall ? 580 : 350} lit />
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, paddingLeft: tall ? 48 : 64, paddingBottom: tall ? 80 : 44 }}>
             <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: tall ? 150 : 104, lineHeight: 1, color: COLOR.lamp }}>{formatScore(first.score)}</div>
             <div style={{ display: "flex", marginTop: 18, fontFamily: DISPLAY, fontSize: tall ? firstSize : firstSize * 0.72, lineHeight: 1.08 }}>{nameOf(first)}</div>
             <div style={{ display: "flex", marginTop: 12, fontSize: tall ? 36 : 28, color: COLOR.smoke }}>{drawable(first.brand, "")}</div>
@@ -95,16 +99,16 @@ export async function topListImage(name: string, entries: TopEntry[], format: "s
       </div>
 
       {rest.length > 0 && (
-        <div style={{ display: "flex", flexDirection: "column", marginTop: tall ? 76 : 28 }}>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: tall ? 84 : 36 }}>
           <div style={{ display: "flex", justifyContent: "space-around", alignItems: "flex-end" }}>
-            {rest.map((entry) => <Art key={entry.slug} slug={entry.slug} height={tall ? 270 : 178} />)}
+            {rest.map((entry) => <Art key={entry.slug} slug={entry.slug} height={tall ? 300 : 190} />)}
           </div>
           <Plank width="100%" />
           <div style={{ display: "flex", justifyContent: "space-around", marginTop: tall ? 24 : 12 }}>
             {rest.map((entry) => (
               <div key={entry.slug} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: (tall ? 936 : 952) / rest.length - 16, textAlign: "center" }}>
-                <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: tall ? 54 : 38, color: COLOR.lamp }}>{formatScore(entry.score)}</div>
-                <div style={{ display: "block", lineClamp: tall ? 3 : 2, fontSize: tall ? 31 : 24, lineHeight: 1.15, marginTop: 6 }}>{nameOf(entry)}</div>
+                <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: tall ? 60 : 42, color: COLOR.lamp }}>{formatScore(entry.score)}</div>
+                <div style={{ display: "block", lineClamp: tall ? 3 : 2, fontSize: tall ? 33 : 26, lineHeight: 1.15, marginTop: 6 }}>{nameOf(entry)}</div>
               </div>
             ))}
           </div>
@@ -136,7 +140,7 @@ export async function previewImage({ title, note, bottles, isPrivate = false }: 
       </div>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", width: 512 }}>
         <div style={{ display: "flex", justifyContent: "space-around", alignItems: "flex-end" }}>
-          {bottles.map((slug, index) => <Art key={slug} slug={slug} height={bottles.length > 2 ? 220 : 330} lit={bottles.length !== 2 && index === 0} />)}
+          {bottles.map((slug, index) => <Art key={slug} slug={slug} height={bottles.length > 2 ? 200 : 310} lit={bottles.length !== 2 && index === 0} />)}
         </div>
         <Plank width="100%" />
       </div>

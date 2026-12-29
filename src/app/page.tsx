@@ -12,13 +12,13 @@ const EXAMPLE = [
 export default async function Home() {
   if (await currentUser()) redirect("/collection");
   return (
-    <div className="mx-auto grid w-full max-w-5xl items-center gap-10 px-4 pb-16 pt-6 md:grid-cols-2 md:gap-16 md:pt-20">
+    <div className="mx-auto grid w-full max-w-5xl items-center gap-10 px-4 pb-16 pt-6 md:min-h-[80dvh] md:grid-cols-2 md:gap-16">
       <div className="md:order-2">
         <div className="grid grid-cols-2 items-end">
           {EXAMPLE.map((scent, index) => (
             <div key={scent.slug} className="text-center">
               <span className={`block ${index === 0 ? "lit" : ""}`}>
-                <Bottle slug={scent.slug} height={230} className="mx-auto h-[min(230px,28dvh)] w-auto" />
+                <Bottle slug={scent.slug} height={300} className="mx-auto h-[min(230px,28dvh)] w-auto md:h-[min(300px,48dvh)]" />
               </span>
               <div className="plank" aria-hidden="true" />
               <p className="mt-4 font-display text-xl font-semibold">{scent.name}</p>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Bottle } from "@/components/Bottle";
 import { EmptyShelf, Page } from "@/components/Page";
+import { REACTION_COLOR } from "@/components/reactionColor";
 import { ScentName } from "@/components/ScentName";
 import { getDb } from "@/db/client";
 import { formatScore } from "@/domain/ranking";
@@ -39,7 +40,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[handle]">) 
                 <span className="w-7 text-right font-display text-lg font-semibold text-smoke">{entry.rank}</span>
                 <Bottle slug={entry.slug} height={68} />
                 <span className="min-w-0 flex-1"><ScentName scent={entry} /></span>
-                <span className="pr-2 font-display text-3xl font-semibold text-lamp"><span className="sr-only">Score </span>{formatScore(entry.score)}</span>
+                <span className={`pr-2 font-display text-3xl font-semibold ${REACTION_COLOR[entry.reaction]}`}><span className="sr-only">Score </span>{formatScore(entry.score)}</span>
               </Link>
             </li>
           ))}

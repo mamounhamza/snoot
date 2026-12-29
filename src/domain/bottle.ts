@@ -4,6 +4,9 @@
  * images (which can't render React components) use the same drawing.
  */
 
+/** Width divided by height. The drawing is cropped so every bottle stands exactly on its bottom edge. */
+export const BOTTLE_ASPECT = 104 / 135;
+
 /** FNV-1a: small, fast, and spreads similar slugs far apart. */
 function hash(text: string): number {
   let value = 0x811c9dc5;
@@ -30,7 +33,7 @@ function picker(seed: number) {
 }
 
 
-/** Each body is drawn around x = 60 on a 120 x 160 canvas and stands on y = 152. */
+/** Each body is drawn around x = 60 and stands on y = 152. */
 const BODIES: readonly ((width: number, top: number) => string)[] = [
   // Slab
   (w, t) => `M${60 - w} ${t + 5}q0-5 5-5h${2 * w - 10}q5 0 5 5V147q0 5-5 5H${65 - w}q-5 0-5-5Z`,
@@ -52,7 +55,7 @@ const LIQUIDS = [
 ] as const;
 
 const CAPS = [
-  ["#e9c98d", "#8a5a26"], ["#4a3a36", "#120b0a"], ["#efe5d6", "#a8957e"], ["#a9674a", "#4f2415"],
+  ["#e9c98d", "#8a5a26"], ["#8d7a72", "#43332d"], ["#efe5d6", "#a8957e"], ["#a9674a", "#4f2415"],
 ] as const;
 
 type CapDrawer = (y: number, width: number) => string;
@@ -81,7 +84,7 @@ export function bottleSvg(slug: string): string {
     `<path d="M46 116h28M46 121h28" stroke="#fff6e6" stroke-width="1.5" opacity=".55"/>`,
   ]);
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" width="240" height="320">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 18 104 135" width="${Math.round(320 * BOTTLE_ASPECT)}" height="320">
 <defs>
 <linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></linearGradient>
 <linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${capLight}"/><stop offset="1" stop-color="${capDeep}"/></linearGradient>

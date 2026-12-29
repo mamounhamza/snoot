@@ -44,7 +44,7 @@ export function Navigation({ signedIn }: { signedIn: boolean }) {
               <li key={href}>
                 <Link href={href} aria-current={isCurrent(href) ? "page" : undefined}
                   className="flex min-h-16 flex-col items-center justify-center gap-1 text-[13px] text-smoke aria-[current]:text-lamp">
-                  <Icon />
+                  <span className={href === "/add" ? "-mt-1 rounded-full bg-lamp p-0.5 text-cabinet" : ""}><Icon /></span>
                   {text}
                 </Link>
               </li>
