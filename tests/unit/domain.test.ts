@@ -73,6 +73,20 @@ describe("search", () => {
     ["tabacco van", "Tom Ford Tobacco Vanille"],
   ])("finds %s", (query, expected) => expect(first(query)).toBe(expected));
 
+  it.each([
+    ["br540", "Maison Francis Kurkdjian Baccarat Rouge 540"], ["cdnim", "Armaf Club de Nuit Intense Man"], ["bdc", "Chanel Bleu de Chanel"], ["adg", "Giorgio Armani Acqua di Giò"],
+    ["jpg le male", "Jean Paul Gaultier Le Male"], ["ysl y", "Yves Saint Laurent Y"], ["tf oud wood", "Tom Ford Oud Wood"], ["pdm layton", "Parfums de Marly Layton"],
+    ["LV Ombre Nomade", "Louis Vuitton Ombre Nomade"], ["GIT", "Creed Green Irish Tweed"], ["one million", "Rabanne 1 Million"], ["paco rabanne invictus", "Rabanne Invictus"],
+    ["chanel no5", "Chanel No. 5"], ["chanel number 5", "Chanel No. 5"], ["santal33", "Le Labo Santal 33"], ["d&g the one", "Dolce & Gabbana The One"],
+  ])("knows the nickname %s", (query, expected) => expect(first(query)).toBe(expected));
+
+  it("doesn't mistake the start of a name for a nickname", () => {
+    // On the way to "Chanel". A nickname for Carolina Herrera would hide it.
+    expect(searchFragrances(catalog, "ch").some(({ brand }) => brand === "Chanel")).toBe(true);
+    expect(first("h24")).toBe("Hermès H24");
+    expect(first("9pm")).toBe("Afnan 9PM");
+  });
+
   it("tells strengths apart", () => {
     expect(searchFragrances(catalog, "sauvage edt")[0].slug).toBe("dior-sauvage-edt");
     expect(searchFragrances(catalog, "sauvage edp")[0].slug).toBe("dior-sauvage-edp");

@@ -1,5 +1,5 @@
 import { slugify } from "./matchup";
-import { searchFragrances, type Searchable } from "./search";
+import { searchFragrances, type Searchable, spellOut } from "./search";
 
 export const MAX_IMPORT_LINES = 200;
 export const MAX_IMPORT_CHARACTERS = 20_000;
@@ -77,7 +77,7 @@ export function createMatcher<T extends Searchable>(scents: readonly T[]): (line
       .map(({ scent }) => scent);
   }
 
-  /** "YSL Black Opium" finds nothing because we don't know "YSL", yet a whole name is in there. The longest one wins, so not "Black". */
+  /** "My old Black Opium" finds nothing because of the extra words, yet a whole name is in there. The longest one wins, so not "Black". */
   function wholeNamesIn(typed: readonly string[]): T[] {
     const inside = [...new Set(typed)].flatMap((word) => byFirstWord.get(word) ?? [])
       .filter(({ name }) => name.join("").length >= 4 && name.every((word) => typed.includes(word)));
@@ -91,6 +91,11 @@ export function createMatcher<T extends Searchable>(scents: readonly T[]): (line
     const exact = exactMatches(typed);
     if (exact.length === 1) return { status: "exact", line, scent: exact[0] };
     if (exact.length > 1) return { status: "unsure", line, options: exact.slice(0, OPTIONS_SHOWN) };
+
+    // "YSL Black Opium" is clear once YSL is spelled out. A nickname is still a guess, so the person confirms it.
+    const full = wordsOf(spellOut(line));
+    const meant = full.length > 0 ? exactMatches(full) : [];
+    if (meant.length > 0) return { status: "unsure", line, options: meant.slice(0, OPTIONS_SHOWN) };
 
     // Typos, half names, or only a brand. The search copes with those, but it can be wrong, so the person decides.
     const close = searchFragrances(scents, line);

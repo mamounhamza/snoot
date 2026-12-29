@@ -105,6 +105,8 @@ describe("pasting a list", () => {
     expect(typo.status === "unsure" && typo.options[0].slug).toBe("dior-sauvage-edt");
     const alias = match("YSL Black Opium");
     expect(alias.status === "unsure" && new Set(alias.options.map(({ name }) => name))).toEqual(new Set(["Black Opium"]));
+    const short = match("CDNIM");
+    expect(short.status === "unsure" && new Set(short.options.map(({ name }) => name))).toEqual(new Set(["Club de Nuit Intense Man"]));
   });
   it("says so when we don't have it", () => {
     expect(match("Zzgarden Midnight Puddle")).toEqual({ status: "missing", line: "Zzgarden Midnight Puddle" });

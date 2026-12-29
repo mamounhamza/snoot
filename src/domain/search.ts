@@ -70,10 +70,50 @@ function wordCost(query: string, word: string): number | null {
   return distance <= allowed ? 3 + distance : null;
 }
 
+/**
+ * What fans type instead of the full name. Written the way `normalize` leaves them.
+ * No "ch" for Carolina Herrera: results change while people type, and "ch" is usually on its way to "Chanel".
+ */
+const NICKNAMES = new Map(Object.entries({
+  ysl: "yves saint laurent", jpg: "jean paul gaultier", mfk: "maison francis kurkdjian", pdm: "parfums de marly", tf: "tom ford", lv: "louis vuitton",
+  ck: "calvin klein", "d g": "dolce gabbana", dg: "dolce gabbana", mmm: "maison margiela", jhag: "juliette has a gun", adp: "acqua di parma",
+  br540: "baccarat rouge 540", bdc: "bleu de chanel", adg: "acqua di gio", git: "green irish tweed", smw: "silver mountain water",
+  cdnim: "club de nuit intense man", cdni: "club de nuit intense", cdn: "club de nuit", lveb: "la vie est belle", swy: "stronger with you", lnh: "la nuit de lhomme", lndl: "la nuit de lhomme",
+  ofg: "oud for greatness", tdh: "terre dhermes", ck1: "ck one", "one million": "1 million", "paco rabanne": "rabanne",
+}));
+const LONGEST_NICKNAME = 2;
+
+export function spellOut(text: string): string {
+  const words = normalize(text).split(" ");
+  const full: string[] = [];
+  for (let at = 0; at < words.length; ) {
+    let used = 0;
+    for (let length = LONGEST_NICKNAME; length > 0 && !used; length--) {
+      const meant = NICKNAMES.get(words.slice(at, at + length).join(" "));
+      if (meant) { full.push(meant); used = length; }
+    }
+    if (!used) full.push(words[at]);
+    at += used || 1;
+  }
+  return full.join(" ");
+}
+
 /** Every typed word must match some word in the name or brand. Best matches come first. */
 export function searchFragrances<T extends Searchable>(items: readonly T[], query: string): T[] {
-  const queryWords = normalize(query).split(" ").filter(Boolean);
-  if (queryWords.length === 0) return [...items];
+  const typed = normalize(query);
+  if (!typed) return [...items];
+  const full = spellOut(typed);
+  // "No5", "n5" and "number 5" all mean "No. 5", and "santal33" is missing a space.
+  const spaced = full.replace(/\b(?:number|no|n) ?(\d+)\b/g, "no $1").replace(/([a-z]{3,})(\d+)/g, "$1 $2");
+  // The first reading that finds something wins, so a nickname never hides a real name.
+  for (const reading of new Set([spaced, full, typed])) {
+    const found = matching(items, reading.split(" "));
+    if (found.length > 0) return found;
+  }
+  return [];
+}
+
+function matching<T extends Searchable>(items: readonly T[], queryWords: readonly string[]): T[] {
 
   // Brands and words like "eau" repeat all over the catalog, so each different word is compared once.
   const known = queryWords.map(() => new Map<string, number | null>());
