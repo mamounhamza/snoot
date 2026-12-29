@@ -11,6 +11,9 @@ import { Navigation } from "@/components/Navigation";
 import { currentUser } from "@/server/session";
 import { hasDemoData } from "@/server/demo";
 
+// Every page reads the database, so none are built ahead of time. The build must work without one.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   metadataBase: new URL(app.url),
   title: { default: `${app.name}: ${app.tagline}`, template: `%s | ${app.name}` },
