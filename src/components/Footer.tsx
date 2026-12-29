@@ -2,9 +2,10 @@ import Link from "next/link";
 import { app } from "@/config/app";
 import { PRICES_CHECKED } from "@/domain/price";
 
-export function Footer() {
+/** On phones the tab bar covers the bottom of the page for members, so the footer keeps that space free. */
+export function Footer({ aboveTabs }: { aboveTabs: boolean }) {
   return (
-    <footer className="bg-ink text-paper">
+    <footer className={`bg-ink text-paper ${aboveTabs ? "pb-24 md:pb-0" : ""}`}>
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1fr_auto] md:px-8">
         <div>
           <p className="font-display text-5xl leading-none">{app.name}</p>
@@ -13,9 +14,10 @@ export function Footer() {
             {" "}{app.name} isn’t connected to any brand shown here.
           </p>
         </div>
-        <nav aria-label="Footer" className="grid content-start gap-x-8 sm:grid-flow-col sm:grid-rows-2">
+        <nav aria-label="Footer" className="grid content-start gap-x-8 sm:grid-flow-col sm:grid-rows-3">
           <Link href="/find" className="link">Find a scent</Link>
           <Link href="/dupes" className="link">Dupes</Link>
+          <Link href="/ask" className="link">Ask Nez</Link>
           <Link href="/fragrances" className="link">All fragrances</Link>
           <Link href="/matchups" className="link">Matchups</Link>
         </nav>

@@ -78,7 +78,7 @@ function Runner({ entry, color, width, height, bottle, row = false }: { entry: T
     <div style={{ display: "flex", flexDirection: row ? "row" : "column", justifyContent: "space-between", alignItems: row ? "flex-end" : "center", width, height, overflow: "hidden", background: color, padding: row ? "0 48px" : "26px 22px 0" }}>
       <div style={{ display: "flex", flexDirection: "column", alignSelf: "flex-start", paddingTop: row ? 26 : 0 }}>
         <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: 68, lineHeight: 1, letterSpacing: -2 }}>{formatScore(entry.score)}</div>
-        <div style={{ display: "block", lineClamp: 2, width: row ? width - 340 : width - 44, marginTop: 10, fontSize: 28, lineHeight: 1.1 }}>{nameOf(entry)}</div>
+        <div style={{ display: "block", lineClamp: 2, width: row ? width - 500 : width - 44, marginTop: 10, fontSize: 28, lineHeight: 1.1 }}>{nameOf(entry)}</div>
       </div>
       <Art slug={entry.slug} height={bottle} />
     </div>
@@ -115,7 +115,7 @@ export async function topListImage(name: string, entries: TopEntry[], format: "s
       <div style={{ display: "flex", flexDirection: tall ? "column" : "row", height: height - footer }}>
         <div style={{ display: "flex", position: "relative", ...main, background: firstColor }}>
           <div style={{ display: "flex", position: "absolute", right: tall ? -14 : roomy ? 60 : -90, bottom: 0 }}>
-            <Art slug={first.slug} height={tall ? (rest.length ? 740 : 900) : roomy ? 700 : 540} />
+            <Art slug={first.slug} height={tall ? (rest.length ? 740 : 780) : roomy ? 700 : 490} />
           </div>
           <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: pad, top: tall ? 170 : pad }}>
             <Headline text={whose} width={main.width - 2 * pad} lines={whose.length > 14 ? 2 : 1} max={titleSize} />
@@ -168,7 +168,7 @@ export async function previewImage({ title, note, bottles, isPrivate = false }: 
     <div style={{ width, height, display: "flex", position: "relative", background: colors[0] ?? "#ffd84a", color: INK, fontFamily: BODY }}>
       <div style={{ display: "flex", position: "absolute", right: 0, top: 0, height }}>
         {bottles.map((slug, i) => (
-          <div key={slug} style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", overflow: "hidden", width: stripe, height, background: isDuel || bottles.length === 1 ? colors[i] : fieldRow([slug])[0] }}>
+          <div key={slug} style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", overflow: "hidden", width: stripe, height, background: colors[i] }}>
             <Art slug={slug} height={isDuel ? 440 : bottles.length === 1 ? 590 : 250} />
           </div>
         ))}

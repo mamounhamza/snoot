@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const user = await currentUser();
   return (
     <html lang="en">
-      <body className={`flex min-h-dvh flex-col ${user ? "pb-24 md:pb-0" : ""}`}>
+      <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-3">
           Skip to content
         </a>
@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         )}
         <Navigation signedIn={user !== null} />
         <main id="main" className="flex-1 overflow-x-clip">{children}</main>
-        <Footer />
+        <Footer aboveTabs={user !== null} />
       </body>
     </html>
   );

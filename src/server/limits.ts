@@ -7,6 +7,8 @@ import type { Db } from "./lists";
 export const LIMITS = {
   submit: { max: 10, windowMs: 60 * 60 * 1000 },
   vote: { max: 60, windowMs: 60 * 1000 },
+  // Each question to Claude costs the owner money.
+  nez: { max: 20, windowMs: 60 * 60 * 1000 },
 } as const;
 
 /**

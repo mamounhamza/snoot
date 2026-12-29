@@ -28,6 +28,9 @@ export default defineConfig({
       DATABASE_DIR: "data/e2e",
       APP_URL: `http://localhost:${PORT}`,
       BETTER_AUTH_SECRET: "only-for-browser-tests-0123456789abcdef",
+      // Browser tests must never spend money, even when .env has a key.
+      ANTHROPIC_API_KEY: "",
+      ANTHROPIC_PROFILE: "",
     },
   },
 });

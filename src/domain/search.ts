@@ -75,14 +75,23 @@ export function searchFragrances<T extends Searchable>(items: readonly T[], quer
   const queryWords = normalize(query).split(" ").filter(Boolean);
   if (queryWords.length === 0) return [...items];
 
+  // Brands and words like "eau" repeat all over the catalog, so each different word is compared once.
+  const known = queryWords.map(() => new Map<string, number | null>());
+  const costOf = (index: number, word: string) => {
+    let cost = known[index].get(word);
+    if (cost === undefined) known[index].set(word, (cost = wordCost(queryWords[index], word)));
+    return cost;
+  };
+
   const matches: { item: T; cost: number; order: number }[] = [];
   items.forEach((item, order) => {
     const words = wordsOf(item);
     let total = 0;
-    for (const queryWord of queryWords) {
-      const costs = words.all.map((word) => wordCost(queryWord, word)).filter((cost) => cost !== null);
-      if (costs.length === 0) return;
-      total += Math.min(...costs);
+    for (let index = 0; index < queryWords.length; index++) {
+      let best = Infinity;
+      for (const word of words.all) best = Math.min(best, costOf(index, word) ?? Infinity);
+      if (best === Infinity) return;
+      total += best;
     }
     // Among equal matches, prefer names the query covers more fully.
     matches.push({ item, cost: total + words.name.length / 100, order });
