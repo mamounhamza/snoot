@@ -92,3 +92,23 @@ test("comparing any two scents by searching for them", async ({ page }) => {
   await page.keyboard.press("Enter");
   await page.waitForURL("**/matchups/creed-aventus-edp-vs-lattafa-khamrah-edp");
 });
+
+test("cost per wear appears after three wears and a price", async ({ page }) => {
+  await signUp(page);
+  await addAndRank(page, "aventus", "Aventus");
+  await page.goto("/wear");
+  await page.getByRole("button", { name: "Previous month" }).click();
+  for (const day of [10, 11, 12]) {
+    await page.getByRole("button", { name: new RegExp(`\\b${day}\\b.*nothing logged`) }).click();
+    await page.getByRole("button", { name: "Add Aventus" }).click();
+    await expect(page.getByRole("link", { name: "Wore Aventus" })).toBeVisible();
+  }
+  await page.goto("/collection/creed-aventus-edp");
+  const cost = page.getByRole("region", { name: "Cost per wear" });
+  await expect(cost).toContainText("Add the price you paid");
+  await page.getByLabel("Price paid").fill("90");
+  await page.getByRole("button", { name: "Save details" }).click();
+  await expect(cost).toContainText("30.00");
+  await expect(cost).toContainText("3 wears");
+  await accessible(page, "/collection/[slug]");
+});

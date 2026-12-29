@@ -35,7 +35,7 @@ Choices made while building, with the reason and the tradeoff.
 
 - **1,522 scents, of which 207 were looked up.** The other 1,315 come from general knowledge. They have no price and no source link, their pages say the notes are unchecked, and 245 have no notes at all. The alternative was a much smaller catalog.
 - **Bottles are drawings that resemble the real ones.** 1,051 are drawn one by one in code and the rest are built from a short description. Guessed details are listed in `DATA_REVIEW.md`. Bottle shapes can be protected designs, so get advice before a public launch.
-- **No product photos were copied.** Fragrantica and shop photos are copyrighted and their terms forbid scraping. The legal route is a retailer's affiliate feed, which needs an account.
+- **No product photos were copied.** Fragrantica and shop photos are copyrighted and their terms forbid scraping. The legal routes are a retailer's affiliate feed, which needs an account, or openly licensed photos on Wikimedia Commons. Commons limited our requests, so only a shortlist of 22 exists (`research/photo-shortlist.json`).
 - **Bottles are served as SVG files from `/bottles/<slug>.svg`** instead of being drawn in the browser, so pages stay small and the files are cached.
 - **Two tests changed with the catalog.** Searching "egoiste" now expects Chanel Égoïste, which didn't exist in the catalog before. The seed test allows notes without a source only for the unchecked scents.
 

@@ -116,8 +116,8 @@ export async function topListImage(name: string, entries: TopEntry[], format: "s
     <div style={{ width, height, display: "flex", flexDirection: "column", background: PAPER, color: INK, fontFamily: BODY }}>
       <div style={{ display: "flex", flexDirection: tall ? "column" : "row", height: height - footer }}>
         <div style={{ display: "flex", position: "relative", ...main, background: firstColor }}>
-          <div style={{ display: "flex", position: "absolute", right: tall ? -14 : roomy ? 60 : -90, bottom: 0 }}>
-            <Art slug={first.slug} height={tall ? (rest.length ? 740 : 780) : roomy ? 700 : 490} />
+          <div style={{ display: "flex", position: "absolute", right: tall ? 24 : roomy ? 60 : -45, bottom: 0 }}>
+            <Art slug={first.slug} height={tall ? (rest.length ? 620 : 780) : roomy ? 700 : 410} />
           </div>
           <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: pad, top: tall ? 170 : pad }}>
             <Headline text={whose} width={main.width - 2 * pad} lines={whose.length > 14 ? 2 : 1} max={titleSize} />

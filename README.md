@@ -1,8 +1,8 @@
-# Vialry
+# Snoot
 
-Log your fragrances, rank them by choosing between two at a time, and see which scents owners prefer.
+Log your fragrances, rank them by choosing between two at a time, find cheaper scents people compare to expensive ones, and ask Nez for a recommendation in plain words.
 
-"Vialry" is a working name, set in `src/config/app.ts`.
+The name is set in `src/config/app.ts`.
 
 ## Run it
 
@@ -16,6 +16,16 @@ npm run dev      # http://localhost:3000
 
 To look around with made-up people and votes, run `npm run demo`. It uses its own database (`data/demo`), and every page shows a banner saying the data is made up.
 
+## Let Nez use Claude (optional)
+
+Without this, Nez answers by matching notes. With it, each question costs money. The live call hasn't been tested yet.
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+After signing in, set `ANTHROPIC_PROFILE=default` in `.env`. `NEZ_DAILY_LIMIT` caps how many questions a day reach Claude. The model, Claude Opus 5.6, needs 30-day data retention.
+
 ## Commands
 
 | Command | What it does |
@@ -25,6 +35,7 @@ To look around with made-up people and votes, run `npm run demo`. It uses its ow
 | `npm run typecheck`, `npm run lint` | Code checks |
 | `npm run submissions` | List, approve or reject submitted fragrances. Stop the app first |
 | `npm run data:review` | Rewrite `DATA_REVIEW.md` from the catalog |
+| `npm run data:colors` | Work out each scent's color again after changing notes |
 | `npm run screenshots` | Pictures of every main screen, after a build |
 | `npm run db:generate` | Create a migration after changing `src/db/schema.ts` |
 
