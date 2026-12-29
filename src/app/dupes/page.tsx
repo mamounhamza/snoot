@@ -70,7 +70,7 @@ export default async function DupesPage() {
                   <span>
                     <span className="block text-lg font-semibold leading-tight wrap-anywhere">{scent.name}</span>
                     <span className="mt-0.5 block text-sm">{scent.brand}</span>
-                    <span className="mt-4 block"><PriceTag of={scent} size="text-6xl md:text-7xl" /></span>
+                    <span className="mt-4 block"><PriceTag of={scent} size="text-5xl min-[360px]:text-6xl md:text-7xl" /></span>
                   </span>
                   <span className="stage flex justify-center">
                     <Bottle eager slug={scent.slug} height={420} className="h-60! w-auto! md:h-88! lg:h-105!" />

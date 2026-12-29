@@ -17,7 +17,7 @@ export function FaceOff({ pair: { original, dupe } }: { pair: DupePair }) {
             <p className="mt-2 text-sm md:text-base">{scent.brand}</p>
           </div>
           <div className="flex flex-1 flex-col justify-between gap-5 lg:flex-row">
-            <div className="lg:pt-6"><PriceTag of={scent} size="text-6xl lg:text-8xl" /></div>
+            <div className="lg:pt-6"><PriceTag of={scent} size="text-5xl min-[360px]:text-6xl lg:text-8xl" /></div>
             <div className="flex flex-none items-end justify-center">
               <Bottle eager slug={scent.slug} height={420} className="h-60! w-auto! md:h-80! xl:h-105!" />
             </div>

@@ -103,7 +103,7 @@ test("pages don't jump while they load", async ({ page }) => {
   };
   await check(["/collection", "/collection/creed-aventus-edp", "/add", "/wear", "/matchups", "/settings"]);
   await page.context().clearCookies();
-  await check(["/", "/try", "/find", "/ask", "/dupes", "/fragrances", "/fragrances/versace-eros-edt"]);
+  await check(["/", "/try", "/find", "/ask", "/dupes", "/matchups", "/houses", "/fragrances", "/fragrances/versace-eros-edt"]);
 });
 
 test("a long name stays above its bottle", async ({ page }) => {
