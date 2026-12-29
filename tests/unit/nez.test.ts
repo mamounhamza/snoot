@@ -92,5 +92,32 @@ describe("the simple Nez", () => {
     expect(picks.length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ["something like br540", "Baccarat Rouge 540"], ["dupe for aventus", "Aventus"], ["dupe for oud wood", "Oud Wood"], ["middle eastern version of delina", "Delina"], ["smells like santal 33", "Santal 33"], ["i love bdc, what next", "Bleu de Chanel"],
+  ])("starts with what people already compare it to: %s", (said, name) => {
+    const { reply, picks } = ask(said);
+    expect(reply).toBe(`If you like ${name}, start with these.`);
+    const known = scents.filter((scent) => scent.name === name).flatMap(({ like }) => like.map(({ slug }) => slug));
+    expect(known).toContain(picks[0].slug);
+    expect(new Set(picks.map((pick) => `${pick.brand} ${pick.name}`)).size).toBe(picks.length);
+    expect(picks.every((pick) => pick.name !== name)).toBe(true);
+  });
+
+  it("keeps the second half of 'like Aventus but smokier'", () => {
+    const { reply, picks } = ask("like creed aventus but smokier");
+    expect(reply).toContain("Aventus");
+    expect(picks).toHaveLength(3);
+    for (const pick of picks) expect(["smoke", "incense", "tobacco"].some((note) => pick.why.includes(note)), pick.why).toBe(true);
+  });
+
+  it("stays under the price of the perfume when asked for something cheaper", () => {
+    const original = scents.find(({ slug }) => slug === "tom-ford-oud-wood-edp")!;
+    const { picks } = ask("cheaper alternative to oud wood");
+    expect(picks.length).toBeGreaterThan(0);
+    for (const pick of picks) expect(pick.priceUsd).toBeLessThan(original.priceUsd!);
+  });
+
+  it("admits it doesn't know how long a scent lasts", () => expect(ask("long lasting beast mode").reply).toContain("how long a scent lasts"));
+
   it("says so when it understood nothing", () => expect(ask("qwerty").picks).toEqual([]));
 });

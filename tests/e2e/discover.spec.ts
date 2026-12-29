@@ -153,6 +153,16 @@ test.describe("finding by notes", () => {
     await expect(matches(page).getByText("Start with this one")).toBeVisible();
   });
 
+  test("takes a dupe for Oud Wood as the perfume, not as a wish for oud", async ({ page }) => {
+    await page.goto("/find");
+    await page.getByLabel("Say it in your own words").fill("dupe for oud wood under $50");
+    await expect(heard(page).getByRole("listitem")).toHaveText([/Up to \$50/]);
+    await expect(page.getByRole("link", { name: "See it and its dupes" })).toHaveAttribute("href", "/fragrances/tom-ford-oud-wood-edp");
+    await page.getByRole("button", { name: "Use the notes of Oud Wood" }).click();
+    await expect(heard(page).getByRole("button", { name: "Remove Oud" })).toBeVisible();
+    await expect(matches(page).getByRole("article").first()).toBeVisible();
+  });
+
   test("opens a ?love= link with the answers ready, and ignores made-up notes", async ({ page }) => {
     await page.goto("/find?love=oud,not-a-note,tonka+bean");
     await expect(heard(page).getByRole("listitem")).toHaveText([/Oud/, /Tonka bean/]);

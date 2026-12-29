@@ -6,7 +6,7 @@ import { capitalize, SEGMENT_TEXT } from "@/domain/labels";
 import { groupOf, type Note } from "@/domain/notes";
 import { GROUP_COLORS, GROUP_TEXT } from "@/domain/palette";
 import { isEmptyWish, NO_WISH, signatureNotes, type Wish } from "@/domain/recommend";
-import { applyText, namedScent, readWish } from "@/domain/wish";
+import { applyText, comparesTo, namedScent, readWish, withoutName } from "@/domain/wish";
 import { Bottle } from "../Bottle";
 import { DiscoverTabs } from "../Navigation";
 import { avoidedParts, toggleNote, toggleWholeGroup } from "./edits";
@@ -34,9 +34,17 @@ export function WishBox({ wish, change, scents, favorites, count, best, picking,
   const inputId = useId();
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // The same name often comes in several strengths. The one with known dupes says the most.
+  const withDupesFirst = useMemo(() => [...scents].sort((a, b) => b.dupes.length - a.dupes.length), [scents]);
+  /** "A dupe for Oud Wood" is about the perfume. Reading it as a wish for oud and wood would miss the point. */
+  function wishIn(words: string): Wish {
+    const scent = namedScent(words, withDupesFirst);
+    return readWish(scent && comparesTo(words, scent) ? withoutName(words, scent) : words);
+  }
+
   function understand(words: string, step: "new step" | "same step") {
     const before = heard.current;
-    const after = readWish(words);
+    const after = wishIn(words);
     heard.current = after;
     setRead(words);
     change((now) => applyText(now, before, after), step);
@@ -52,14 +60,12 @@ export function WishBox({ wish, change, scents, favorites, count, best, picking,
     clearTimeout(timer.current);
     setText(words);
     setRead(words);
-    heard.current = words ? readWish(words) : NO_WISH;
+    heard.current = words ? wishIn(words) : NO_WISH;
     change(() => next ?? heard.current);
     setPicking(!next && !words);
   }
 
   const empty = isEmptyWish(wish);
-  // The same name often comes in several strengths. The one with known dupes says the most.
-  const withDupesFirst = useMemo(() => [...scents].sort((a, b) => b.dupes.length - a.dupes.length), [scents]);
   const named = useMemo(() => namedScent(read, withDupesFirst), [read, withDupesFirst]);
   // "Something like Aventus" says nothing about notes yet, so borrowing its notes is the obvious next step.
   const offerName = named !== null && wish.love.length === 0;
@@ -91,7 +97,7 @@ export function WishBox({ wish, change, scents, favorites, count, best, picking,
           </div>
           {named && (
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
-              <button type="button" className={offerName ? "btn btn-main" : "tag"} onClick={() => change((now) => ({ ...now, love: signatureNotes(named.notes, scents.map((scent) => scent.notes)).filter((note) => !now.avoid.includes(note)) }))}>
+              <button key={String(offerName)} type="button" className={offerName ? "btn btn-main" : "tag"} onClick={() => change((now) => ({ ...now, love: signatureNotes(named.notes, scents.map((scent) => scent.notes)).filter((note) => !now.avoid.includes(note)) }))}>
                 Use the notes of {named.name}
               </button>
               <Link href={`/fragrances/${named.slug}`} className="link">{named.dupes.length > 0 ? "See it and its dupes" : "See it"}</Link>

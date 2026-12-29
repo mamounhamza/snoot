@@ -1,6 +1,7 @@
 import type { Season, Segment } from "./labels";
 import { NOTE_GROUPS, NOTES, type Note } from "./notes";
 import { NO_WISH, type Wish } from "./recommend";
+import { spellOut } from "./search";
 
 /**
  * Turns "smoky vanilla for winter, no rose, under $60" into a wish. It is a word list, not AI:
@@ -13,6 +14,8 @@ const MOODS: Record<string, readonly Note[]> = {
   campfire: ["smoke", "birch"], bonfire: ["smoke", "birch"], fireplace: ["smoke", "birch"],
   library: ["leather", "tobacco", "cedar"], books: ["leather", "tobacco", "cedar"], bookshop: ["leather", "tobacco", "cedar"], bookstore: ["leather", "tobacco", "cedar"], paper: ["papyrus", "cedar"],
   cookie: ["vanilla", "sugar", "cinnamon"], cake: ["vanilla", "sugar", "almond"], pastry: ["vanilla", "sugar", "almond"], biscuit: ["vanilla", "sugar", "almond"],
+  "hot chocolate": ["chocolate", "milk"], grass: ["green notes", "hay", "violet leaf"], "cut grass": ["green notes", "hay", "violet leaf"], "fresh cut grass": ["green notes", "hay", "violet leaf"],
+  cigar: ["tobacco", "smoke"], cigarette: ["tobacco", "smoke"], bakhoor: ["oud", "incense", "amber"], bukhoor: ["oud", "incense", "amber"],
   icy: ["mint", "ozone"], tanning: ["coconut", "salt"], sunscreen: ["coconut", "salt"], "baby powder": ["powdery notes", "musk", "heliotrope"],
   "old books": ["leather", "tobacco", "cedar"], barbershop: ["lavender", "geranium", "oakmoss"],
   fresh: ["bergamot", "lemon", "sea notes"], clean: ["musk", "aldehydes", "lavender"], soapy: ["aldehydes", "neroli", "musk"], laundry: ["musk", "aldehydes"], skin: ["musk", "ambroxan"],
@@ -115,7 +118,9 @@ function withoutTypo(word: string): Meaning | undefined {
 }
 
 function meaningOf(phrase: string): Meaning | undefined {
-  const singulars = [phrase, phrase.replace(/ies$/, "y"), phrase.replace(/es$/, ""), phrase.length > 3 ? phrase.replace(/s$/, "") : phrase];
+  const singulars = [phrase, phrase.replace(/ies$/, "y"), phrase.replace(/es$/, ""), phrase.length > 3 ? phrase.replace(/s$/, "") : phrase,
+    // "Fresher" and "smokier", said about something that was just shown.
+    phrase.replace(/ier$/, "y"), phrase.replace(/er$/, "")];
   for (const form of singulars) {
     const meaning = MEANINGS.get(form);
     if (meaning) return meaning;
@@ -220,18 +225,42 @@ export function applyText(now: Wish, before: Wish, after: Wish): Wish {
   };
 }
 
+const tidy = (value: string) => plainText(value).replace(/[^a-z0-9]+/g, " ").trim();
+interface Named { name: string; brand?: string }
+/** People drop the number: "Baccarat Rouge", "Santal". */
+const shortName = (name: string) => tidy(name).replace(/ \d+$/, "");
+const COPY_WORDS = / (?:dupes?|clones?|alternatives?|versions?|similar|instead) /;
+
 /** Finds a scent mentioned by name, as in "something like Baccarat Rouge". The longest name wins. */
-export function namedScent<T extends { name: string }>(text: string, scents: readonly T[]): T | null {
-  const tidy = (value: string) => plainText(value).replace(/[^a-z0-9]+/g, " ").trim();
-  const said = ` ${tidy(text)} `;
+export function namedScent<T extends Named>(text: string, scents: readonly T[]): T | null {
+  const said = ` ${spellOut(plainText(text))} `;
+  const copy = COPY_WORDS.test(said);
   let best: T | null = null;
   let length = 4; // Shorter names, like "Y", turn up by accident.
   for (const scent of scents) {
-    // People drop the number: "Baccarat Rouge", "Santal".
-    const name = tidy(scent.name).replace(/ \d+$/, "");
-    // A name made only of note words, like "Vanilla", is a wish for the note.
-    if (name.length <= length || name.split(" ").every((word) => meaningOf(word))) continue;
+    const [name, full, brand] = [shortName(scent.name), tidy(scent.name), tidy(scent.brand ?? "")];
+    // With its house in front, or its number behind, even "Y" and "Santal 33" can only be the perfume.
+    if (brand && said.includes(` ${brand} ${name} `)) {
+      if (brand.length + name.length > length) { best = scent; length = brand.length + name.length; }
+      continue;
+    }
+    if (name.length <= length) continue;
+    const numbered = full !== name && said.includes(` ${full} `);
+    // A name made only of note words, like "Vanilla", is a wish for the note, unless they ask for a dupe of "Oud Wood".
+    if (!numbered && !(copy && name.includes(" ")) && name.split(" ").every((word) => meaningOf(word))) continue;
     if (said.includes(` ${name} `)) { best = scent; length = name.length; }
   }
   return best;
+}
+
+const loosely = (words: string) => words.split(" ").join("[^a-z0-9]+");
+
+/** "Like Creed Aventus, but smokier" without the perfume, so "Oud Wood" doesn't also count as a wish for oud. */
+export function withoutName(text: string, { name, brand = "" }: Named): string {
+  return plainText(text).replace(new RegExp(`\\b(?:${loosely(tidy(brand))}[^a-z0-9]+)?${loosely(shortName(name))}(?:[^a-z0-9]+\\d+)?\\b`, "g"), " , ");
+}
+
+/** True for "like Aventus" and "a dupe of Aventus", false for "coffee in Paris". */
+export function comparesTo(text: string, { name, brand = "" }: Named): boolean {
+  return new RegExp(` (?:like|to|of|for|than) (?:the |my |a )?(?:${tidy(brand)} )?${shortName(name)} `).test(` ${spellOut(plainText(text))} `);
 }
