@@ -51,7 +51,7 @@ describe("give these a turn", () => {
   });
 
   it("leaves out what isn't owned or wasn't liked, and stops at five", () => {
-    const others = [entry("tried", { label: "tried" }), entry("want", { label: "want" }), entry("bad", { reaction: "disliked" })];
+    const others = [entry("tried", { label: "tried" }), entry("empty", { label: "used_up" }), entry("want", { label: "want" }), entry("bad", { reaction: "disliked" })];
     const wears = wore("recent", "2026-01-01", "2026-06-29");
     expect(overdueTurns([...others, entry("recent")], wears, today)).toEqual([]);
     expect(overdueTurns(["1", "2", "3", "4", "5", "6"].map((slug) => entry(slug)), wears, today)).toHaveLength(5);

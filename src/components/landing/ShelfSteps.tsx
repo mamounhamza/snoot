@@ -16,8 +16,8 @@ const sizes = (index: number) => ({
 /** A ranked shelf as steps: they run down the page on a phone and across it on a desktop, under the headline. */
 export function ShelfSteps() {
   return (
-    <section aria-labelledby="shelf-title" className="relative">
-      <div className="px-4 pb-8 md:px-8 lg:absolute lg:right-0 lg:top-0 lg:z-10 lg:w-3/5 lg:pb-0">
+    <section aria-labelledby="shelf-title" className="relative pt-14 md:pt-24">
+      <div className="px-4 pb-8 md:px-8 lg:absolute lg:right-0 lg:top-24 lg:z-10 lg:w-3/5 lg:pb-0">
         <h2 id="shelf-title" className="text-[3.25rem] leading-[0.95] md:text-[min(5.6vw,6.5rem)] md:whitespace-nowrap">Your shelf, settled.</h2>
         <div className="mt-4 flex flex-col items-start gap-x-8 gap-y-5 md:flex-row md:items-center">
           <p className="max-w-md text-lg leading-snug">

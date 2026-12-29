@@ -103,6 +103,16 @@ test.describe("asking Nez", () => {
   });
 });
 
+test("a vibe on the home page opens Nez with the words ready, but doesn't ask by itself", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Clean like fresh laundry, but not boring" }).click();
+  await page.waitForURL("**/ask?say=*");
+  await expect(page.getByRole("textbox")).toHaveValue("Clean like fresh laundry, but not boring");
+  await expect(answers(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Ask Nez" }).click();
+  await expect(answers(page)).toHaveCount(1);
+});
+
 test.describe("finding by notes", () => {
   test("picked notes give results that explain themselves, and the avoid list is a rule", async ({ page }) => {
     await page.goto("/find");

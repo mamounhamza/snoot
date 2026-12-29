@@ -29,7 +29,7 @@ export interface ShelfEntry extends CollectionEntry {
   lastWorn: string | null;
 }
 
-export const OWNERSHIP_FILTERS = ["all", "owned", "full_bottle", "decant", "sample", "tried", "want"] as const;
+export const OWNERSHIP_FILTERS = ["all", "owned", "full_bottle", "decant", "sample", "used_up", "tried", "want"] as const;
 export type OwnershipFilter = (typeof OWNERSHIP_FILTERS)[number];
 
 export const OWNERSHIP_FILTER_TEXT: Record<OwnershipFilter, string> = {

@@ -6,7 +6,7 @@ import { WearToday } from "@/components/WearToday";
 import { ItemEditor } from "@/components/ItemEditor";
 import { WearCost } from "@/components/WearCost";
 import { getDb } from "@/db/client";
-import { canBeRanked, isOwned } from "@/domain/labels";
+import { canBeRanked, wasBought } from "@/domain/labels";
 import { fieldOf } from "@/domain/palette";
 import { formatScore, REACTION_TEXT } from "@/domain/ranking";
 import { findItem, listCollection } from "@/server/collection";
@@ -51,7 +51,7 @@ export default async function ItemPage({ params }: PageProps<"/collection/[slug]
         </div>
       </header>
       <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
-        {isOwned(item.label) && <WearCost pricePaidCents={item.pricePaidCents} wears={days.length} />}
+        {wasBought(item.label) && <WearCost pricePaidCents={item.pricePaidCents} wears={days.length} usedUp={item.label === "used_up"} />}
         <ItemEditor key={item.label} slug={slug} name={fragrance.name} label={item.label} ranked={entry.rank !== null}
           details={{
             notes: item.notes ?? "",

@@ -110,6 +110,10 @@ test("cost per wear appears after three wears and a price", async ({ page }) => 
   await page.getByRole("button", { name: "Save details" }).click();
   await expect(cost).toContainText("30.00");
   await expect(cost).toContainText("3 wears");
+  // Finishing the bottle keeps its rank and its cost, and stops it from being suggested.
+  await page.getByRole("button", { name: "Used up" }).click();
+  await expect(cost).toContainText("per logged wear in the end");
+  await expect(page.getByText("Number 1.")).toBeVisible();
   await accessible(page, "/collection/[slug]");
 });
 

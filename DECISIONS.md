@@ -43,6 +43,7 @@ Choices made while building, with the reason and the tradeoff.
 
 ## Ranking
 
+- **"Used up" is not "owned".** A finished bottle keeps its rank, wears and cost per wear, but it isn't suggested to wear, and its owner's matchup votes stop counting, because the result says "people who own both".
 - **Only the answers are saved, not the search bounds.** Replaying them gives the next question, so undo is "drop the last answer" and resume is free.
 - **Votes are saved when the ranking finishes.** Canceling halfway leaves nothing behind.
 - **If the list changes in another tab during a ranking, the questions start over**, because the old answers describe positions that moved.

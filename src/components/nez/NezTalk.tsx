@@ -9,14 +9,9 @@ import { PRICES_CHECKED } from "@/domain/price";
 import { Bottle } from "../Bottle";
 import { DiscoverTabs } from "../Navigation";
 import { NezFace } from "./NezFace";
+import { STARTERS } from "./starters";
 import { emptyTalk, readTalk, saveTalk, watchTalk } from "./talkStore";
 
-const STARTERS = [
-  "A cabin in the snow, wood smoke, wool blankets",
-  "First date, a little dangerous, under $60",
-  "Clean like fresh laundry, but not boring",
-  "Something like Baccarat Rouge that won’t ruin me",
-];
 const FOLLOW_UPS = ["Cheaper, please", "Less sweet", "Something stranger"];
 
 const BASIC_NOTE: Record<BasicReason, string> = {
@@ -25,9 +20,10 @@ const BASIC_NOTE: Record<BasicReason, string> = {
   trouble: "The AI didn’t answer, so this one is matched on notes only.",
 };
 
-export function NezTalk({ live, signedIn }: { live: boolean; signedIn: boolean }) {
+/** `say` fills in the first question without asking it, so opening a link never costs an AI answer. */
+export function NezTalk({ live, signedIn, say = "" }: { live: boolean; signedIn: boolean; say?: string }) {
   const talk = useSyncExternalStore(watchTalk, readTalk, emptyTalk);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(say);
   const [asking, setAsking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const newest = useRef<HTMLLIElement>(null);

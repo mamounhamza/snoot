@@ -81,10 +81,12 @@ describe("matchup votes", () => {
     expect(await publicResult(db, idOf(D), idOf(C))).toMatchObject({ percentA: 40, percentB: 60 });
     expect(await decidedMatchups(db)).toHaveLength(1);
 
-    // Selling, removing or deleting takes it out again.
-    await setLabel(db, voters[0], C, "tried");
-    expect((await publicResult(db, idOf(C), idOf(D))).status).toBe("waiting");
-    await setLabel(db, voters[0], C, "full_bottle");
+    // Selling, finishing, removing or deleting takes it out again.
+    for (const gone of ["tried", "used_up"] as const) {
+      await setLabel(db, voters[0], C, gone);
+      expect((await publicResult(db, idOf(C), idOf(D))).status, gone).toBe("waiting");
+      await setLabel(db, voters[0], C, "full_bottle");
+    }
     expect((await publicResult(db, idOf(C), idOf(D))).status).toBe("ready");
     await removeItem(db, voters[1], D);
     expect((await publicResult(db, idOf(C), idOf(D))).status).toBe("waiting");

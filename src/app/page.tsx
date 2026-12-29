@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { DupeBand, pickPair } from "@/components/landing/DupeBand";
 import { LiveDuel } from "@/components/landing/LiveDuel";
+import { NezBand } from "@/components/landing/NezBand";
 import { NoteWall } from "@/components/landing/NoteWall";
 import { ShelfSteps } from "@/components/landing/ShelfSteps";
 import { getDb } from "@/db/client";
@@ -15,6 +16,7 @@ export default async function Home() {
       <LiveDuel />
       {pair && <DupeBand pair={pair} />}
       <NoteWall />
+      <NezBand />
       <ShelfSteps />
     </>
   );
