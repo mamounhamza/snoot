@@ -71,6 +71,7 @@ Not done, and needed before real people use it:
 - **Name check.** Search trademarks and domains for "Snoot".
 - **Privacy policy and terms**, and an affiliate disclosure page if links are added. The app stores login IP addresses.
 - **Catalog check.** 1,390 of 1,597 scents come from general knowledge and were never looked up. The other 207 came from search results, not brand sites. Start with [DATA_REVIEW.md](DATA_REVIEW.md).
+- **More testing.** Safari, Firefox, a real screen reader, installing on a real phone, and a live AI answer from Nez are all untested.
 - **Backups and error monitoring.**
 - **Vote abuse.** Ownership is self-reported and one person could make several accounts.
 - **Moderation.** Submissions need someone to review them, and public names are not filtered.

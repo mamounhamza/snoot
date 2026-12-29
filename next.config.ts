@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   // PGlite loads its own WebAssembly files, which bundling would break.
   serverExternalPackages: ["@electric-sql/pglite"],
   poweredByHeader: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
