@@ -7,8 +7,10 @@ import { SearchField } from "./SearchField";
 
 const SHOWN = 30;
 
-export function SearchList<T extends Scent>({ scents, renderRow, renderEmpty, autoFocus = false }: {
-  scents: T[]; renderRow: (scent: T) => ReactNode; renderEmpty: (query: string) => ReactNode; autoFocus?: boolean;
+export function SearchList<T extends Scent>({ scents, renderRow, renderEmpty, renderAfter, autoFocus = false }: {
+  scents: T[]; renderRow: (scent: T) => ReactNode; renderEmpty: (query: string) => ReactNode;
+  /** Below the results, because a loose match can hide that the right scent is missing. */
+  renderAfter?: (query: string) => ReactNode; autoFocus?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -26,6 +28,7 @@ export function SearchList<T extends Scent>({ scents, renderRow, renderEmpty, au
       {found.length > shown.length && (
         <button type="button" onClick={() => setShowAll(true)} className="btn btn-line mt-6 w-full">Show all {found.length}</button>
       )}
+      {found.length > 0 && renderAfter?.(query.trim())}
     </div>
   );
 }
