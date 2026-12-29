@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { app } from "@/config/app";
-import { AccountIcon, AddIcon, FindIcon, ShelfIcon, VersusIcon, WearIcon } from "./icons";
+import { AccountIcon, AddIcon, FindIcon, ShelfIcon, VersusIcon, SnootMark, WearIcon } from "./icons";
 
 const LINKS = [
   { href: "/collection", text: "Collection", Icon: ShelfIcon, also: ["/rank", "/share", "/taste"] },
@@ -17,13 +17,15 @@ export function Navigation({ signedIn }: { signedIn: boolean }) {
   const path = usePathname();
   const isIn = (href: string) => path === href || path.startsWith(`${href}/`);
   const current = (link: (typeof LINKS)[number]) => ([link.href, ...link.also].some(isIn) ? "page" : undefined);
-  const plain = "flex min-h-11 items-center rounded-full px-3 font-semibold hover:bg-mist aria-[current]:bg-ink aria-[current]:text-paper";
+  const plain = "flex min-h-11 items-center whitespace-nowrap rounded-full px-1.5 font-semibold min-[360px]:px-3 hover:bg-mist aria-[current]:bg-ink aria-[current]:text-paper";
 
   return (
     <>
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-8">
-        <Link href="/" className="flex min-h-11 items-center font-display text-[2rem] leading-none">{app.name}</Link>
-        <nav aria-label="Main" className="flex items-center gap-1">
+      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-1 px-4 md:px-8">
+        <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-[2rem] leading-none">
+          <span className={signedIn ? "" : "hidden min-[420px]:block"}><SnootMark size={34} /></span>{app.name}
+        </Link>
+        <nav aria-label="Main" className="flex items-center min-[360px]:gap-1">
           {signedIn ? (
             <>
               <div className="hidden gap-1 md:flex">
@@ -59,7 +61,7 @@ export function Navigation({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-/** The three ways to find something new. */
+/** The ways to find something new. */
 export function DiscoverTabs() {
   const path = usePathname();
   return (

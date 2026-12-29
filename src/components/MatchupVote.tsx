@@ -42,20 +42,20 @@ export function MatchupVote({ a, b, signedIn, missing, startVote }: {
   return (
     <div>
       <Duel key={attempt} question="Which do you like more?" left={a} right={b} current={vote} onPick={pick} />
-      <div aria-live="polite" className="mt-4 grid justify-items-center gap-3 text-center">
+      <div aria-live="polite" className="mx-auto mt-5 grid max-w-3xl justify-items-center gap-3 px-4 text-center text-lg">
         {error && <ErrorNote>{error}</ErrorNote>}
         {canVote ? (
           <p className="text-soft">{note === "saved" ? "Vote saved. You can change it any time." : vote ? "You’ve voted. Tap the other one to change it." : "You own both, so your vote counts."}</p>
         ) : signedIn ? (
           <>
-            <p className={note ? "text-ink" : "text-soft"}>Only owners vote. You haven’t marked {missing.map((scent) => scent.name).join(" or ")} as owned.</p>
+            <p className={note ? "font-semibold" : "text-soft"}>Only owners vote. You haven’t marked {missing.map((scent) => scent.name).join(" or ")} as owned.</p>
             <div className="flex flex-wrap justify-center gap-3">
               {missing.map((scent) => <Link key={scent.slug} href={`/collection/${scent.slug}`} className="btn btn-line">I own {scent.name}</Link>)}
             </div>
           </>
         ) : (
           <>
-            <p className={note ? "text-ink" : "text-soft"}>Own both? Sign in and your vote counts.</p>
+            <p className={note ? "font-semibold" : "text-soft"}>Own both? Sign in and your vote counts.</p>
             <Link href="/sign-up" className="btn btn-main">Create an account</Link>
           </>
         )}

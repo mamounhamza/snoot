@@ -1,5 +1,5 @@
 {
-  "name": "vialry",
+  "name": "snoot",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,11 +13,13 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "data:review": "tsx scripts/write-data-review.ts",
+    "data:merge": "tsx scripts/merge-research.ts",
     "submissions": "tsx --env-file-if-exists=.env scripts/review-submissions.ts",
     "demo": "tsx scripts/demo-data.ts && DATABASE_DIR=data/demo next dev",
     "screenshots": "tsx scripts/screenshots.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@electric-sql/pglite": "^0.6.4",
     "@fontsource/bodoni-moda": "^5.3.1",
     "@fontsource/familjen-grotesk": "^5.3.1",

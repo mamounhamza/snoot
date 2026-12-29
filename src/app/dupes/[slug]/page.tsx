@@ -1,0 +1,114 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { Bottle } from "@/components/Bottle";
+import { ClosestByNotes } from "@/components/dupes/ClosestByNotes";
+import { DupeStrip } from "@/components/dupes/DupeStrip";
+import { FaceOff, NextFace } from "@/components/dupes/FaceOff";
+import { PairDetails } from "@/components/dupes/PairDetails";
+import { PriceTag } from "@/components/dupes/PriceTag";
+import { getDb } from "@/db/client";
+import { fieldOf } from "@/domain/palette";
+import { findItem } from "@/server/collection";
+import { closestMiddleEastern, listDupes, type DupePair } from "@/server/dupes";
+import { findFragrance, type Fragrance } from "@/server/fragrances";
+import { currentUser } from "@/server/session";
+
+/** Shared by the page and its metadata, so the database is read once. */
+const loadDupes = cache(async (slug: string) => {
+  const scent = (await findFragrance(getDb(), slug, null)) ?? notFound();
+  const pairs = await listDupes(getDb());
+  return {
+    scent,
+    dupes: pairs.filter((pair) => pair.original.id === scent.id),
+    originals: pairs.filter((pair) => pair.dupe.id === scent.id),
+  };
+});
+
+export async function generateMetadata({ params }: PageProps<"/dupes/[slug]">): Promise<Metadata> {
+  const { scent, dupes, originals } = await loadDupes((await params).slug);
+  const names = (list: Fragrance[]) => list.map(({ brand, name }) => `${brand} ${name}`).join(", ");
+  const isDupe = dupes.length === 0 && originals.length > 0;
+  const title = isDupe ? `What ${scent.name} is a dupe of` : `${scent.name} dupes`;
+  const description = dupes.length > 0 ? `People compare ${scent.brand} ${scent.name}${scent.concentration ? ` ${scent.concentration}` : ""} to ${names(dupes.map((pair) => pair.dupe))}. See prices, shared notes and how they differ.`
+    : isDupe ? `People compare ${scent.brand} ${scent.name} to ${names(originals.map((pair) => pair.original))}. See prices, shared notes and how they differ.`
+    : `No known dupe of ${scent.brand} ${scent.name} yet. See which Middle Eastern scents list similar notes.`;
+  const url = `/dupes/${scent.slug}`;
+  return {
+    title, description, alternates: { canonical: url }, openGraph: { title, description, url },
+    robots: { index: dupes.length + originals.length > 0, follow: true },
+  };
+}
+
+const WIDTH = "mx-auto w-full max-w-6xl px-4 md:px-8";
+
+export default async function DupePage({ params }: PageProps<"/dupes/[slug]">) {
+  const { scent, dupes, originals } = await loadDupes((await params).slug);
+  const pairs = dupes.length > 0 ? dupes : originals;
+  if (pairs.length === 0) return <NoKnownDupe scent={scent} closest={await closestMiddleEastern(getDb(), scent)} />;
+
+  const user = await currentUser();
+  const actionFor = async ({ dupe }: DupePair) => {
+    if (!user) return { href: "/try", text: "Start ranking" };
+    const item = await findItem(getDb(), user.id, dupe.id);
+    return item ? { href: `/collection/${dupe.slug}`, text: "Open in your collection" } : { href: `/rank/${dupe.slug}`, text: `Add ${dupe.name}` };
+  };
+  const actions = await Promise.all(pairs.map(actionFor));
+  const isOriginal = dupes.length > 0;
+  /** The page is about one half of each pair. This is the half it leads to. */
+  const other = isOriginal ? "dupe" : "original";
+
+  return (
+    <div className="pb-20">
+      <header className={`${WIDTH} pb-7 pt-2 md:pb-10`}>
+        <Link href="/dupes" className="link">All dupes</Link>
+        <h1 className="mt-2 text-5xl md:text-8xl">{isOriginal ? `${scent.name} dupes` : `${scent.name} is the dupe`}</h1>
+        <p className="mt-3 max-w-prose text-lg text-soft">
+          {isOriginal
+            ? `${pairs.length === 1 ? "One Middle Eastern bottle" : `${pairs.length} Middle Eastern bottles`} people compare to ${scent.concentration ? `the ${scent.concentration}` : "it"}.`
+            : `People compare it to ${pairs.map(({ original }) => `${original.name} by ${original.brand}`).join(", and to ")}.`}
+        </p>
+        <Link href={`/fragrances/${scent.slug}`} className="link">About {scent.name}</Link>
+      </header>
+      {pairs.map((pair, index) => (
+        <section key={`${pair.original.slug} ${pair.dupe.slug}`} aria-label={`${pair.original.name} and ${pair.dupe.name}`} className={index > 0 ? "mt-20 md:mt-28" : ""}>
+          {index === 0 ? <FaceOff pair={pair} /> : <NextFace pair={pair} show={other} />}
+          <div className={`${WIDTH} pt-10 md:pt-16`}><PairDetails pair={pair} about={other} action={actions[index]} /></div>
+        </section>
+      ))}
+      {isOriginal && originals.length > 0 && (
+        <section aria-labelledby="also" className={`${WIDTH} pt-20`}>
+          <h2 id="also" className="mb-6 text-4xl md:text-5xl">It’s also a dupe itself</h2>
+          <DupeStrip pairs={originals} viewing="dupe" />
+        </section>
+      )}
+      {!isOriginal && (
+        <p className={`${WIDTH} pt-10`}><Link href={`/dupes/${pairs[0].original.slug}`} className="link">Every dupe of {pairs[0].original.name}</Link></p>
+      )}
+    </div>
+  );
+}
+
+function NoKnownDupe({ scent, closest }: { scent: Fragrance; closest: Fragrance[] }) {
+  return (
+    <>
+      <section style={{ background: fieldOf(scent.slug) }}>
+        <div className={`${WIDTH} flex flex-col justify-between gap-8 pt-2 md:min-h-130 md:flex-row`}>
+          <div className="md:pb-14">
+            <Link href="/dupes" className="link">All dupes</Link>
+            <h1 className="mt-2 text-5xl md:text-7xl lg:text-8xl">No known dupe of {scent.name}</h1>
+            <p className="mt-4 max-w-md text-lg">
+              {scent.segment === "middle_eastern"
+                ? "It isn’t a known dupe of anything either. Some bottles are just themselves."
+                : `We haven’t found anyone comparing a Middle Eastern bottle to it. Good for ${scent.brand}, bad for your wallet.`}
+            </p>
+            <div className="mt-6"><PriceTag of={scent} /></div>
+          </div>
+          <div className="flex flex-none items-end justify-center"><Bottle slug={scent.slug} height={460} className="h-72! w-auto! md:h-88! lg:h-115!" /></div>
+        </div>
+      </section>
+      <div className={`${WIDTH} pb-20 pt-14 md:pt-20`}><ClosestByNotes target={scent} closest={closest} /></div>
+    </>
+  );
+}

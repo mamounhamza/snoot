@@ -22,10 +22,10 @@ export function SubmitForm({ startName }: { startName: string }) {
   return (
     <form onSubmit={submit} className="grid gap-5">
       {error && <ErrorNote>{error}</ErrorNote>}
-      <label className="grid gap-2"><span>Fragrance name</span><input name="name" defaultValue={startName} required maxLength={80} className="field" /></label>
-      <label className="grid gap-2"><span>Brand</span><input name="brand" required maxLength={60} className="field" /></label>
+      <label className="grid gap-2"><span className="font-semibold">Fragrance name</span><input name="name" defaultValue={startName} required maxLength={80} className="field" /></label>
+      <label className="grid gap-2"><span className="font-semibold">Brand</span><input name="brand" required maxLength={60} className="field" /></label>
       <label className="grid gap-2">
-        <span>Concentration</span>
+        <span className="font-semibold">Concentration</span>
         <select name="concentration" className="field">
           <option value="">Not sure</option>
           {CONCENTRATIONS.map((name) => <option key={name}>{name}</option>)}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { DeleteAccount, SignOut } from "@/components/AccountControls";
 import { Page } from "@/components/Page";
 import { ProfileLink } from "@/components/ProfileLink";
@@ -16,28 +17,33 @@ export default async function SettingsPage() {
   const profile = await readOwnProfile(getDb(), user.id);
   return (
     <Page title={user.name} intro={user.email} action={<SignOut />}>
-      <div className="grid gap-12">
-        <nav aria-label="More" className="flex flex-wrap gap-x-6 border-y border-line py-2">
-          <Link href="/share" className="link">Share your top five</Link>
-          <Link href="/taste" className="link">Your taste</Link>
-        </nav>
-        <section aria-labelledby="public">
-          <h2 id="public" className="text-2xl">Public page</h2>
-          <ProfileLink site={app.url} profile={profile} suggestion={slugify(user.name).slice(0, 24).replace(/-$/, "")} />
-        </section>
-        <section aria-labelledby="export">
-          <h2 id="export" className="text-2xl">Your data</h2>
-          <p className="mb-4 mt-2 text-soft">JSON has everything. CSV has your collection, ready for a spreadsheet.</p>
-          <div className="flex flex-wrap gap-3">
-            <a href="/api/export?format=json" download className="btn btn-line">Download JSON</a>
-            <a href="/api/export?format=csv" download className="btn btn-line">Download CSV</a>
-          </div>
-        </section>
-        <section aria-labelledby="delete">
-          <h2 id="delete" className="text-2xl">Delete account</h2>
-          <DeleteAccount />
-        </section>
-      </div>
+      <nav aria-label="More" className="flex flex-wrap gap-x-6">
+        <Link href="/share" className="link">Share your top five</Link>
+        <Link href="/taste" className="link">Your taste</Link>
+      </nav>
+      <Section id="public" title="Public page">
+        <ProfileLink site={app.url} profile={profile} suggestion={slugify(user.name).slice(0, 24).replace(/-$/, "")} />
+      </Section>
+      <Section id="export" title="Your data">
+        <p className="mb-4 text-soft">JSON has everything. CSV has your collection, ready for a spreadsheet.</p>
+        <div className="flex flex-wrap gap-3">
+          <a href="/api/export?format=json" download className="btn btn-line">Download JSON</a>
+          <a href="/api/export?format=csv" download className="btn btn-line">Download CSV</a>
+        </div>
+      </Section>
+      <Section id="delete" title="Delete account">
+        <DeleteAccount />
+      </Section>
     </Page>
+  );
+}
+
+/** The name of the setting on the left, what you can do about it on the right. */
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="mt-8 grid gap-4 border-t border-line pt-8 md:grid-cols-[1fr_2fr] md:gap-10">
+      <h2 id={id} className="text-3xl">{title}</h2>
+      <div className="min-w-0">{children}</div>
+    </section>
   );
 }

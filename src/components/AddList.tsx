@@ -15,15 +15,16 @@ export function AddList({ scents }: { scents: Row[] }) {
       <SearchList scents={scents} autoFocus renderRow={(scent) => (
         <Link href={scent.label ? `/collection/${scent.slug}` : `/rank/${scent.slug}`} prefetch={false} className="flex min-h-20 items-center gap-4 px-1 hover:bg-mist">
           <Swatch slug={scent.slug} size={68} />
-          <span className="flex-1"><ScentName scent={scent} /></span>
-          <span className="text-right text-sm text-leaf">
+          <span className="min-w-0 flex-1"><ScentName scent={scent} /></span>
+          <span className="flex-none text-right text-sm text-leaf">
             {scent.label && LABEL_TEXT[scent.label]}
-            {scent.score !== null && <span className="block font-display text-xl font-semibold text-ink">{formatScore(scent.score)}</span>}
+            {scent.score !== null && <span className="block font-display text-2xl leading-none text-ink">{formatScore(scent.score)}</span>}
           </span>
         </Link>
       )} renderEmpty={(query) => (
         <div className="grid justify-items-center gap-4 py-12 text-center">
-          <p>We don’t have “{query}” yet.</p>
+          <p className="font-display text-4xl leading-none wrap-anywhere">We don’t have “{query}” yet.</p>
+          <p className="text-soft">Tell us its name and brand, then rank it.</p>
           <Link href={`/submit?name=${encodeURIComponent(query)}`} className="btn btn-main">Add it yourself</Link>
         </div>
       )} />

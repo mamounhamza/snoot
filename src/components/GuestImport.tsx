@@ -27,6 +27,6 @@ export function GuestImport({ children }: { children: React.ReactNode }) {
   }, [ready, progress, router]);
 
   if (error) return <div className="grid gap-8"><ErrorNote>{error}</ErrorNote>{children}</div>;
-  if (progress === null || ready) return <p role="status" className="waiting py-24 text-center text-soft">Setting up your shelf</p>;
+  if (progress === null || ready) return <p role="status" className="waiting py-24 text-center font-display text-4xl">Setting up your shelf</p>;
   return children;
 }

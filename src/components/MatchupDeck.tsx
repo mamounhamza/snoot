@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, useTransition } from "react";
 import { applyVoteAction, voteAction } from "@/app/actions";
 import { matchupSlug } from "@/domain/matchup";
+import { GROUP_COLORS } from "@/domain/palette";
 import type { RankingOffer } from "@/server/votes";
-import { Duel, Notches, type Side } from "./Duel";
+import { colorOnScreen, Duel, Notches, type Side } from "./Duel";
 import { ErrorNote } from "./Page";
 import { OfferNote } from "./OfferNote";
 import type { Scent } from "./ScentName";
@@ -54,23 +55,31 @@ export function MatchupDeck({ deck }: { deck: Pair[] }) {
   const skip = useCallback(() => setIndex((current) => current + 1), []);
 
   return (
-    <div className="grid gap-4">
-      <Notches done={index} total={deck.length} label={`${index} of ${deck.length} matchups done`} />
+    <div>
       {pair ? (
-        <Duel key={index} question="Which do you like more?" left={pair.a} right={pair.b} onPick={pick} onTie={skip}>
-          <Link href={`/matchups/${matchupSlug(pair.a.slug, pair.b.slug)}`} className="link">See the matchup</Link>
+        <Duel key={index} question="Which do you like more?" left={pair.a} right={pair.b} onPick={pick} onTie={skip}
+          progress={<Notches done={index} total={deck.length} label={`${index} of ${deck.length} matchups done`} />}>
+          <Link href={`/matchups/${matchupSlug(pair.a.slug, pair.b.slug)}`} className="link px-2">See the matchup</Link>
         </Duel>
-      ) : (
-        <div className="rise grid justify-items-center gap-5 py-12 text-center">
-          <h2 className="text-4xl">{votes === 0 ? "That’s all of them" : `${votes} ${votes === 1 ? "vote" : "votes"} cast`}</h2>
-          <p className="max-w-sm text-soft">Your votes count for as long as you own both fragrances.</p>
-          <button type="button" onClick={dealAgain} disabled={dealing} className="btn btn-main">{dealing ? "Dealing" : "Deal another round"}</button>
-        </div>
-      )}
-      <div aria-live="polite" className="min-h-24">
+      ) : <DeckDone votes={votes} dealing={dealing} onDeal={dealAgain} />}
+      <div aria-live="polite" className="mx-auto min-h-24 max-w-3xl px-4 pt-4">
         {error && <ErrorNote>{error}</ErrorNote>}
         {offer && <OfferNote key={matchupSlug(offer.pair.a.slug, offer.pair.b.slug)} offer={offer.detail} onClose={() => setOffer(null)}
           onAccept={() => applyVoteAction(offer.pair.a.slug, offer.pair.b.slug)} />}
+      </div>
+    </div>
+  );
+}
+
+/** Keeps the color of the last pick, so the round ends on what you chose. */
+function DeckDone({ votes, dealing, onDeal }: { votes: number; dealing: boolean; onDeal: () => void }) {
+  const [field] = useState(() => colorOnScreen() ?? GROUP_COLORS.citrus.field);
+  return (
+    <div className="flex min-h-[calc(100dvh-15rem)] flex-col justify-end" style={{ background: field }}>
+      <div className="rise mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-14">
+        <h2 className="text-[clamp(4rem,20vw,13rem)] leading-[0.85]!">{votes === 0 ? "That’s all of them" : `${votes} ${votes === 1 ? "vote" : "votes"} cast`}</h2>
+        <p className="mt-6 max-w-sm text-lg">Your votes count for as long as you own both fragrances.</p>
+        <button type="button" onClick={onDeal} disabled={dealing} className="btn btn-main mt-6">{dealing ? "Dealing" : "Deal another round"}</button>
       </div>
     </div>
   );

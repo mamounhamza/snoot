@@ -4,7 +4,7 @@ Choices made while building, with the reason and the tradeoff.
 
 ## Product
 
-- **Name: Vialry** (vial + rivalry). It's a working name in `src/config/app.ts`. Trademarks and domains are not checked.
+- **Name: Snoot** (was Vialry). It's short, easy to spell, and jokes about how snooty perfume can be, which fits an app that finds the cheap version. A web search found pet, savings and pharma products with the name, but no fragrance one. That is not a trademark check.
 - **You pick an ownership label before the reaction, with nothing preselected.** Ownership decides which votes are public, so a wrong default would quietly make the public numbers wrong. It costs one extra tap.
 - **Only owners can vote on matchup pages.** Choices made while ranking are saved for everyone, but count publicly only while the person owns both.
 - **A removed fragrance keeps its old votes, uncounted.** They count again if it comes back. Deleting the account deletes them.
@@ -13,6 +13,16 @@ Choices made while building, with the reason and the tradeoff.
 - **Prices are in one currency, shown without a symbol.** Supporting several would need exchange rates and nobody asked for sums.
 - **Public profiles are hidden from search engines.** "Anyone with the link" is not the same as "anyone who searches".
 - **Unapproved submissions never appear on public profiles**, since other people can't open them.
+
+## Dupes and recommendations
+
+- **Fragrantica is linked, not scraped.** Its terms forbid copying the database. Notes were looked up one fragrance at a time through web search, stored as plain facts with a source link, and each fragrance page links to a Fragrantica search.
+- **A dupe needs a source.** Every pair stores the pages that compare the two, and the app shows them. If nobody has compared a scent, the page says so and offers "closest by notes" as something different.
+- **No similarity percentages.** Two note lists can match while the scents don't, so a number would look more certain than it is. The app shows shared notes and words like "close".
+- **Savings compare price per ml**, because dupes often come in other sizes. Prices are rounded, dated, and left blank when unsure.
+- **The recommender is a scoring rule, not AI.** Rare notes count more than common ones (the same idea search engines use), notes you avoid are never shown, and each result says why it was picked. "What you want" text is read with a word list, so it works offline and the same words always give the same answer.
+- **Unknown prices are left out when a budget is set.** Showing them could break the one rule the person asked for.
+- **Colors are a generated file**, not a database read, so the browser can draw any bottle from its slug alone. The cost: rerun `npm run data:merge` when notes change.
 
 ## Ranking
 

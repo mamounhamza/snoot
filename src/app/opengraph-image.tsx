@@ -6,5 +6,5 @@ export const contentType = "image/png";
 export const alt = app.tagline;
 
 export default function Image() {
-  return previewImage({ title: "This one, or that one?", note: app.tagline, bottles: ["tom-ford-tobacco-vanille-edp", "le-labo-santal-33-edp"] });
+  return previewImage({ title: "This one, or that one?", note: app.tagline, bottles: ["creed-silver-mountain-water-edp", "chanel-no-5-edp"] });
 }

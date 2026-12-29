@@ -31,6 +31,13 @@ const dupe = z.object({
   original: z.string(), dupe: z.string(), closeness: z.enum(CLOSENESS), difference: z.string().max(200).nullable(), sources: z.array(z.url()).min(1).max(3),
 });
 
+/** A second, skeptical look at each pair. It can fix a price or a label, or throw the pair out. */
+const price = z.tuple([z.number().positive().nullable(), z.number().positive().nullable()]).nullable();
+const verdict = z.object({
+  original: z.string(), dupe: z.string(), verdict: z.enum(["keep", "change", "drop"]), closeness: z.enum(CLOSENESS),
+  originalPrice: price, dupePrice: price, sources: z.array(z.url()).max(3),
+});
+
 const notes = new Map<string, z.infer<typeof record>>();
 const additions = new Map<string, z.infer<typeof extra>>();
 const pairs = new Map<string, z.infer<typeof dupe>>();
@@ -64,6 +71,28 @@ for (const name of ["dupes-a.json", "dupes-b.json"]) {
     if (!pairs.has(key)) pairs.set(key, parsed.data);
   }
 }
+const judged = new Map<string, z.infer<typeof verdict>>();
+for (const name of ["verdict-1.json", "verdict-2.json", "verdict-3.json"]) {
+  for (const row of read(name) ?? []) {
+    const parsed = verdict.safeParse(row);
+    if (parsed.success) judged.set(`${parsed.data.original}>${parsed.data.dupe}`, parsed.data);
+    else problems.push(`${name} ${row.original} > ${row.dupe}: ${parsed.error.issues.map((issue) => `${issue.path.join(".")} ${issue.message}`).join("; ")}`);
+  }
+}
+for (const [key, check] of judged) {
+  const pair = pairs.get(key);
+  if (!pair) { problems.push(`Verdict for unknown pair ${key}`); continue; }
+  if (check.verdict === "drop") { pairs.delete(key); continue; }
+  pair.closeness = check.closeness;
+  if (check.sources.length > 0) pair.sources = check.sources;
+  for (const [slug, checked] of [[check.original, check.originalPrice], [check.dupe, check.dupePrice]] as const) {
+    const row = notes.get(slug);
+    if (row && checked && checked[0] && checked[1]) Object.assign(row, { priceUsd: Math.round(checked[0]), sizeMl: checked[1] });
+  }
+}
+// A scent that was only added as half of a rejected pair has no reason to stay.
+const paired = new Set([...pairs.values()].flatMap(({ original, dupe: copy }) => [original, copy]));
+for (const slug of additions.keys()) if (!paired.has(slug)) { additions.delete(slug); notes.delete(slug); }
 for (const { original, dupe: copy } of pairs.values()) {
   for (const slug of [original, copy]) if (!known.has(slug) && !additions.has(slug)) problems.push(`Dupe uses unknown ${slug}`);
 }

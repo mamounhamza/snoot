@@ -1,0 +1,33 @@
+/* The hero. Both halves share the row, and the one you tap grows until it owns it. */
+.half {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  text-align: center;
+}
+.half:focus-visible { outline-offset: -8px; }
+.half[data-state="picked"], .half[data-state="passed"] { transition: flex-grow 420ms cubic-bezier(0.7, 0, 0.2, 1); }
+.half[data-state="passed"] { flex-grow: 0; }
+
+.half .content { transition: opacity 120ms; }
+.half[data-state="passed"] .content { opacity: 0; }
+
+/* Bottles grow from the floor, so they never float off it. */
+.bottle { transform-origin: bottom; transition: transform 320ms cubic-bezier(0.3, 1.5, 0.4, 1); }
+.half:hover .bottle { transform: scale(1.04); }
+.half[data-state="picked"] .bottle { transform: scale(1.12); }
+
+/* The next two colors close over the last one like doors. */
+.fromLeft { animation: from-left 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fromRight { animation: from-right 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes from-left { from { transform: translateX(-100%); } }
+@keyframes from-right { from { transform: translateX(100%); } }
+
+/* On the wall, notes wear their whole color instead of a tint. */
+.wall :global(.note) { background: var(--note); transition: transform 160ms; }
+.wall :global(.note):hover { transform: rotate(-2deg) scale(1.04); }
+
+@media (prefers-reduced-motion: reduce) {
+  .half .bottle, .wall :global(.note):hover { transform: none; }
+}

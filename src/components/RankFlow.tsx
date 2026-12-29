@@ -2,19 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   answerRankingAction, cancelRankingAction, setLabelAction, startRankingAction, undoRankingAction, type ActionResult,
 } from "@/app/actions";
 import { canBeRanked, type Label } from "@/domain/labels";
-import { formatScore, REACTION_TEXT, REACTIONS, replay, scoreAt, type Choice, type Reaction } from "@/domain/ranking";
+import { replay, type Choice, type Reaction } from "@/domain/ranking";
 import type { RankingState } from "@/server/ranking";
-import { Bottle } from "./Bottle";
-import { Duel, Notches } from "./Duel";
+import { AskStage } from "./AskStage";
+import { colorOnScreen, Duel, Notches } from "./Duel";
 import { UndoIcon } from "./icons";
 import { ErrorNote } from "./Page";
-import { LabelPicker, ReactionPicker } from "./Pickers";
-import { REACTION_COLOR } from "./reactionColor";
+import { Placed } from "./Placed";
 import type { Scent } from "./ScentName";
 
 export interface ListedScent extends Scent { fragranceId: string; reaction: Reaction | null }
@@ -87,10 +86,11 @@ export function RankFlow({ scent, startLabel, list, resume }: {
     });
   }, [show]);
 
+  const error = message && <ErrorNote>{message}</ErrorNote>;
   const placement = ranking && replay(ranking.group.length, ranking.choices);
 
   if (ranking?.status === "placed" && placement?.status === "placed") {
-    return <Placed scent={scent} ranking={ranking} index={placement.index} list={list} busy={busy} message={message} onUndo={undo} />;
+    return <Placed scent={scent} ranking={ranking} index={placement.index} list={list} busy={busy} error={error} onUndo={undo} />;
   }
 
   if (ranking && placement?.status === "comparing") {
@@ -99,83 +99,37 @@ export function RankFlow({ scent, startLabel, list, resume }: {
     if (opponent) {
       const left = placement.mostLeft === 1 ? "Last question" : `${placement.mostLeft} questions left at most`;
       return (
-        <div className="grid gap-4">
-          <div>
-            <Notches done={placement.asked} total={placement.asked + placement.mostLeft} label={left} />
-            <p className="text-center text-sm text-soft">{left}</p>
-          </div>
-          {message && <ErrorNote>{message}</ErrorNote>}
+        <div className="pb-6">
+          <h1 className="sr-only">Ranking {scent.name}</h1>
+          {error && <div className="mx-auto max-w-2xl px-4 py-3">{error}</div>}
           <Duel key={`${opponentId}-${placement.asked}`} question="Which do you like more?" left={scent} right={opponent} leftNote="Ranking now"
+            progress={<Notches done={placement.asked} total={placement.asked + placement.mostLeft} label={left} />}
             onPick={(side) => answer(side === "left" ? "newcomer" : "opponent")} onTie={() => answer("tie")}>
             <button type="button" onClick={undo} disabled={busy} className="btn btn-line"><UndoIcon size={20} />Undo</button>
           </Duel>
-          <button type="button" onClick={cancel} disabled={busy} className="link mx-auto text-soft">Stop and keep my list as it was</button>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 px-4 text-soft">
+            <p>{left}</p>
+            <button type="button" onClick={cancel} disabled={busy} className="link">Stop and keep my list as it was</button>
+          </div>
         </div>
       );
     }
   }
 
-  if (ranking && placement?.status === "placed") return <p role="status" className="waiting py-24 text-center text-soft">Finding its place</p>;
+  if (ranking && placement?.status === "placed") return <Finding />;
 
   return (
-    <div className="grid gap-8">
-      <div className="flex items-center gap-5">
-        <Bottle slug={scent.slug} height={132} />
-        <div>
-          <h1 className="text-3xl">{scent.name}</h1>
-          <p className="mt-1 text-soft">{scent.brand}{scent.concentration && `, ${scent.concentration}`}</p>
-        </div>
-      </div>
-      {message && <ErrorNote>{message}</ErrorNote>}
-      <section aria-labelledby="have" className="grid gap-3">
-        <h2 id="have" className="text-2xl">What do you have?</h2>
-        <LabelPicker current={label} onPick={pickLabel} disabled={busy} />
-      </section>
-      {label && canBeRanked(label) && (
-        <section aria-labelledby="felt" className="rise grid gap-3">
-          <h2 id="felt" className="text-2xl">How do you feel about it?</h2>
-          <ReactionPicker onPick={pickReaction} disabled={busy} />
-          <Link href="/collection" className="link text-soft">Rank it later</Link>
-        </section>
-      )}
-    </div>
+    <AskStage scent={scent} label={label} disabled={busy} error={error} onLabel={pickLabel} onReaction={pickReaction}
+      later={<Link href="/collection" className="link">Rank it later</Link>} />
   );
 }
 
-function Placed({ scent, ranking, index, list, busy, message, onUndo }: {
-  scent: Scent; ranking: RankingState; index: number; list: ListedScent[]; busy: boolean; message: string | null; onUndo: () => void;
-}) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  // Moves screen readers to the result, since the buttons they were on are gone.
-  useEffect(() => heading.current?.focus(), []);
-
-  const byId = new Map(list.map((item) => [item.fragranceId, item]));
-  const betterGroups = REACTIONS.slice(0, REACTIONS.indexOf(ranking.reaction));
-  const above = list.filter((item) => item.slug !== scent.slug && item.reaction && betterGroups.includes(item.reaction)).length;
-  const score = scoreAt(ranking.reaction, index, ranking.group.length + 1);
-  const previous = byId.get(ranking.group[index - 1]);
-  const next = byId.get(ranking.group[index]);
-
+/** The moment between the last answer and the saved result. It holds the color of the last pick. */
+function Finding() {
+  const [field] = useState(colorOnScreen);
   return (
-    <div className="rise grid justify-items-center gap-6 text-center">
-      <div className="w-full max-w-xs">
-        <div className="lit mx-auto w-fit"><Bottle slug={scent.slug} height={190} /></div>
-      </div>
-      <div>
-        <h1 ref={heading} tabIndex={-1} className="text-3xl outline-none">{scent.name} is number {above + index + 1}</h1>
-        <p className={`mt-3 font-display text-7xl font-semibold ${REACTION_COLOR[ranking.reaction]}`} data-testid="new-score">{formatScore(score)}</p>
-        <p className="mt-2 text-soft">
-          {REACTION_TEXT[ranking.reaction]}
-          {previous && `, just below ${previous.name}`}
-          {next && `${previous ? " and" : ", just"} above ${next.name}`}
-        </p>
-      </div>
-      {message && <ErrorNote>{message}</ErrorNote>}
-      <div className="flex flex-wrap justify-center gap-3">
-        <Link href="/add" className="btn btn-main">Add another</Link>
-        <Link href="/collection" className="btn btn-line">See my list</Link>
-        <button type="button" onClick={onUndo} disabled={busy} className="btn btn-line"><UndoIcon size={20} />Undo</button>
-      </div>
+    <div className="flex min-h-[calc(100dvh-14rem)] items-center justify-center" style={{ background: field }}>
+      <p role="status" className="waiting font-display text-4xl">Finding its place</p>
     </div>
   );
 }

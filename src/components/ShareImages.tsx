@@ -9,7 +9,7 @@ const FORMATS = [
 ] as const;
 
 export function ShareImages() {
-  return <div className="grid items-start gap-12 md:grid-cols-2">{FORMATS.map((format) => <ShareImage key={format.id} {...format} />)}</div>;
+  return <div className="grid items-start gap-14 md:grid-cols-[minmax(0,3fr)_minmax(0,4fr)] lg:gap-20">{FORMATS.map((format) => <ShareImage key={format.id} {...format} />)}</div>;
 }
 
 function ShareImage({ id, title, width, height }: (typeof FORMATS)[number]) {
@@ -32,14 +32,14 @@ function ShareImage({ id, title, width, height }: (typeof FORMATS)[number]) {
   }
 
   return (
-    <section aria-labelledby={`${id}-title`} className="mx-auto grid w-full max-w-sm gap-4">
-      <h2 id={`${id}-title`} className="text-2xl">{title}</h2>
+    <section aria-labelledby={`${id}-title`} className="grid w-full gap-4">
+      <h2 id={`${id}-title`} className="text-3xl">{title}</h2>
       {state === "failed" ? <ErrorNote>The image didn’t load. Reload the page to try again.</ErrorNote> : (
-        <div className={state === "loading" ? "waiting bg-mist" : ""}>
+        <div className={state === "loading" ? "waiting rounded-[14px] bg-mist" : ""}>
           {/* Private and made on request, so the image optimizer must not store a copy. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={(image) => { if (image?.complete && image.naturalWidth) setState("ready"); }}
-            src={address} width={width} height={height} alt={`Your top fragrances, ${title.toLowerCase()} size`} onLoad={() => setState("ready")} onError={() => setState("failed")} className="h-auto w-full border-2 border-line" />
+            src={address} width={width} height={height} alt={`Your top fragrances, ${title.toLowerCase()} size`} onLoad={() => setState("ready")} onError={() => setState("failed")} className="h-auto w-full rounded-[14px] border border-line" />
         </div>
       )}
       <div className="flex flex-wrap gap-3">

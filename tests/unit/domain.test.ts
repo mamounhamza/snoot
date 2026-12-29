@@ -1,17 +1,18 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { bottleSvg } from "@/domain/bottle";
 import { filterCollection, NO_FILTER, type CollectionEntry } from "@/domain/collection";
 import { compareLists, type PublicEntry } from "@/domain/compareLists";
 import { toCsv } from "@/domain/csv";
 import { buildDeck, matchupResult, matchupSlug, parseMatchupSlug, slugify, sortPair } from "@/domain/matchup";
 import { scoreAt } from "@/domain/ranking";
 import { editDistance, searchFragrances } from "@/domain/search";
-import { TASTE_MINIMUM, tasteProfile } from "@/domain/taste";
+import { TASTE_MINIMUM, tasteNotes, tasteProfile } from "@/domain/taste";
+import type { Note } from "@/domain/notes";
 import { monthGrid, mostWorn, suggestWear } from "@/domain/wear";
 import { STARTERS } from "@/config/app";
 import { catalog } from "@/db/seed/catalog";
+import { bottleSvg } from "@/server/bottle";
 
 function entry(slug: string, extra: Partial<CollectionEntry> = {}): CollectionEntry {
   return {
@@ -151,6 +152,17 @@ describe("taste profile", () => {
     const profile = tasteProfile(ranked);
     expect(profile.status === "ready" && profile.brands.map((row) => row.name)).toEqual(["First"]);
     expect(profile.status === "ready" && profile.families[0].count).toBe(8);
+  });
+
+  it("shows the count and average behind each favorite note, and skips scents without notes", () => {
+    const pyramid = (...heart: Note[]) => ({ top: [], heart, base: [] });
+    const rated = [
+      { score: 10, notes: pyramid("vanilla", "rose") }, { score: 8, notes: pyramid("vanilla") }, { score: 1, notes: pyramid("oud") },
+    ];
+    const everything = rated.map(({ notes }) => notes);
+    expect(tasteNotes(rated, everything)[0]).toEqual({ note: "vanilla", count: 2, averageScore: 9 });
+    expect(tasteNotes(rated, everything).map(({ note }) => note)).not.toContain("oud");
+    expect(tasteNotes([...rated.slice(0, 2), { score: 9, notes: pyramid() }], everything)).toEqual([]);
   });
 });
 

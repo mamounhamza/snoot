@@ -1,79 +1,199 @@
 import type { Season, Segment } from "./labels";
-import { NOTES, type Note } from "./notes";
+import { NOTE_GROUPS, NOTES, type Note } from "./notes";
 import { NO_WISH, type Wish } from "./recommend";
 
 /**
  * Turns "smoky vanilla for winter, no rose, under $60" into a wish. It is a word list, not AI:
  * the same words always mean the same thing, and the page shows what was understood so it can be fixed.
  */
-const WORDS: Record<string, readonly Note[]> = {
-  sweet: ["vanilla", "caramel", "tonka bean"], gourmand: ["vanilla", "caramel", "praline"], dessert: ["vanilla", "caramel", "praline"],
+const MOODS: Record<string, readonly Note[]> = {
+  sweet: ["vanilla", "caramel", "tonka bean"], sugary: ["sugar", "caramel", "marshmallow"], gourmand: ["vanilla", "caramel", "praline"], dessert: ["vanilla", "caramel", "praline"],
+  bakery: ["vanilla", "sugar", "almond", "cinnamon"], candy: ["sugar", "candied fruit", "caramel"], "cotton candy": ["sugar", "caramel"], "cinnamon roll": ["cinnamon", "vanilla", "sugar"],
   smoky: ["smoke", "incense", "tobacco"], smokey: ["smoke", "incense", "tobacco"], church: ["incense", "frankincense"],
-  fresh: ["bergamot", "lemon", "sea notes"], clean: ["musk", "aldehydes", "lavender"], soapy: ["aldehydes", "neroli", "musk"], laundry: ["musk", "aldehydes"],
-  beach: ["sea notes", "salt", "coconut"], beachy: ["sea notes", "salt", "coconut"], ocean: ["sea notes", "salt"], aquatic: ["sea notes", "water notes"], marine: ["sea notes", "salt"],
+  campfire: ["smoke", "birch"], bonfire: ["smoke", "birch"], fireplace: ["smoke", "birch"],
+  library: ["leather", "tobacco", "cedar"], "old books": ["leather", "tobacco", "cedar"], barbershop: ["lavender", "geranium", "oakmoss"],
+  fresh: ["bergamot", "lemon", "sea notes"], clean: ["musk", "aldehydes", "lavender"], soapy: ["aldehydes", "neroli", "musk"], laundry: ["musk", "aldehydes"], skin: ["musk", "ambroxan"],
+  beach: ["sea notes", "salt", "coconut"], beachy: ["sea notes", "salt", "coconut"], ocean: ["sea notes", "salt"], sea: ["sea notes", "salt"], aquatic: ["sea notes", "water notes"], marine: ["sea notes", "salt"],
+  rain: ["water notes", "ozone", "moss"], rainy: ["water notes", "ozone", "moss"],
   citrus: ["bergamot", "lemon", "grapefruit"], citrusy: ["bergamot", "lemon", "grapefruit"],
-  woody: ["sandalwood", "cedar", "vetiver"], wood: ["sandalwood", "cedar"], woods: ["sandalwood", "cedar"], forest: ["pine", "fir", "oakmoss"], earthy: ["patchouli", "vetiver", "oakmoss"],
-  spicy: ["cinnamon", "cardamom", "black pepper"], cozy: ["vanilla", "cinnamon", "amber"], cosy: ["vanilla", "cinnamon", "amber"], warm: ["amber", "vanilla", "benzoin"],
-  floral: ["rose", "jasmine", "orange blossom"], flowers: ["rose", "jasmine"], powdery: ["iris", "violet", "heliotrope"],
-  fruity: ["peach", "raspberry", "pineapple"], tropical: ["coconut", "pineapple", "mango"], green: ["green notes", "galbanum", "violet leaf"],
-  boozy: ["rum", "cognac", "whisky"], agarwood: ["oud"], oudy: ["oud"], leathery: ["leather"], frankincense: ["frankincense"], olibanum: ["frankincense"],
-  tonka: ["tonka bean"], pepper: ["black pepper"], whiskey: ["whisky"], cocoa: ["chocolate"], bourbon: ["whisky"], cassis: ["blackcurrant"], sandal: ["sandalwood"], cedarwood: ["cedar"],
-  matcha: ["tea"], creamy: ["sandalwood", "milk", "vanilla"], grape: [], berry: ["raspberry", "red berries"], berries: ["raspberry", "red berries"],
+  woody: ["sandalwood", "cedar", "vetiver"], woodsy: ["sandalwood", "cedar", "vetiver"], wood: ["sandalwood", "cedar"], woods: ["sandalwood", "cedar"],
+  forest: ["pine", "fir", "oakmoss"], earthy: ["patchouli", "vetiver", "oakmoss"], christmas: ["fir", "cinnamon", "orange"],
+  spicy: ["cinnamon", "cardamom", "black pepper"], spicey: ["cinnamon", "cardamom", "black pepper"], cozy: ["vanilla", "cinnamon", "amber"], cosy: ["vanilla", "cinnamon", "amber"], warm: ["amber", "vanilla", "benzoin"],
+  floral: ["rose", "jasmine", "orange blossom"], flower: ["rose", "jasmine"], flowery: ["rose", "jasmine"], "white floral": ["jasmine", "tuberose", "orange blossom"],
+  powdery: ["iris", "violet", "heliotrope"], fruity: ["peach", "raspberry", "pineapple"], fruit: ["peach", "raspberry", "pineapple"], tropical: ["coconut", "pineapple", "mango"],
+  green: ["green notes", "galbanum", "violet leaf"], herbal: ["lavender", "sage", "rosemary"], boozy: ["rum", "cognac", "whisky"], nutty: ["almond", "hazelnut", "pistachio"],
+  creamy: ["sandalwood", "milk", "vanilla"], berry: ["raspberry", "red berries"],
 };
 
-const SEASON_WORDS: Record<string, Season> = { spring: "spring", summer: "summer", hot: "summer", fall: "fall", autumn: "fall", winter: "winter", cold: "winter" };
-const SEGMENT_WORDS: Record<string, Segment> = { designer: "designer", niche: "niche", "middle eastern": "middle_eastern", arab: "middle_eastern", arabian: "middle_eastern", arabic: "middle_eastern", dubai: "middle_eastern" };
-const NEGATIONS = new Set(["no", "not", "without", "hate", "hates", "avoid", "except", "minus", "dislike"]);
-/** These end a "no ..." phrase, so "no rose but vanilla" keeps the vanilla. */
-const TURNS = new Set(["but", "with", "love", "loves", "like", "want", "for", "under", "just", "yes"]);
+/** Other names for one note. Saying these is as clear as saying the note itself. */
+const ALIASES: Record<string, readonly Note[]> = {
+  agarwood: ["oud"], oudy: ["oud"], leathery: ["leather"], olibanum: ["frankincense"], tonka: ["tonka bean"], pepper: ["black pepper"], peppery: ["black pepper"],
+  whiskey: ["whisky"], bourbon: ["whisky"], cocoa: ["chocolate"], chocolatey: ["chocolate"], chocolaty: ["chocolate"], cassis: ["blackcurrant"], "black currant": ["blackcurrant"],
+  sandal: ["sandalwood"], santal: ["sandalwood"], sandlewood: ["sandalwood"], cedarwood: ["cedar"], matcha: ["tea"], "green tea": ["tea"], "black tea": ["tea"],
+  vanille: ["vanilla"], jasmin: ["jasmine"], orris: ["iris"], muguet: ["lily of the valley"], "orange flower": ["orange blossom"],
+  minty: ["mint"], musky: ["musk"], salty: ["salt"], milky: ["milk"], lemony: ["lemon"], peachy: ["peach"], rosy: ["rose"], ambery: ["amber"], "brown sugar": ["sugar"],
+  // We don't track these, and guessing a different fruit would be worse than saying nothing.
+  grape: [], "cherry blossom": [],
+};
 
-/** Longest phrases first, so "orange blossom" is never read as "orange". */
-const PHRASES: [string, readonly Note[]][] = [
-  ...NOTES.map((note): [string, readonly Note[]] => [note, [note]]),
-  ...Object.entries(WORDS),
-].sort((a, b) => b[0].split(" ").length - a[0].split(" ").length);
-const PHRASE_MAP = new Map(PHRASES.map(([phrase, notes]) => [phrase.replace(/-/g, " "), notes]));
+/** Refusing a whole kind of smell means all of it. "No citrus" with mandarin in the result would be wrong. */
+const SWEET_THINGS: readonly Note[] = ["vanilla", "caramel", "tonka bean", "praline", "sugar", "marshmallow", "honey", "chocolate", "candied fruit"];
+const REFUSED_WHOLE: Record<string, readonly Note[]> = {
+  citrus: NOTE_GROUPS.citrus, citrusy: NOTE_GROUPS.citrus,
+  floral: NOTE_GROUPS.floral, flower: NOTE_GROUPS.floral, flowery: NOTE_GROUPS.floral,
+  fruit: NOTE_GROUPS.fruity, fruity: NOTE_GROUPS.fruity,
+  sweet: SWEET_THINGS, gourmand: SWEET_THINGS, dessert: SWEET_THINGS,
+};
+
+// Maps, not plain objects: a plain object also "knows" words like "constructor".
+const SEASON_WORDS = new Map<string, Season>(Object.entries({ spring: "spring", summer: "summer", summery: "summer", hot: "summer", heat: "summer", fall: "fall", autumn: "fall", winter: "winter", cold: "winter" }));
+const SEGMENT_WORDS = new Map<string, Segment>(Object.entries({ designer: "designer", niche: "niche", "middle eastern": "middle_eastern", arab: "middle_eastern", arabian: "middle_eastern", arabic: "middle_eastern", dubai: "middle_eastern" }));
+
+const NEGATIONS = new Set(["no", "not", "without", "hate", "hates", "avoid", "except", "minus", "dislike", "nothing", "zero", "never", "less"]);
+/** These end a "no ..." phrase, so "no rose but vanilla" keeps the vanilla. */
+const TURNS = new Set(["but", "with", "love", "loves", "like", "want", "for", "under", "just", "yes", "lots", "more", "plus", "prefer", "instead", "give"]);
+
+interface Meaning { notes: readonly Note[]; named: boolean; refused: readonly Note[] }
+const plainWords = (phrase: string) => phrase.replace(/-/g, " ");
+const MEANINGS = new Map<string, Meaning>([
+  ...Object.entries(MOODS).map(([phrase, notes]): [string, Meaning] => [phrase, { notes, named: false, refused: REFUSED_WHOLE[phrase] ?? notes }]),
+  ...Object.entries(ALIASES).map(([phrase, notes]): [string, Meaning] => [phrase, { notes, named: true, refused: notes }]),
+  ...NOTES.map((note): [string, Meaning] => [plainWords(note), { notes: [note], named: true, refused: [note] }]),
+]);
+/** "lily of the valley" is the longest name. Longest is tried first, so "orange blossom" is never read as "orange". */
 const LONGEST = 4;
 
-const singular = (word: string) => (word.length > 3 && word.endsWith("s") ? word.slice(0, -1) : word);
+function oneLetterApart(a: string, b: string): boolean {
+  let start = 0;
+  while (start < a.length && a[start] === b[start]) start++;
+  const [restA, restB] = [a.slice(start), b.slice(start)];
+  return restA.slice(1) === restB.slice(1) || restA === restB.slice(1) || restA.slice(1) === restB ||
+    (restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2));
+}
+
+/** Short words sit too close together ("money" is not honey), so only longer ones may have a typo. */
+const TYPO_LENGTH = 6;
+/** Real words that are one letter from a note. */
+const NOT_TYPOS = new Set(["intense", "cheery", "lather"]);
+function withoutTypo(word: string): Meaning | undefined {
+  if (word.length < TYPO_LENGTH || NOT_TYPOS.has(word)) return undefined;
+  const meant = NOTES.find((note) => note.length >= TYPO_LENGTH && note[0] === word[0] && oneLetterApart(word, note));
+  return meant && MEANINGS.get(plainWords(meant));
+}
+
+function meaningOf(phrase: string): Meaning | undefined {
+  const singulars = [phrase, phrase.replace(/ies$/, "y"), phrase.replace(/es$/, ""), phrase.length > 3 ? phrase.replace(/s$/, "") : phrase];
+  for (const form of singulars) {
+    const meaning = MEANINGS.get(form);
+    if (meaning) return meaning;
+  }
+  return undefined;
+}
+
+const CHEAP = 60;
+const NUMBER_WORDS: [RegExp, string][] = [[/\btwo hundred\b/g, "200"], [/\b(?:a |one )?hundred\b/g, "100"], [/\bfifty\b/g, "50"], [/\bthirty\b/g, "30"], [/\bforty\b/g, "40"], [/\bsixty\b/g, "60"]];
+
+/** Finds a price limit and cuts it out of the text, so "no more than" isn't read as a refusal. */
+function takePrice(text: string): { maxPrice: number | null; rest: string } {
+  const plain = NUMBER_WORDS.reduce((all, [word, digits]) => all.replace(word, digits), text.replace(/(\d),(\d{3})/g, "$1$2"));
+  const patterns = [
+    /\$\s*\d+\s*(?:-|to|and)\s*\$?\s*(\d{1,4})\b/,
+    /\b\d+\s*(?:-|to)\s*(\d{1,4})\s*(?:dollars|bucks|usd)/,
+    /(?:(?:no|not|nothing|never)\s+(?:over|above|more than)|under|below|less than|cheaper than|max|up to|within|<)\s*\$?\s*(\d{1,4})\b(?!\s*(?:ml|%|years))(?:\s*(?:dollars|bucks|usd))?/,
+    /\b(\d{1,4})\s*(?:\$|dollars|bucks|usd|max|or less)/,
+    // "Over $200" is not a limit we can use, so it is left alone.
+    /(?<!(?:over|above|more than|least)\s*)\$\s*(\d{1,4})\b/,
+  ];
+  for (const pattern of patterns) {
+    const found = pattern.exec(plain);
+    if (found) return { maxPrice: Number(found[1]) || null, rest: plain.replace(found[0], " , ") };
+  }
+  return { maxPrice: /\b(?:cheap|affordable|budget|inexpensive)\b/.test(plain) ? CHEAP : null, rest: plain };
+}
+
+const plainText = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’']/g, "");
 
 export function readWish(text: string): Wish {
-  const plain = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const price = /(?:under|below|less than|max|up to|<)\s*\$?\s*(\d{1,4})|\$\s*(\d{1,4})/.exec(plain);
-  // Commas end a "no ..." phrase only when a new thought starts, so "no rose, oud" avoids both.
-  const words = plain.replace(/[-/]/g, " ").replace(/[.;!?]/g, " . ").replace(/[^a-z. ]+/g, " ").split(/\s+/).filter(Boolean);
+  const { maxPrice, rest } = takePrice(plainText(text));
+  const words = rest
+    // Ways of saying no that contain a word like "want" or "but", which would otherwise end the refusal.
+    .replace(/\b(?:dont|do not|doesnt|cant|cannot|wont|didnt|never|not)\s+(?:really\s+)?(?:want|like|love|stand|do|need|wear|enjoy)\b/g, " no ")
+    .replace(/\b(?:anything but|not a fan of|allergic to|sick of|tired of|isnt)\b/g, " no ")
+    .replace(/\bnothing but\b/g, " just ")
+    .replace(/\b([a-z]+)[- ]free\b/g, " no $1 . ")
+    .replace(/[-/]/g, " ").replace(/[.;!?]/g, " . ").replace(/[^a-z. ]+/g, " ").split(/\s+/).filter(Boolean);
 
-  const love = new Set<Note>();
-  const avoid = new Set<Note>();
+  const love = new Map<Note, boolean>();
+  const avoid = new Map<Note, boolean>();
   let season: Season | null = null;
   let segment: Segment | null = null;
   let negative = false;
+  // "no rose, winter" refuses the rose, not the winter. "not winter" does refuse the winter.
+  let justRefused = false;
 
   for (let at = 0; at < words.length; ) {
     const word = words[at];
-    if (NEGATIONS.has(word)) { negative = true; at++; continue; }
+    if (NEGATIONS.has(word)) { negative = justRefused = true; at++; continue; }
     if (word === "." || TURNS.has(word)) { negative = false; at++; continue; }
 
     let used = 0;
     for (let length = Math.min(LONGEST, words.length - at); length > 0 && !used; length--) {
       const phrase = words.slice(at, at + length).join(" ");
-      const notes = PHRASE_MAP.get(phrase) ?? PHRASE_MAP.get(singular(phrase));
-      if (notes) {
-        for (const note of notes) (negative ? avoid : love).add(note);
+      // "Winter dates" and "for dates" are evenings out, not the fruit.
+      if (phrase === "dates" && at > 0 && (SEASON_WORDS.has(words[at - 1]) || ["for", "on", "first", "night"].includes(words[at - 1]))) continue;
+      const meaning = meaningOf(phrase) ?? (length === 1 && !SEASON_WORDS.has(phrase) ? withoutTypo(phrase) : undefined);
+      if (meaning) {
+        const list = negative ? avoid : love;
+        for (const note of negative ? meaning.refused : meaning.notes) list.set(note, meaning.named || (list.get(note) ?? false));
         used = length;
-      } else if (!negative && SEGMENT_WORDS[phrase]) {
-        segment = SEGMENT_WORDS[phrase];
+        justRefused = false;
+      } else if (SEGMENT_WORDS.has(phrase)) {
+        if (!(negative && justRefused)) segment = SEGMENT_WORDS.get(phrase)!;
         used = length;
       }
     }
-    if (!used && !negative) season = SEASON_WORDS[word] ?? season;
+    if (!used && !(negative && justRefused)) season = SEASON_WORDS.get(word) ?? season;
     at += used || 1;
   }
+
+  // Refusals win, except that a note you named beats a mood you refused: "vanilla, but not too sweet" keeps vanilla.
+  const wins = (note: Note) => !avoid.has(note) || (love.get(note) === true && avoid.get(note) === false);
+  const loved = [...love.keys()].filter(wins);
+  return { ...NO_WISH, love: loved, avoid: [...avoid.keys()].filter((note) => !loved.includes(note)), season, segment, maxPrice };
+}
+
+/**
+ * Editing the text changes only what the text itself added or took away,
+ * so chips picked or removed by hand stay as they were.
+ */
+export function applyText(now: Wish, before: Wish, after: Wish): Wish {
+  const merge = (current: Note[], old: Note[], fresh: Note[]) =>
+    [...new Set([...current.filter((note) => !old.includes(note) || fresh.includes(note)), ...fresh.filter((note) => !old.includes(note))])];
+  const love = merge(now.love, before.love, after.love);
+  const avoid = merge(now.avoid, before.avoid, after.avoid);
+  const newlyLoved = after.love.filter((note) => !before.love.includes(note));
+  const keptAvoid = avoid.filter((note) => !newlyLoved.includes(note));
   return {
-    ...NO_WISH,
-    love: [...love].filter((note) => !avoid.has(note)),
-    avoid: [...avoid],
-    season, segment,
-    maxPrice: price ? Number(price[1] ?? price[2]) : null,
+    love: love.filter((note) => !keptAvoid.includes(note)),
+    avoid: keptAvoid,
+    season: after.season === before.season ? now.season : after.season,
+    segment: after.segment === before.segment ? now.segment : after.segment,
+    maxPrice: after.maxPrice === before.maxPrice ? now.maxPrice : after.maxPrice,
   };
+}
+
+/** Finds a scent mentioned by name, as in "something like Baccarat Rouge". The longest name wins. */
+export function namedScent<T extends { name: string }>(text: string, scents: readonly T[]): T | null {
+  const tidy = (value: string) => plainText(value).replace(/[^a-z0-9]+/g, " ").trim();
+  const said = ` ${tidy(text)} `;
+  let best: T | null = null;
+  let length = 4; // Shorter names, like "Y", turn up by accident.
+  for (const scent of scents) {
+    // People drop the number: "Baccarat Rouge", "Santal".
+    const name = tidy(scent.name).replace(/ \d+$/, "");
+    // A name made only of note words, like "Vanilla", is a wish for the note.
+    if (name.length <= length || name.split(" ").every((word) => meaningOf(word))) continue;
+    if (said.includes(` ${name} `)) { best = scent; length = name.length; }
+  }
+  return best;
 }

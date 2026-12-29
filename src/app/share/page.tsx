@@ -22,7 +22,7 @@ export default async function SharePage() {
     );
   }
   return (
-    <Page wide title="Share your top five" intro={ranked < 5 ? `You’ve ranked ${ranked} so far. Rank ${5 - ranked} more to fill the shelf.` : "Two sizes, ready to post."}>
+    <Page wide title="Share your top five" intro={ranked < 5 ? `You’ve ranked ${ranked} so far. Rank ${5 - ranked} more to fill the poster.` : "Made in the colors of your own scents. Two sizes, ready to post."}>
       <ShareImages />
     </Page>
   );

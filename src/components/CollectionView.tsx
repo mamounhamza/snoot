@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
 import {
   describeFilter, filterCollection, NO_FILTER, OWNERSHIP_FILTERS, OWNERSHIP_FILTER_TEXT, SORT_TEXT, SORTS,
   type CollectionEntry, type CollectionFilter,
 } from "@/domain/collection";
+import { fieldOf } from "@/domain/palette";
 import { capitalize, FAMILIES, LABEL_TEXT, OCCASIONS, SEASONS } from "@/domain/labels";
 import { formatScore, REACTION_TEXT, REACTIONS } from "@/domain/ranking";
 import { Bottle, Swatch } from "./Bottle";
 import { AddIcon } from "./icons";
+import { Podium, PODIUM_SIZE, type PodiumEntry } from "./Podium";
 import { REACTION_COLOR } from "./reactionColor";
 import { ScentName } from "./ScentName";
 
@@ -18,7 +21,8 @@ function pickKnown<T extends string>(value: string | null, known: readonly T[]):
   return known.find((option) => option === value) ?? null;
 }
 
-export function CollectionView({ entries }: { entries: CollectionEntry[] }) {
+/** `children` is the page heading. It moves into the podium when there is one. */
+export function CollectionView({ entries, unfinishedSlug, children }: { entries: CollectionEntry[]; unfinishedSlug: string | null; children: ReactNode }) {
   // Kept in the address, so the back button and a reload keep the same view.
   const params = useSearchParams();
   const filter: CollectionFilter = {
@@ -40,9 +44,27 @@ export function CollectionView({ entries }: { entries: CollectionEntry[] }) {
   const shown = filterCollection(entries, filter);
   const active = describeFilter(filter);
 
+  const ranked = shown.filter((entry): entry is CollectionEntry & PodiumEntry => entry.score !== null);
+  const isPlain = !active && filter.sort === NO_FILTER.sort && view === "list";
+  const podium = isPlain && ranked.length >= PODIUM_SIZE ? ranked.slice(0, PODIUM_SIZE) : [];
+  // Already sorted by rank here, so the list picks up at number four.
+  const rest = shown.slice(podium.length);
+  const unfinished = entries.find((entry) => entry.slug === unfinishedSlug);
+  const inside = "mx-auto w-full max-w-6xl px-4 md:px-8";
+
   return (
-    <div>
-      <div className="mb-6 grid gap-3">
+    <div className="pb-20">
+      {podium.length > 0
+        ? <Podium entries={podium} base="/collection">{children}</Podium>
+        : <div className={`${inside} pb-2 pt-6 md:pt-10`}>{children}</div>}
+      <div className={`${inside} mb-8 grid gap-3 pt-6`}>
+        {unfinished && (
+          <Link href={`/rank/${unfinished.slug}`} className="mb-3 flex items-center gap-4 rounded-[14px] bg-mist p-2 pr-5 hover:bg-line">
+            <Swatch slug={unfinished.slug} size={56} />
+            <span className="min-w-0 flex-1">You were ranking {unfinished.name}</span>
+            <span className="font-semibold underline decoration-[1.5px] underline-offset-5">Continue</span>
+          </Link>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div role="group" aria-label="View" className="flex gap-2">
             <button type="button" className="tag" aria-pressed={view === "list"} onClick={() => set("view", "")}>List</button>
@@ -58,7 +80,7 @@ export function CollectionView({ entries }: { entries: CollectionEntry[] }) {
         <details className="border-y border-line" open={active ? true : undefined}>
           <summary className="group flex min-h-12 list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <span className="font-semibold">Filter</span>
-            <span className="flex-1 text-pop">{active}</span>
+            <span className="flex-1 text-soft">{active}</span>
             <span aria-hidden="true" className="text-xl text-soft in-open:rotate-45"><AddIcon size={20} /></span>
           </summary>
           <div className="grid grid-cols-2 gap-3 pb-4 md:grid-cols-4">
@@ -72,11 +94,12 @@ export function CollectionView({ entries }: { entries: CollectionEntry[] }) {
       </div>
       <p role="status" className="sr-only">{shown.length} shown</p>
       {shown.length === 0 ? (
-        <div className="grid justify-items-center gap-4 py-16 text-center">
-          <p>Nothing here matches {active.toLowerCase()}.</p>
+        <div className={`${inside} grid justify-items-center gap-6 py-16 text-center`}>
+          <p className="text-lg">Nothing here matches {active.toLowerCase()}.</p>
           <button type="button" className="btn btn-line" onClick={() => window.history.replaceState(null, "", window.location.pathname)}>Clear filters</button>
         </div>
-      ) : view === "shelf" ? <Shelf entries={shown} /> : <RankedList entries={shown} grouped={filter.sort === NO_FILTER.sort} />}
+      ) : view === "shelf" ? <Wall entries={shown} championFirst={filter.sort === NO_FILTER.sort} />
+        : <div className={inside}><RankedList entries={rest} grouped={filter.sort === NO_FILTER.sort} /></div>}
     </div>
   );
 }
@@ -104,10 +127,10 @@ function RankedList({ entries, grouped }: { entries: CollectionEntry[]; grouped:
   ].filter((section) => section.items.length > 0);
 
   return (
-    <div className="grid gap-12">
+    <div className="grid gap-14">
       {sections.map(({ title, items }) => (
-        <section key={title}>
-          <h2 className="mb-2 text-2xl">{title}</h2>
+        <section key={title} className="md:grid md:grid-cols-[14rem_1fr] md:gap-8">
+          <h2 className="mb-4 text-3xl md:pt-7">{title}</h2>
           <Rows entries={items} />
         </section>
       ))}
@@ -120,17 +143,17 @@ function Rows({ entries }: { entries: CollectionEntry[] }) {
     <ol className="divide-y divide-line border-y border-line">
       {entries.map((entry) => (
         <li key={entry.slug} className="flex items-center">
-          <Link href={`/collection/${entry.slug}`} prefetch={false} className="flex min-h-22 min-w-0 flex-1 items-center gap-3 py-2 hover:bg-mist">
-            <span className="w-7 text-right font-display text-lg font-semibold text-soft">
+          <Link href={`/collection/${entry.slug}`} prefetch={false} className="flex tile min-h-24 min-w-0 flex-1 items-center gap-3 py-3 hover:bg-mist md:gap-5">
+            <span className="w-7 text-right font-display text-xl text-soft">
               {entry.rank && <><span className="sr-only">Number </span>{entry.rank}</>}
             </span>
-            <Swatch slug={entry.slug} size={68} />
+            <Swatch slug={entry.slug} size={76} />
             <span className="min-w-0 flex-1">
               <ScentName scent={entry} />
               {entry.label !== "want" && <span className="text-sm text-leaf">{LABEL_TEXT[entry.label]}</span>}
             </span>
             {entry.score !== null && (
-              <span className={`pr-2 font-display text-3xl ${REACTION_COLOR[entry.reaction!]}`}><span className="sr-only">Score </span>{formatScore(entry.score)}</span>
+              <span className={`pr-2 font-display text-4xl md:text-5xl ${REACTION_COLOR[entry.reaction!]}`}><span className="sr-only">Score </span>{formatScore(entry.score)}</span>
             )}
           </Link>
           {entry.score === null && entry.label !== "want" && <Link href={`/rank/${entry.slug}`} prefetch={false} className="btn btn-line ml-2" aria-label={`Rank ${entry.name}`}>Rank</Link>}
@@ -141,27 +164,29 @@ function Rows({ entries }: { entries: CollectionEntry[] }) {
   );
 }
 
-/** No gap between columns, so each row's planks join into one long shelf. */
-function Shelf({ entries }: { entries: CollectionEntry[] }) {
+/** Every scent as a tile of its own color. By rank, number one gets four tiles' worth of wall. */
+function Wall({ entries, championFirst }: { entries: CollectionEntry[]; championFirst: boolean }) {
   return (
-    <ol className="grid grid-cols-3 gap-y-8 sm:grid-cols-4 lg:grid-cols-6">
-      {entries.map((entry) => (
-        <li key={entry.slug} className="flex">
-          <Link href={`/collection/${entry.slug}`} prefetch={false} className="group flex w-full flex-col">
-            <span className="flex h-32 items-end justify-center">
-              <span className={entry.rank === 1 ? "lit" : ""}>
-                <Bottle slug={entry.slug} height={120} className={`h-30 w-auto transition-transform group-hover:-translate-y-1 ${entry.label === "want" ? "opacity-45" : ""}`} />
+    <ol className="grid auto-rows-[minmax(15rem,auto)] grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
+      {entries.map((entry, index) => {
+        const big = championFirst && index === 0 && entry.rank !== null;
+        const isWanted = entry.label === "want";
+        return (
+          <li key={entry.slug} className={`flex min-w-0 ${big ? "col-span-2 row-span-2" : ""}`} style={{ background: isWanted ? undefined : fieldOf(entry.slug) }}>
+            <Link href={`/collection/${entry.slug}`} prefetch={false} className={`tile flex w-full min-w-0 flex-col p-4 pb-0 focus-visible:-outline-offset-4 ${isWanted ? "bg-mist" : ""}`}>
+              {entry.score !== null ? (
+                <span className={`block font-display leading-[0.9] ${big ? "text-[clamp(6.5rem,34vw,11rem)]" : "text-5xl"}`}>
+                  <span className="sr-only">Score </span>{formatScore(entry.score)}
+                </span>
+              ) : <span className="block leading-tight">{isWanted ? LABEL_TEXT.want : "Not ranked"}</span>}
+              <span className={`mt-2 block ${big ? "font-display text-4xl leading-none" : "font-semibold leading-tight"}`}>{entry.name}</span>
+              <span className="stage mt-auto block self-end pt-3">
+                <Bottle slug={entry.slug} height={big ? 300 : 130} className={`w-auto ${big ? "h-72" : "h-32"} ${isWanted ? "opacity-45" : ""}`} />
               </span>
-            </span>
-            <span className="block px-1.5 pt-3 text-center">
-              <span className="block font-display text-xl font-semibold text-pop">
-                {entry.score !== null ? <><span className="sr-only">Score </span>{formatScore(entry.score)}</> : <span className="font-body text-sm text-soft">{entry.label === "want" ? LABEL_TEXT.want : "Not ranked"}</span>}
-              </span>
-              <span className="block text-sm leading-snug">{entry.name}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
+            </Link>
+          </li>
+        );
+      })}
     </ol>
   );
 }

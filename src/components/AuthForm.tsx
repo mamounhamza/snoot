@@ -23,7 +23,7 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
       ? await authClient.signUp.email({ name: String(form.get("name")), email, password })
       : await authClient.signIn.email({ email, password });
     if (problem) {
-      setError(problem.status === 429 ? "Too many tries. Wait a minute, then try again." : problem.message ?? "That didn't work. Check your connection and try again.");
+      setError(problem.status === 429 ? "Too many tries. Wait a minute, then try again." : problem.message ?? "That didn’t work. Check your connection and try again.");
       setBusy(false);
       return;
     }
@@ -36,17 +36,17 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
       {error && <ErrorNote>{error}</ErrorNote>}
       {isNew && (
         <label className="grid gap-2">
-          <span>Name</span>
+          <span className="font-semibold">Name</span>
           <input name="name" required maxLength={40} autoComplete="nickname" className="field" />
           <span className="text-sm text-soft">Shown on your shared images and public page, if you make one.</span>
         </label>
       )}
       <label className="grid gap-2">
-        <span>Email</span>
+        <span className="font-semibold">Email</span>
         <input name="email" type="email" required autoComplete="email" className="field" />
       </label>
       <label className="grid gap-2">
-        <span>Password</span>
+        <span className="font-semibold">Password</span>
         <input name="password" type="password" required minLength={isNew ? 10 : undefined} maxLength={128}
           autoComplete={isNew ? "new-password" : "current-password"} className="field" />
         {isNew && <span className="text-sm text-soft">At least 10 characters. Save it somewhere safe, because it can’t be reset yet.</span>}

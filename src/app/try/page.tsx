@@ -13,5 +13,5 @@ export default async function TryPage() {
   if (await currentUser()) redirect("/add");
   const order = (slug: string) => (STARTERS.includes(slug) ? STARTERS.indexOf(slug) : STARTERS.length);
   const scents = (await listFragrances(getDb(), null)).map(toScent).sort((a, b) => order(a.slug) - order(b.slug));
-  return <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6"><GuestTry scents={scents} /></div>;
+  return <GuestTry scents={scents} />;
 }

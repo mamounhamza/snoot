@@ -1,4 +1,6 @@
 import type { CollectionEntry } from "./collection";
+import { allNotes, type Note, type NotePyramid } from "./notes";
+import { favoriteNotes } from "./recommend";
 
 /** With fewer ranked fragrances than this, a "profile" would mostly be noise. */
 export const TASTE_MINIMUM = 8;
@@ -40,4 +42,16 @@ export function tasteProfile(entries: readonly CollectionEntry[]): TasteProfile 
     seasons: averages(ranked, (entry) => entry.seasons),
     families: averages(ranked, (entry) => entry.families),
   };
+}
+
+export interface TasteNote { note: Note; count: number; averageScore: number }
+
+/** The favorite notes, strongest first, with the numbers behind each one so nobody has to take our word for it. */
+export function tasteNotes(ranked: readonly { score: number; notes: NotePyramid }[], everything: readonly NotePyramid[]): TasteNote[] {
+  // A scent without known notes teaches nothing, so it doesn't count toward the minimum either.
+  const known = ranked.filter(({ notes }) => allNotes(notes).length > 0);
+  return favoriteNotes(known, everything).map((note) => {
+    const scores = known.filter(({ notes }) => allNotes(notes).includes(note)).map(({ score }) => score);
+    return { note, count: scores.length, averageScore: scores.reduce((sum, score) => sum + score, 0) / scores.length };
+  });
 }

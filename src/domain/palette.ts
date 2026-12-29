@@ -41,3 +41,13 @@ export function fieldPair(left: string, right: string): [string, string] {
   const second = groupsOf(right).find((group) => group !== first) ?? NOTE_GROUP_NAMES.find((group) => group !== first)!;
   return [GROUP_COLORS[first].field, GROUP_COLORS[second].field];
 }
+
+/** Colors for a row of scents. Where two neighbors would match, the later one shows its second side. */
+export function fieldRow(slugs: string[]): string[] {
+  const row: string[] = [];
+  for (const slug of slugs) {
+    const [first, second] = groupsOf(slug).map((group) => GROUP_COLORS[group].field);
+    row.push(first === row.at(-1) ? second : first);
+  }
+  return row;
+}

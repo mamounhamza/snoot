@@ -3,23 +3,27 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import type { ReactElement } from "react";
+import { SnootMark } from "@/components/icons";
 import { app } from "@/config/app";
-import { BOTTLE_ASPECT, bottleDataUri } from "@/domain/bottle";
+import { BOTTLE_ASPECT } from "@/domain/bottle";
+import { fieldPair, fieldRow } from "@/domain/palette";
 import { formatScore } from "@/domain/ranking";
+import { bottleDataUri } from "@/server/bottle";
 
-const COLOR = { cabinet: "#1c110f", plank: "#4a2f25", edge: "#8f6a55", linen: "#f6e9d6", smoke: "#c9b09a", lamp: "#ffb84d" };
+const INK = "#1d1226";
+const PAPER = "#ffffff";
 const DISPLAY = "Bodoni Moda";
 const BODY = "Familjen Grotesk";
 
 const loadFonts = async () => {
   const folder = path.join(process.cwd(), "assets/fonts");
   const [display, body] = await Promise.all([
-    readFile(path.join(folder, "bodoni-moda-latin-600-normal.woff")),
-    readFile(path.join(folder, "familjen-grotesk-latin-500-normal.woff")),
+    readFile(path.join(folder, "bodoni-moda-latin-800-normal.woff")),
+    readFile(path.join(folder, "familjen-grotesk-latin-600-normal.woff")),
   ]);
   return [
-    { name: DISPLAY, data: display, weight: 600 as const, style: "normal" as const },
-    { name: BODY, data: body, weight: 500 as const, style: "normal" as const },
+    { name: DISPLAY, data: display, weight: 800 as const, style: "normal" as const },
+    { name: BODY, data: body, weight: 600 as const, style: "normal" as const },
   ];
 };
 
@@ -38,85 +42,108 @@ async function draw(element: ReactElement, width: number, height: number, isPriv
  * fetch another font. Dropping them keeps names on our server.
  */
 export function drawable(text: string, fallback: string): string {
-  return text.normalize("NFC").replace(/[‘’]/g, "'").replace(/[^\u0020-\u007e\u00a1-\u00ff]/g, "").replace(/\s+/g, " ").trim() || fallback;
+  return text.normalize("NFC").replace(/[‘’]/g, "'").replace(/[^\u0020-\u007e\u00a1-\u00ac\u00ae-\u00ff]/g, "").replace(/\s+/g, " ").trim() || fallback;
 }
 
-/** Drawn as an SVG, because the image library gets soft-edged CSS gradients wrong. */
-const LAMP = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><defs><radialGradient id="g"><stop offset="0" stop-color="${COLOR.lamp}" stop-opacity=".55"/><stop offset=".55" stop-color="${COLOR.lamp}" stop-opacity=".16"/><stop offset="1" stop-color="${COLOR.lamp}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g)"/></svg>`,
-)}`;
+function Art({ slug, height }: { slug: string; height: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={bottleDataUri(slug)} width={Math.round(height * BOTTLE_ASPECT)} height={height} alt="" style={{ flexShrink: 0 }} />;
+}
 
-function Art({ slug, height, lit = false }: { slug: string; height: number; lit?: boolean }) {
-  const width = Math.round(height * BOTTLE_ASPECT);
-  const glow = height * 1.9;
+/** Bodoni, set as large as the longest word and the whole text allow. */
+function Headline({ text, width, lines, max }: { text: string; width: number; lines: number; max: number }) {
+  // A letter of Bodoni 800 is a little over half as wide as it is tall. Lines never fill completely, hence the 0.85.
+  const longest = Math.max(...text.split(" ").map((word) => word.length));
+  const fits = Math.min(width / (longest * 0.58), (width * lines * (lines > 1 ? 0.85 : 1)) / (text.length * 0.53));
+  const size = Math.round(Math.max(30, Math.min(max, fits)));
+  return <div style={{ display: "flex", width, fontFamily: DISPLAY, fontSize: size, lineHeight: 1, letterSpacing: -size * 0.025, wordBreak: "break-word" }}>{text.replaceAll("'", "’")}</div>;
+}
+
+function Wordmark({ size }: { size: number }) {
   return (
-    <div style={{ display: "flex", position: "relative", width, height }}>
-      {lit && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={LAMP} width={glow} height={glow} alt="" style={{ position: "absolute", left: (width - glow) / 2, top: (height - glow) / 2 }} />
-      )}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={bottleDataUri(slug)} width={width} height={height} alt="" style={{ position: "relative" }} />
+    <div style={{ display: "flex", alignItems: "center", fontFamily: DISPLAY, fontSize: size, letterSpacing: -size * 0.025 }}>
+      <SnootMark size={size} />
+      <div style={{ display: "flex", marginLeft: size * 0.3 }}>{app.name}</div>
     </div>
   );
 }
 
-function Plank({ width }: { width: number | string }) {
-  return <div style={{ display: "flex", width, height: 18, background: COLOR.plank, borderTop: `4px solid ${COLOR.edge}` }} />;
-}
-
 export interface TopEntry { slug: string; name: string; brand: string; score: number }
 
+const nameOf = (entry: TopEntry) => drawable(entry.name, "Untitled");
+
+/** One of numbers two to five: its color, its score, and its bottle standing on the bottom edge. */
+function Runner({ entry, color, width, height, bottle, row = false }: { entry: TopEntry; color: string; width: number; height: number; bottle: number; row?: boolean }) {
+  return (
+    <div style={{ display: "flex", flexDirection: row ? "row" : "column", justifyContent: "space-between", alignItems: row ? "flex-end" : "center", width, height, overflow: "hidden", background: color, padding: row ? "0 48px" : "26px 22px 0" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignSelf: "flex-start", paddingTop: row ? 26 : 0 }}>
+        <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: 68, lineHeight: 1, letterSpacing: -2 }}>{formatScore(entry.score)}</div>
+        <div style={{ display: "block", lineClamp: 2, width: row ? width - 340 : width - 44, marginTop: 10, fontSize: 28, lineHeight: 1.1 }}>{nameOf(entry)}</div>
+      </div>
+      <Art slug={entry.slug} height={bottle} />
+    </div>
+  );
+}
+
 /**
- * The shared picture. Number one gets the lamp and its own shelf, the rest stand below.
- * The tall version keeps clear of the top and bottom, where story apps put their buttons.
+ * The shared picture is a poster in the colors of your own scents. Number one gets most of it.
+ * On the tall version, words keep clear of the top and bottom, where story apps put their buttons.
  */
 export async function topListImage(name: string, entries: TopEntry[], format: "story" | "square", link: string | null) {
   const tall = format === "story";
   const width = 1080;
   const height = tall ? 1920 : 1080;
+  const footer = tall ? 230 : 96;
   const [first, ...rest] = entries;
+  const [firstColor, ...colors] = fieldRow(entries.map((entry) => entry.slug));
   const owner = drawable(name, "");
-  const title = `${owner ? `${owner}'s` : "My"} top ${["", "pick", "two", "three", "four", "five"][entries.length]}`;
-  const titleSize = title.length > 26 ? 60 : title.length > 18 ? 76 : 96;
-  const nameOf = (entry: TopEntry) => drawable(entry.name, "Untitled");
-  const firstSize = nameOf(first).length > 20 ? 60 : 78;
+  const whose = owner ? `${owner}'s` : "My";
+  const count = `top ${["", "pick", "two", "three", "four", "five"][entries.length]}`;
+  const titleSize = tall ? 176 : 118;
+
+  // Tall: number one on top, the rest in columns below. Square: number one on the left, the rest beside it.
+  const runners = rest.length === 0 ? 0 : tall ? 540 : 500;
+  const main = tall ? { width, height: height - footer - runners } : { width: width - runners, height: height - footer };
+  const pad = tall ? 64 : 44;
+  const roomy = tall || rest.length === 0;
+  const columns = rest.length > 0 ? width / rest.length : 0;
+  const rows = [rest.slice(0, 2), rest.slice(2)].filter((row) => row.length > 0);
+  const cellHeight = main.height / Math.max(1, rows.length);
 
   return draw(
-    <div style={{ width, height, display: "flex", flexDirection: "column", background: COLOR.cabinet, color: COLOR.linen, fontFamily: BODY, padding: tall ? "190px 72px 170px" : "56px 64px 44px" }}>
-      <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: tall ? titleSize : titleSize * 0.72, lineHeight: 1.05 }}>{title}</div>
-
-      <div style={{ display: "flex", flexDirection: "column", marginTop: tall ? 90 : 40 }}>
-        <div style={{ display: "flex", alignItems: "flex-end", paddingLeft: tall ? 36 : 60 }}>
-          <Art slug={first.slug} height={tall ? 580 : 350} lit />
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, paddingLeft: tall ? 48 : 64, paddingBottom: tall ? 80 : 44 }}>
-            <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: tall ? 150 : 104, lineHeight: 1, color: COLOR.lamp }}>{formatScore(first.score)}</div>
-            <div style={{ display: "flex", marginTop: 18, fontFamily: DISPLAY, fontSize: tall ? firstSize : firstSize * 0.72, lineHeight: 1.08 }}>{nameOf(first)}</div>
-            <div style={{ display: "flex", marginTop: 12, fontSize: tall ? 36 : 28, color: COLOR.smoke }}>{drawable(first.brand, "")}</div>
+    <div style={{ width, height, display: "flex", flexDirection: "column", background: PAPER, color: INK, fontFamily: BODY }}>
+      <div style={{ display: "flex", flexDirection: tall ? "column" : "row", height: height - footer }}>
+        <div style={{ display: "flex", position: "relative", ...main, background: firstColor }}>
+          <div style={{ display: "flex", position: "absolute", right: tall ? -14 : roomy ? 60 : -90, bottom: 0 }}>
+            <Art slug={first.slug} height={tall ? (rest.length ? 740 : 900) : roomy ? 700 : 540} />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: pad, top: tall ? 170 : pad }}>
+            <Headline text={whose} width={main.width - 2 * pad} lines={whose.length > 14 ? 2 : 1} max={titleSize} />
+            <Headline text={count} width={main.width - 2 * pad} lines={1} max={titleSize} />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: pad, bottom: tall ? 56 : 40 }}>
+            <Headline text={formatScore(first.score)} width={roomy ? 420 : 250} lines={1} max={roomy ? 190 : 104} />
+            <div style={{ display: "flex", marginTop: roomy ? 20 : 12 }}><Headline text={nameOf(first)} width={roomy ? 430 : 250} lines={3} max={roomy ? 76 : 48} /></div>
+            <div style={{ display: "flex", width: roomy ? 430 : 230, marginTop: 14, fontSize: roomy ? 32 : 26, lineHeight: 1.1 }}>{drawable(first.brand, "")}</div>
           </div>
         </div>
-        <Plank width="100%" />
-      </div>
-
-      {rest.length > 0 && (
-        <div style={{ display: "flex", flexDirection: "column", marginTop: tall ? 84 : 36 }}>
-          <div style={{ display: "flex", justifyContent: "space-around", alignItems: "flex-end" }}>
-            {rest.map((entry) => <Art key={entry.slug} slug={entry.slug} height={tall ? 300 : 190} />)}
+        {tall && rest.length > 0 && (
+          <div style={{ display: "flex" }}>
+            {rest.map((entry, i) => <Runner key={entry.slug} entry={entry} color={colors[i]} width={columns} height={runners} bottle={rest.length === 1 ? 480 : 370} row={rest.length === 1} />)}
           </div>
-          <Plank width="100%" />
-          <div style={{ display: "flex", justifyContent: "space-around", marginTop: tall ? 24 : 12 }}>
-            {rest.map((entry) => (
-              <div key={entry.slug} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: (tall ? 936 : 952) / rest.length - 16, textAlign: "center" }}>
-                <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: tall ? 60 : 42, color: COLOR.lamp }}>{formatScore(entry.score)}</div>
-                <div style={{ display: "block", lineClamp: tall ? 3 : 2, fontSize: tall ? 33 : 26, lineHeight: 1.15, marginTop: 6 }}>{nameOf(entry)}</div>
+        )}
+        {!tall && rest.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", width: runners }}>
+            {rows.map((row, r) => (
+              <div key={r} style={{ display: "flex" }}>
+                {row.map((entry, i) => <Runner key={entry.slug} entry={entry} color={colors[r * 2 + i]} width={runners / row.length} height={cellHeight} bottle={row.length === 1 ? 330 : 310} />)}
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: "auto", color: COLOR.smoke, fontSize: tall ? 32 : 24 }}>
-        <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: tall ? 46 : 34, color: COLOR.linen }}>{app.name}</div>
+        )}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: tall ? 130 : footer, padding: `0 ${pad}px`, fontSize: tall ? 32 : 26 }}>
+        <Wordmark size={tall ? 60 : 46} />
         <div style={{ display: "flex" }}>{link ?? "Ranked one choice at a time"}</div>
       </div>
     </div>,
@@ -128,23 +155,34 @@ export const PREVIEW_SIZE = { width: 1200, height: 630 };
 
 /** The picture shown when a link is pasted into a chat or a social app. */
 export async function previewImage({ title, note, bottles, isPrivate = false }: { title: string; note: string; bottles: string[]; isPrivate?: boolean }) {
-  const safeTitle = drawable(title, app.name);
+  const { width, height } = PREVIEW_SIZE;
+  const text = drawable(title, app.name);
+  const small = drawable(note, "");
+  const isDuel = bottles.length === 2;
+
+  // Two bottles meet head to head. Otherwise the words take the left and the bottles stand on the right.
+  const colors = isDuel ? fieldPair(bottles[0], bottles[1]) : fieldRow(bottles);
+  const stripe = isDuel ? width / 2 : bottles.length === 1 ? 480 : 200;
+  const words = width - stripe * bottles.length;
   return draw(
-    <div style={{ width: "100%", height: "100%", display: "flex", background: COLOR.cabinet, color: COLOR.linen, fontFamily: BODY, padding: 64 }}>
-      <div style={{ display: "flex", flexDirection: "column", width: 560, justifyContent: "space-between" }}>
+    <div style={{ width, height, display: "flex", position: "relative", background: colors[0] ?? "#ffd84a", color: INK, fontFamily: BODY }}>
+      <div style={{ display: "flex", position: "absolute", right: 0, top: 0, height }}>
+        {bottles.map((slug, i) => (
+          <div key={slug} style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", overflow: "hidden", width: stripe, height, background: isDuel || bottles.length === 1 ? colors[i] : fieldRow([slug])[0] }}>
+            <Art slug={slug} height={isDuel ? 440 : bottles.length === 1 ? 590 : 250} />
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", position: "absolute", left: 56, top: 48, height: height - 96 }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: safeTitle.length > 34 ? 56 : 74, lineHeight: 1.08 }}>{safeTitle}</div>
-          <div style={{ display: "flex", marginTop: 26, fontSize: 32, color: COLOR.smoke }}>{drawable(note, "")}</div>
+          <Headline text={text} width={isDuel ? width - 112 : words - (bottles.length === 1 ? 40 : 96)} lines={isDuel ? 1 : 3} max={isDuel ? 110 : text.length < 10 ? 168 : 120} />
+          {!isDuel && <div style={{ display: "flex", marginTop: 24, fontSize: 36 }}>{small}</div>}
         </div>
-        <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: 40, color: COLOR.lamp }}>{app.name}</div>
+        {!isDuel && <Wordmark size={48} />}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", width: 512 }}>
-        <div style={{ display: "flex", justifyContent: "space-around", alignItems: "flex-end" }}>
-          {bottles.map((slug, index) => <Art key={slug} slug={slug} height={bottles.length > 2 ? 200 : 310} lit={bottles.length !== 2 && index === 0} />)}
-        </div>
-        <Plank width="100%" />
-      </div>
+      {/* Between the two bottles, on the line where the colors meet. */}
+      {isDuel && <div style={{ display: "flex", justifyContent: "center", position: "absolute", left: 0, bottom: 44, width }}><Wordmark size={48} /></div>}
     </div>,
-    PREVIEW_SIZE.width, PREVIEW_SIZE.height, isPrivate,
+    width, height, isPrivate,
   );
 }

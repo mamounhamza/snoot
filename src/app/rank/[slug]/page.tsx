@@ -23,9 +23,5 @@ export default async function RankPage({ params, searchParams }: PageProps<"/ran
   const list = collection.map(({ fragranceId, slug, name, brand, concentration, reaction }) => ({ fragranceId, slug, name, brand, concentration, reaction }));
   const label = collection.find((entry) => entry.slug === slug)?.label ?? null;
 
-  return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6">
-      <RankFlow key={slug} scent={toScent(fragrance)} startLabel={label} list={list} resume={resume} />
-    </div>
-  );
+  return <RankFlow key={slug} scent={toScent(fragrance)} startLabel={label} list={list} resume={resume} />;
 }

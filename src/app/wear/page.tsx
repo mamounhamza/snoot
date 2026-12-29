@@ -15,7 +15,7 @@ export default async function WearPage() {
   const [entries, wears] = await Promise.all([listCollection(getDb(), user.id), listWears(getDb(), user.id)]);
   const wearable = entries.filter((entry) => canBeRanked(entry.label));
   return (
-    <Page title="What should I wear?">
+    <Page title="What should I wear?" wide>
       {wearable.length > 0 ? <WearBoard entries={wearable} wears={wears} /> : (
         <EmptyShelf title="Nothing to wear yet">
           <p>Add what you own, and this page picks one for the day.</p>

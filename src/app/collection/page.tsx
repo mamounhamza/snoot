@@ -27,24 +27,19 @@ export default async function CollectionPage() {
     );
   }
 
-  const unfinished = ranking?.status === "active" ? entries.find((entry) => entry.slug === ranking.slug) : undefined;
   const ranked = entries.filter((entry) => entry.rank !== null).length;
   return (
-    <Page wide title="Your collection"
-      intro={`${ranked} ranked, ${entries.length} in total`}
-      action={
+    <CollectionView entries={entries} unfinishedSlug={ranking?.status === "active" ? ranking.slug : null}>
+      <header className="flex flex-wrap items-end justify-between gap-x-6 md:items-start">
+        <div>
+          <h1 className="text-5xl md:text-7xl">Your collection</h1>
+          <p className="mt-2 text-lg">{ranked} ranked, {entries.length} in total</p>
+        </div>
         <div className="flex gap-5">
           {ranked > 0 && <Link href="/share" className="link">Share top {Math.min(5, ranked)}</Link>}
           <Link href="/taste" className="link">Your taste</Link>
         </div>
-      }>
-      {unfinished && (
-        <Link href={`/rank/${unfinished.slug}`} className="mb-4 flex min-h-14 items-center justify-between gap-4 border-l-4 border-pop bg-mist px-4 py-2">
-          <span>You were ranking {unfinished.name}</span>
-          <span className="font-semibold text-pop">Continue</span>
-        </Link>
-      )}
-      <CollectionView entries={entries} />
-    </Page>
+      </header>
+    </CollectionView>
   );
 }

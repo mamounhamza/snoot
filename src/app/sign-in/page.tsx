@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/AuthForm";
+import { AuthPage } from "@/components/AuthPage";
 import { currentUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -8,9 +9,8 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function SignInPage() {
   if (await currentUser()) redirect("/collection");
   return (
-    <div className="mx-auto w-full max-w-md px-4 pb-16 pt-10">
-      <h1 className="mb-8 text-4xl">Welcome back</h1>
+    <AuthPage title="Welcome back" line="Your bottles missed you. Probably." slug="tom-ford-black-orchid-edp">
       <AuthForm mode="sign-in" />
-    </div>
+    </AuthPage>
   );
 }

@@ -14,7 +14,7 @@ export function MatchupPicker({ scents }: { scents: Scent[] }) {
 
   const menu = (label: string, value: string, onChange: (slug: string) => void, taken: string) => (
     <label className="grid gap-2">
-      <span className="text-sm text-soft">{label}</span>
+      <span className="font-semibold">{label}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)} required className="field">
         <option value="">Choose one</option>
         {[...brands].map(([brand, items]) => (
@@ -30,7 +30,7 @@ export function MatchupPicker({ scents }: { scents: Scent[] }) {
     <form className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end" onSubmit={(event) => { event.preventDefault(); router.push(`/matchups/${matchupSlug(first, second)}`); }}>
       {menu("First fragrance", first, setFirst, second)}
       {menu("Second fragrance", second, setSecond, first)}
-      <button type="submit" className="btn btn-line">Compare</button>
+      <button type="submit" className="btn btn-main">Compare</button>
     </form>
   );
 }

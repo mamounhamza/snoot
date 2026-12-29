@@ -17,5 +17,7 @@ export default async function AddPage() {
     const entry = owned.get(fragrance.slug);
     return { ...toScent(fragrance), label: entry?.label ?? null, score: entry?.score ?? null };
   });
+  // You came to add something new, so what you already have goes to the end. The sort keeps the rest in order.
+  scents.sort((a, b) => Number(a.label !== null) - Number(b.label !== null));
   return <Page title="Add a fragrance"><AddList scents={scents} /></Page>;
 }

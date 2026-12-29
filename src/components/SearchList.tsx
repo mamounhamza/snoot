@@ -2,8 +2,8 @@
 
 import { useDeferredValue, useId, useMemo, useState, type ReactNode } from "react";
 import { searchFragrances } from "@/domain/search";
-import { SearchIcon } from "./icons";
 import type { Scent } from "./ScentName";
+import { SearchField } from "./SearchField";
 
 const SHOWN = 30;
 
@@ -15,17 +15,10 @@ export function SearchList<T extends Scent>({ scents, renderRow, renderEmpty, au
   const deferred = useDeferredValue(query);
   const found = useMemo(() => searchFragrances(scents, deferred), [scents, deferred]);
   const shown = showAll ? found : found.slice(0, SHOWN);
-  const inputId = useId();
 
   return (
     <div>
-      <label htmlFor={inputId} className="sr-only">Search by name or brand</label>
-      <div className="relative">
-        <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-soft"><SearchIcon size={20} /></span>
-        <input id={inputId} type="search" value={query} onChange={(event) => { setQuery(event.target.value); setShowAll(false); }}
-          autoFocus={autoFocus} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search"
-          placeholder="Search by name or brand" className="field pl-11!" />
-      </div>
+      <SearchField id={useId()} value={query} onChange={(next) => { setQuery(next); setShowAll(false); }} autoFocus={autoFocus} />
       <p role="status" className="sr-only">{deferred ? `${found.length} found` : ""}</p>
       {found.length === 0 ? renderEmpty(deferred) : (
         <ul className="mt-4 divide-y divide-line">{shown.map((scent) => <li key={scent.slug}>{renderRow(scent)}</li>)}</ul>

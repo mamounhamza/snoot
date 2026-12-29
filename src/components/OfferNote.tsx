@@ -13,16 +13,16 @@ export function OfferNote({ offer, onAccept, onClose }: {
 }) {
   const { busy, error, save } = useSave();
   const [moved, setMoved] = useState(false);
-  if (moved) return <p className="bg-mist p-4 text-leaf">{offer.winner} is now just above {offer.loser} on your list.</p>;
+  if (moved) return <p className="rounded-[28px] bg-mist px-6 py-5 text-lg font-semibold">{offer.winner} is now just above {offer.loser} on your list.</p>;
   return (
-    <div className="rise grid gap-3 bg-mist p-4">
-      <p>
+    <div className="rise grid gap-4 rounded-[28px] bg-mist px-6 py-5">
+      <p className="text-lg">
         Your list has {offer.loser} above {offer.winner}. Want it to match your vote?
         {offer.joins && ` ${offer.winner} would move to “${REACTION_TEXT[offer.joins]}”.`}
       </p>
       {error && <ErrorNote>{error}</ErrorNote>}
       <div className="flex flex-wrap gap-3">
-        <button type="button" disabled={busy} className="btn btn-line" onClick={async () => { if (await save(onAccept)) setMoved(true); }}>Update my list</button>
+        <button type="button" disabled={busy} className="btn btn-main" onClick={async () => { if (await save(onAccept)) setMoved(true); }}>Update my list</button>
         <button type="button" disabled={busy} className="link px-2" onClick={onClose}>Leave it</button>
       </div>
     </div>
