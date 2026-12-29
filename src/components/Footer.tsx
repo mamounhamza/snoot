@@ -10,7 +10,7 @@ export function Footer({ aboveTabs }: { aboveTabs: boolean }) {
         <div>
           <p className="font-display text-5xl leading-none">{app.name}</p>
           <p className="mt-4 max-w-md text-sm text-line">
-            Notes and prices come from public listings we looked up in {PRICES_CHECKED}. Shops differ and formulas change, so check before you buy.
+            Prices were looked up in {PRICES_CHECKED}. Many note lists haven’t been checked against a listing yet, and each scent’s page says which. Check before you buy.
             {" "}{app.name} isn’t connected to any brand shown here.
           </p>
         </div>
