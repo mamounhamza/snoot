@@ -62,3 +62,7 @@ Choices made while building, with the reason and the tradeoff.
 - **No offline mode.** The app installs to the home screen, but ranking offline would need syncing.
 - **Fonts are installed packages, not Google Fonts requests**, so builds work offline and visitors aren't sent to Google.
 - **Browser tests use installed Google Chrome.** Playwright's own browser download stalled on this machine.
+
+## Known package warning
+
+- **`npm audit` lists 4 moderate warnings, all one old esbuild inside drizzle-kit.** The problem is in esbuild's own development server, which we never start. The offered fix goes back to a much older drizzle-kit, so we wait for a normal update.
