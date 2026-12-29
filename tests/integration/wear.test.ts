@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "@/db/client";
 import { saveDetails, setLabel } from "@/server/collection";
 import { LIMITS, limitAction } from "@/server/limits";
@@ -13,6 +13,7 @@ let close: () => Promise<void>;
 let me: string;
 beforeAll(async () => ({ db, close } = await createTestDb()));
 afterAll(() => close());
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(async () => {
   me = await createUser(db);
   await setLabel(db, me, A, "full_bottle");
@@ -44,6 +45,8 @@ describe("logging a day you missed", () => {
 
 describe("the log's limit", () => {
   it("leaves room for a whole month at once, but not for a flood", async () => {
+    // Limits start over on the hour, so a run that crosses one would fail for no reason.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2030, 0, 1, 12, 30) });
     for (let count = 0; count < LIMITS.wear.max; count++) await limitAction(db, me, "wear");
     await expect(logWear(db, me, A, today, today)).rejects.toThrow("That's a lot at once");
     expect(LIMITS.wear.max).toBeGreaterThanOrEqual(31 * 3);

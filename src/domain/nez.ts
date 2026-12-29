@@ -2,8 +2,8 @@ import { z } from "zod";
 import { CLOSENESS, type Closeness, type Priced } from "./dupes";
 import type { Concentration, Family, Segment } from "./labels";
 import { allNotes, type NotePyramid } from "./notes";
-import { explain, isEmptyWish, NO_WISH, recommend, signatureNotes, type Candidate } from "./recommend";
-import { comparesTo, namedScent, readWish, withoutName } from "./wish";
+import { explain, isEmptyWish, recommend, signatureNotes, type Candidate } from "./recommend";
+import { comparesTo, namedScent, readWish, withoutName, housesIn, type Houses } from "./wish";
 
 /**
  * Nez is the guide you can talk to. With a Claude key the words go to Claude; without one,
@@ -115,27 +115,50 @@ const LASTING = /\b(?:long[- ]?lasting|longevity|beast mode|projection|sillage|l
 const COMPARED: Record<Closeness, string> = { "very close": "People call it very close to", close: "People call it close to", "same idea": "It has the same idea as" };
 const bottleName = ({ brand, name }: { brand: string; name: string }) => `${brand} ${name}`;
 
+const HELLO = /^(?:hi|hiya|hello|hey|yo|good (?:morning|afternoon|evening))(?: there| nez)?$/;
+const THANKS = /^(?:ok |okay |cool |perfect |great |amazing |awesome )?(?:thanks|thank you|thx|ty)(?: so much| a lot| nez)?$/;
+const WHO_FOR = /\bfor (?:a )?(?:men|women|man|woman|guys?|girls?|males?|females?|him|her)\b/i;
+const WHO_FOR_REPLY = "We don’t sort scents by men’s or women’s.";
+
+/** What was said about houses so far. The last word on a house counts, and the house of a perfume they compare to isn't a wish. */
+function housesSaid(talk: string[], named: NezScent | null, scents: readonly NezScent[]): Houses {
+  const brands = [...new Set(scents.map((scent) => scent.brand))];
+  return talk.reduce<Houses>((so, words) => {
+    const now = housesIn(named ? withoutName(words, named) : words, brands);
+    const never = [...so.never.filter((brand) => !now.only.includes(brand)), ...now.never];
+    const only = now.only.filter((brand) => brand !== named?.brand);
+    return { only: (only.length > 0 ? only : so.only).filter((brand) => !never.includes(brand)), never };
+  }, { only: [], never: [] });
+}
+
 /** The answer without Claude: find the notes, moods, seasons, prices and perfumes in the words, and match on those. */
-export function basicAnswer({ said, before }: AskInput, scents: readonly NezScent[]): Pick<NezAnswer, "reply" | "picks"> {
+export function basicAnswer({ said, before }: AskInput, everything: readonly NezScent[]): Pick<NezAnswer, "reply" | "picks"> {
+  const plain = said.toLowerCase().replace(/[^a-z]+/g, " ").trim();
+  if (HELLO.test(plain)) return { reply: "Hi. Give me a note, a mood or a budget, and I’ll find you a bottle.", picks: [] };
+  if (THANKS.test(plain)) return { reply: "Anytime. If one isn’t quite right, tell me what to change.", picks: [] };
   const suggested = new Set(before.flatMap((turn) => turn.picks));
   // A follow-up like "cheaper" only makes sense together with what came before it.
   const talk = [...before.map((turn) => turn.said), said];
   // The last name said counts, so "less sweet" after "like Baccarat Rouge" is still about Baccarat Rouge.
-  const mentioned = talk.reduce<NezScent | null>((last, words) => namedScent(words, scents) ?? last, null);
+  const mentioned = talk.reduce<NezScent | null>((last, words) => namedScent(words, everything) ?? last, null);
   const rest = mentioned && readWish(talk.map((words) => withoutName(words, mentioned)).join(". "));
   // Words about notes are clearer than a name: "coffee in Paris" isn't about the perfume called Paris.
   const named = mentioned && (rest!.love.length === 0 || talk.some((words) => comparesTo(words, mentioned))) ? mentioned : null;
   const wish = named ? rest! : readWish(talk.join(". "));
 
+  const { only, never } = housesSaid(talk, named, everything);
+  const scents = only.length + never.length === 0 ? everything : everything.filter(({ brand }) => (only.length === 0 || only.includes(brand)) && !never.includes(brand));
+
   if (/\bcheaper\b(?! than \$?\d)/i.test(said)) {
-    const shown = scents.flatMap(({ slug, priceUsd }) => (suggested.has(slug) && priceUsd !== null ? [priceUsd] : []));
+    const shown = everything.flatMap(({ slug, priceUsd }) => (suggested.has(slug) && priceUsd !== null ? [priceUsd] : []));
     if (shown.length > 0) wish.maxPrice = Math.min(...shown) - 1;
     else if (named?.priceUsd && !/\d/.test(withoutName(said, named))) wish.maxPrice = named.priceUsd - 1;
   }
-  const signature = named ? signatureNotes(named.notes, scents.map((scent) => scent.notes)).filter((note) => !wish.avoid.includes(note)) : [];
+  const signature = named ? signatureNotes(named.notes, everything.map((scent) => scent.notes)).filter((note) => !wish.avoid.includes(note)) : [];
   const wanted = named ? { ...wish, love: [...new Set([...wish.love, ...signature])] } : wish;
-  if (isEmptyWish(wanted) || wanted === NO_WISH) {
+  if (isEmptyWish(wanted) && only.length === 0) {
     if (LASTING.test(said)) return { reply: "I can’t say how long a scent lasts, because our list doesn’t record it. Give me a note, a mood or a price and I’ll start there.", picks: [] };
+    if (WHO_FOR.test(said)) return { reply: `${WHO_FOR_REPLY} Tell me a note, a mood or a scent they already love, and I’ll start there.`, picks: [] };
     return { reply: "I didn’t catch a note, a mood, a season or a price in that. Try something like “smoky vanilla for winter, under $60”.", picks: [] };
   }
 
@@ -168,8 +191,10 @@ export function basicAnswer({ said, before }: AskInput, scents: readonly NezScen
     picks.push(toPick(scent, reasons.get(slug) ?? explain(matches.find((match) => match.slug === slug)!, wanted, scent.seasons)));
   }
   if (picks.length === 0) return { reply: "Nothing in here fits all of that. Give up one thing and ask me again.", picks };
-  if (!named) return { reply: "Going by their notes, start with these.", picks };
-  return { reply: reasons.has(picks[0].slug) ? `If you like ${named.name}, start with these.` : `These share the most telling notes of ${named.name}.`, picks };
+  const honest = WHO_FOR.test(said) ? `${WHO_FOR_REPLY} ` : "";
+  if (isEmptyWish(wanted)) return { reply: `${honest}Here’s a start from ${only.join(" and ")}. Add a note or a season and I’ll narrow it down.`, picks };
+  if (!named) return { reply: `${honest}Going by their notes, start with these.`, picks };
+  return { reply: honest + (reasons.has(picks[0].slug) ? `If you like ${named.name}, start with these.` : `These share the most telling notes of ${named.name}.`), picks };
 }
 
 export const hasNotes = (scent: { notes: NotePyramid }) => allNotes(scent.notes).length > 0;

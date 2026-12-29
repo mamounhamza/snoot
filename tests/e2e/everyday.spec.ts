@@ -63,6 +63,8 @@ test("browsing by house and narrowing the catalog", async ({ page }) => {
   await page.goto("/fragrances");
   await page.getByRole("button", { name: /^Middle Eastern/ }).click();
   await page.getByRole("button", { name: /^Under \$50/ }).click();
+  // Until the second filter shows as picked, the count still belongs to the first one.
+  await expect(page.getByRole("button", { name: /^Under \$50/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/^\d+ found\.$/)).toBeVisible();
   const found = await page.getByText(/^\d+ found\.$/).innerText();
   // The filters live in the address, so a reload or a shared link shows the same list.

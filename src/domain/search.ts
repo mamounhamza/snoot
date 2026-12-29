@@ -105,8 +105,10 @@ export function searchFragrances<T extends Searchable>(items: readonly T[], quer
   const full = spellOut(typed);
   // "No5", "n5" and "number 5" all mean "No. 5", and "santal33" is missing a space.
   const spaced = full.replace(/\b(?:number|no|n) ?(\d+)\b/g, "no $1").replace(/([a-z]{3,})(\d+)/g, "$1 $2");
+  // And "9 pm" is written "9PM".
+  const joined = full.replace(/\b(\d+) (?=[a-z])/g, "$1");
   // The first reading that finds something wins, so a nickname never hides a real name.
-  for (const reading of new Set([spaced, full, typed])) {
+  for (const reading of new Set([spaced, full, typed, joined])) {
     const found = matching(items, reading.split(" "));
     if (found.length > 0) return found;
   }

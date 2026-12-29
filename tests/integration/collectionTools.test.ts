@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "@/db/client";
 import * as schema from "@/db/schema";
 import { addWant, findItem, importItems, listCollection, saveDetails, setLabel, undoWant } from "@/server/collection";
@@ -16,6 +16,7 @@ let close: () => Promise<void>;
 let me: string;
 beforeAll(async () => ({ db, close } = await createTestDb()));
 afterAll(() => close());
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(async () => { me = await createUser(db); });
 
 const labels = async () => Object.fromEntries((await listCollection(db, me)).map(({ slug, label }) => [slug, label]));
@@ -45,6 +46,8 @@ describe("importing a list", () => {
   });
 
   it("is rate limited", async () => {
+    // Limits start over on the hour, so a run that crosses one would fail for no reason.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2030, 0, 1, 12, 30) });
     for (let i = 0; i < LIMITS.import.max; i++) await importItems(db, me, [{ slug: A, label: "tried" }]);
     await expect(importItems(db, me, [{ slug: B, label: "tried" }])).rejects.toThrow("a lot at once");
     expect(await labels()).toEqual({ [A]: "tried" });

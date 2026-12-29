@@ -70,7 +70,7 @@ Not done, and needed before real people use it:
 - **Password reset.** There is none. The signup form says so. Both need an email service.
 - **Name check.** Search trademarks and domains for "Snoot".
 - **Privacy policy and terms**, and an affiliate disclosure page if links are added. The app stores login IP addresses.
-- **Catalog check.** 1,377 of 1,584 scents come from general knowledge and were never looked up. The other 207 came from search results, not brand sites. Start with [DATA_REVIEW.md](DATA_REVIEW.md).
+- **Catalog check.** 1,390 of 1,597 scents come from general knowledge and were never looked up. The other 207 came from search results, not brand sites. Start with [DATA_REVIEW.md](DATA_REVIEW.md).
 - **Backups and error monitoring.**
 - **Vote abuse.** Ownership is self-reported and one person could make several accounts.
 - **Moderation.** Submissions need someone to review them, and public names are not filtered.

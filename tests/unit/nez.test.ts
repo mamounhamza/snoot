@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalog, seedDupes } from "@/db/seed/catalog";
 import { askInput, basicAnswer, catalogText, checkedPicks, MAX_TURNS, MAX_WORDS, question, shorten, type NezScent } from "@/domain/nez";
 import { allNotes } from "@/domain/notes";
+import { namedScent } from "@/domain/wish";
 
 const scents: NezScent[] = catalog.map((item) => ({
   ...item, like: seedDupes.filter((pair) => pair.original === item.slug).map((pair) => ({ slug: pair.dupe, closeness: pair.closeness })),
@@ -101,6 +102,41 @@ describe("the simple Nez", () => {
     expect(known).toContain(picks[0].slug);
     expect(new Set(picks.map((pick) => `${pick.brand} ${pick.name}`)).size).toBe(picks.length);
     expect(picks.every((pick) => pick.name !== name)).toBe(true);
+  });
+
+  it("doesn't mistake everyday words for perfumes", () => {
+    for (const words of ["a gift for her", "cologne for my first job", "another one, something perfect for winter", "I want to smell beautiful and happy", "find me the one"]) {
+      expect(namedScent(words, scents)?.name, words).toBeUndefined();
+    }
+    for (const [words, name] of [["something like Happy", "Happy"], ["dupe for the one", "The One"], ["narciso rodriguez for her", "For Her"], ["My Way", "My Way"], ["similar to Another 13", "Another 13"]]) {
+      expect(namedScent(words, scents)?.name, words).toBe(name);
+    }
+  });
+
+  it("keeps to the houses you ask for and off the ones you refuse", () => {
+    const brands = (said: string, before: { said: string; picks: string[] }[] = []) => ask(said, before).picks.map((pick) => pick.brand);
+    expect(brands("a chanel for summer")).toEqual(["Chanel", "Chanel", "Chanel"]);
+    expect(new Set(brands("vanilla from YSL"))).toEqual(new Set(["Yves Saint Laurent"]));
+    expect(brands("creed")).toEqual(["Creed", "Creed", "Creed"]);
+    expect(brands("something like aventus but not armaf")).not.toContain("Armaf");
+    // Comparing to a Creed isn't a wish for a Creed.
+    expect(brands("a dupe for creed aventus")[0]).toBe("Armaf");
+    // "No rose from Dior" is still a wish for a Dior.
+    expect(new Set(brands("no rose, from dior"))).toEqual(new Set(["Dior"]));
+    expect(brands("sweet vanilla, not dior or lattafa").filter((brand) => ["Dior", "Lattafa"].includes(brand))).toEqual([]);
+    expect(brands("something for a football coach, smoky")).not.toContain("Coach");
+    // Refusals last through the conversation, until they change their mind.
+    const refused = [{ said: "smoky vanilla, not lattafa", picks: [] }];
+    expect(brands("sweeter", refused)).not.toContain("Lattafa");
+    expect(new Set(brands("ok, lattafa then", refused))).toEqual(new Set(["Lattafa"]));
+  });
+
+  it("says hello, takes thanks, and is honest about men's and women's", () => {
+    expect(ask("Hello!")).toMatchObject({ reply: expect.stringMatching(/^Hi\./), picks: [] });
+    expect(ask("thanks!", [{ said: "something sweet", picks: [] }]).picks).toEqual([]);
+    const forHer = ask("vanilla for her");
+    expect(forHer.reply).toContain("We don’t sort scents by men’s or women’s.");
+    expect(forHer.picks).toHaveLength(3);
   });
 
   it("suggests a known dupe even when we don't have its notes, and says so", () => {

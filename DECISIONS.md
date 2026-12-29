@@ -34,7 +34,7 @@ Choices made while building, with the reason and the tradeoff.
 
 ## Catalog and bottles
 
-- **1,584 scents, of which 207 were looked up.** The other 1,377 come from general knowledge. They have no price and no source link, their pages say the notes are unchecked, and 245 have no notes at all. The alternative was a much smaller catalog.
+- **1,597 scents, of which 207 were looked up.** The other 1,390 come from general knowledge. They have no price and no source link, their pages say the notes are unchecked, and 245 have no notes at all. The alternative was a much smaller catalog.
 - **Bottles are drawings that resemble the real ones.** 1,051 are drawn one by one in code and the rest are built from a short description. Guessed details are listed in `DATA_REVIEW.md`. Bottle shapes can be protected designs, so get advice before a public launch.
 - **No shop or brand photos were copied.** Fragrantica and shop photos are copyrighted and their terms forbid scraping. The legal route to photos for most of the catalog is a retailer's affiliate feed, which needs an account.
 - **12 scents show a real photo from Wikimedia Commons**, each credited on its page and on `/credits`, because the licenses ask for it. We looked at 48. The others were blurry, badly cropped, a different strength than ours, or looked like a brand's own advertising picture that the uploader may not have had the right to share.
@@ -56,7 +56,7 @@ Choices made while building, with the reason and the tradeoff.
 - **Scores are calculated, never stored.** They depend on the group's size, so stored ones would go stale after every insert.
 - **Positions are 0, 1, 2 and the group is rewritten on each change.** Fractional positions would save writes but are harder to explain, and personal lists are small.
 - **Search runs in the browser** over the whole catalog, so it's instant. It compares each distinct word once, which keeps it near 50 ms at ten thousand entries. Past that, move it to Postgres with `pg_trgm`.
-- **The approved catalog is kept in memory for five minutes.** Reading 1,584 rows took about 56 ms on every page. The app never changes approved scents while it runs, so the copy can't go stale on one server. With several servers, a change can take five minutes to show.
+- **The approved catalog is kept in memory for five minutes.** Reading 1,597 rows took about 56 ms on every page. The app never changes approved scents while it runs, so the copy can't go stale on one server. With several servers, a change can take five minutes to show.
 - **Better Auth** for accounts. It hashes passwords with scrypt and enforces login and signup limits itself.
 - **A lock file guards the PGlite folder**, because a second process would corrupt it. Admin scripts need the app stopped.
 - **No offline mode.** The app installs to the home screen, but ranking offline would need syncing.

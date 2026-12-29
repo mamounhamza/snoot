@@ -77,7 +77,7 @@ describe("search", () => {
     ["br540", "Maison Francis Kurkdjian Baccarat Rouge 540"], ["cdnim", "Armaf Club de Nuit Intense Man"], ["bdc", "Chanel Bleu de Chanel"], ["adg", "Giorgio Armani Acqua di Giò"],
     ["jpg le male", "Jean Paul Gaultier Le Male"], ["ysl y", "Yves Saint Laurent Y"], ["tf oud wood", "Tom Ford Oud Wood"], ["pdm layton", "Parfums de Marly Layton"],
     ["LV Ombre Nomade", "Louis Vuitton Ombre Nomade"], ["GIT", "Creed Green Irish Tweed"], ["one million", "Rabanne 1 Million"], ["paco rabanne invictus", "Rabanne Invictus"],
-    ["chanel no5", "Chanel No. 5"], ["chanel number 5", "Chanel No. 5"], ["santal33", "Le Labo Santal 33"], ["d&g the one", "Dolce & Gabbana The One"],
+    ["chanel no5", "Chanel No. 5"], ["chanel number 5", "Chanel No. 5"], ["santal33", "Le Labo Santal 33"], ["9 pm", "Afnan 9PM"], ["d&g the one", "Dolce & Gabbana The One"],
   ])("knows the nickname %s", (query, expected) => expect(first(query)).toBe(expected));
 
   it("doesn't mistake the start of a name for a nickname", () => {

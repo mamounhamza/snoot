@@ -37,16 +37,18 @@ const MOODS: Record<string, readonly Note[]> = {
  * because it says too little to rule out every oud.
  */
 const FEELINGS: readonly [words: string, notes: readonly Note[]][] = [
-  ["sexy, seductive, sensual, flirty, date, date night, night out, party, clubbing, passionate", ["amber", "vanilla", "tonka bean"]],
+  ["sexy, seductive, sensual, flirty, date, date night, night out, party, club, clubbing, passionate, crush, compliment, attract, attractive", ["amber", "vanilla", "tonka bean"]],
   ["dangerous, bad boy, rebel, rebellious, rockstar, biker, edgy", ["leather", "tobacco", "saffron"]],
   ["dark, mysterious, vampire, gothic, goth, witch, witchy, mystical, brooding, haunted", ["incense", "patchouli", "oud"]],
   ["academia, academic, professor, study", ["leather", "tobacco", "cedar"]],
-  ["expensive, luxury, luxurious, old money, opulent, regal, royal, king, queen", ["iris", "saffron", "sandalwood"]],
+  ["expensive, luxury, luxurious, old money, wealthy, opulent, regal, royal, king, queen", ["iris", "saffron", "sandalwood"]],
   ["elegant, elegance, classy, sophisticated, timeless, refined, polished, chic", ["iris", "rose", "sandalwood"]],
   ["romantic, romance, wedding, bride, bridal, valentine", ["rose", "orange blossom", "musk"]],
   ["feminine, girly, cute, pink, princess, playful, bubbly", ["peach", "raspberry", "vanilla"]],
   ["masculine, manly, gentleman, dad, grandpa, grandfather", ["lavender", "vetiver", "oakmoss"]],
   ["confident, confidence, powerful, boss, bold, ceo", ["leather", "black pepper", "vetiver"]],
+  ["clean girl, that girl", ["musk", "ambroxan", "pear"]],
+  ["blind buy, crowd pleaser, crowd pleasing, beginner, starter, teen, teenager", ["bergamot", "vanilla", "musk"]],
   ["office, professional, interview, meeting, school, subtle, light, airy, everyday", ["bergamot", "tea", "musk"]],
   ["gym, sporty, sport, energetic, energizing, refreshing, shower", ["grapefruit", "mint", "sea notes"]],
   ["relaxing, relaxed, calm, calming, peaceful, zen, spa, meditation, sleep, bedtime", ["lavender", "tea", "sandalwood"]],
@@ -79,7 +81,7 @@ const REFUSED_WHOLE: Record<string, readonly Note[]> = {
 };
 
 // Maps, not plain objects: a plain object also "knows" words like "constructor".
-const SEASON_WORDS = new Map<string, Season>(Object.entries({ spring: "spring", summer: "summer", summery: "summer", hot: "summer", heat: "summer", fall: "fall", autumn: "fall", winter: "winter", cold: "winter", snow: "winter", snowy: "winter",
+const SEASON_WORDS = new Map<string, Season>(Object.entries({ spring: "spring", summer: "summer", summery: "summer", hot: "summer", heat: "summer", humid: "summer", sweat: "summer", sweaty: "summer", fall: "fall", autumn: "fall", winter: "winter", cold: "winter", snow: "winter", snowy: "winter",
   june: "summer", july: "summer", august: "summer", september: "fall", october: "fall", november: "fall", december: "winter", january: "winter", february: "winter", april: "spring" }));
 const SEGMENT_WORDS = new Map<string, Segment>(Object.entries({ designer: "designer", niche: "niche", "middle eastern": "middle_eastern", arab: "middle_eastern", arabian: "middle_eastern", arabic: "middle_eastern", dubai: "middle_eastern" }));
 
@@ -229,6 +231,18 @@ const tidy = (value: string) => plainText(value).replace(/[^a-z0-9]+/g, " ").tri
 interface Named { name: string; brand?: string }
 /** People drop the number: "Baccarat Rouge", "Santal". */
 const shortName = (name: string) => tidy(name).replace(/ \d+$/, "");
+/** Perfumes named with words people say all the time. "A gift for her" is not about For Her. */
+const EVERYDAY = new Set(("her, for her, him, for him, the one, my way, another, first, black, happy, material, desire, perfect, beautiful, signature, cologne, chance, knowing, golden, silver, " +
+  "search, lovely, essential, anyway, curious, purpose, fantasy, escape, velvet, irresistible, guilty, fragile, legend, fierce, cloud, moonlight, blossom, fever, flash, opera, tuxedo, camel, miracle, " +
+  "imagination, intoxicated, pardon, boundless, guidance, twist, artisan, tease, devotion, superstitious, renaissance, bamboo, rogue, explorer, eternity, molecule").split(", "));
+const POINTS_AT = "(?:like|similar to|(?:dupes?|clones?|copy|copies|versions?) (?:of|for)|alternatives? (?:to|for)|instead of|close to)(?: the| my)?";
+/** "Cologne" and "her" only count as a perfume when the sentence is clearly about one: "like Happy", or just "Happy". */
+function meansPerfume(said: string, name: string): boolean {
+  if (!EVERYDAY.has(name)) return true;
+  if (said.trim() === name) return true;
+  // "Smells like cologne" is about the kind of thing.
+  return name !== "cologne" && new RegExp(` ${POINTS_AT} ${name} `).test(said);
+}
 const COPY_WORDS = / (?:dupes?|clones?|alternatives?|versions?|similar|instead) /;
 
 /** Finds a scent mentioned by name, as in "something like Baccarat Rouge". The longest name wins. */
@@ -248,7 +262,7 @@ export function namedScent<T extends Named>(text: string, scents: readonly T[]):
     const numbered = full !== name && said.includes(` ${full} `);
     // A name made only of note words, like "Vanilla", is a wish for the note, unless they ask for a dupe of "Oud Wood".
     if (!numbered && !(copy && name.includes(" ")) && name.split(" ").every((word) => meaningOf(word))) continue;
-    if (said.includes(` ${name} `)) { best = scent; length = name.length; }
+    if (said.includes(` ${name} `) && (numbered || meansPerfume(said, name))) { best = scent; length = name.length; }
   }
   return best;
 }
@@ -263,4 +277,33 @@ export function withoutName(text: string, { name, brand = "" }: Named): string {
 /** True for "like Aventus" and "a dupe of Aventus", false for "coffee in Paris". */
 export function comparesTo(text: string, { name, brand = "" }: Named): boolean {
   return new RegExp(` (?:like|to|of|for|than) (?:the |my |a )?(?:${tidy(brand)} )?${shortName(name)} `).test(` ${spellOut(plainText(text))} `);
+}
+
+/** How people shorten a house. */
+const SHORT_HOUSES: readonly [string, string][] = [["armani", "giorgio armani"], ["jo malone", "jo malone london"], ["gaultier", "jean paul gaultier"], ["margiela", "maison margiela"],
+  ["saint laurent", "yves saint laurent"], ["kurkdjian", "maison francis kurkdjian"], ["herrera", "carolina herrera"], ["malle", "frederic malle"], ["marly", "parfums de marly"]];
+/** Also ordinary words, so these need "by", "from" or a refusal in front. */
+const EVERYDAY_HOUSES = new Set(["coach", "diesel", "commodity", "philosophy", "heretic"]);
+const NOT_THIS = /(?:^| )(?:no|not|nothing|never|without|except|hate|avoid|skip|dont|anything but|other than|tired of|instead of)(?: (?:a|an|any|another|more|from|by|the|want|like|or|nor|and|xhouse))* $/;
+
+export interface Houses { only: string[]; never: string[] }
+
+/** Houses someone asks for or rules out, as in "a Chanel for summer" and "sweet, but not Dior". */
+export function housesIn(text: string, brands: readonly string[]): Houses {
+  let said = ` ${spellOut(plainText(text))} `;
+  for (const [short, full] of SHORT_HOUSES) if (!said.includes(` ${full} `)) said = said.replaceAll(` ${short} `, ` ${full} `);
+  const found: { brand: string; at: number; words: string }[] = [];
+  for (const brand of brands) {
+    const words = tidy(brand);
+    const at = said.indexOf(` ${words} `);
+    if (at >= 0) found.push({ brand, at, words });
+  }
+  const houses: Houses = { only: [], never: [] };
+  for (const { brand, at, words } of found) {
+    // "Not Dior or Chanel" refuses both, so houses named on the way count as part of the refusal.
+    const before = found.reduce((all, other) => all.replaceAll(` ${other.words} `, " xhouse "), said.slice(0, at + 1));
+    if (NOT_THIS.test(before)) houses.never.push(brand);
+    else if (!EVERYDAY_HOUSES.has(words) || / (?:by|from) $/.test(before)) houses.only.push(brand);
+  }
+  return houses;
 }
