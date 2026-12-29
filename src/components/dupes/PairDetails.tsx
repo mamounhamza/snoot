@@ -16,7 +16,7 @@ export function PairDetails({ pair, about, action }: { pair: DupePair; about: "o
       <div className="grid content-start gap-10">
         <div>
           <h3 className="font-display text-4xl leading-none md:text-5xl">{CLOSENESS_TEXT[pair.closeness]}</h3>
-          <p className="mt-3 text-lg">{pair.difference ?? "We have no notes on how they differ. Try it on skin before you commit."}</p>
+          <p className="mt-3 text-lg">{pair.difference ?? "Nobody has told us how they differ. Try it on skin before you commit."}</p>
         </div>
         <CostPerMl pair={pair} />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

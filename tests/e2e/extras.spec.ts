@@ -105,3 +105,16 @@ test("pages don't jump while they load", async ({ page }) => {
   await page.context().clearCookies();
   await check(["/", "/try", "/find", "/ask", "/dupes", "/fragrances", "/fragrances/versace-eros-edt"]);
 });
+
+test("a long name stays above its bottle", async ({ page }) => {
+  for (const height of [667, 844]) {
+    await page.setViewportSize({ width: 390, height });
+    for (const slug of ["lattafa-pride-masa-edp", "jean-paul-gaultier-le-male-elixir-parfum", "valentino-uomo-born-in-roma-coral-fantasy-edt"]) {
+      await page.goto(`/fragrances/${slug}`);
+      const name = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+      const bottle = (await page.locator(`img[src^="/bottles/${slug}"]`).first().boundingBox())!;
+      // Every drawing leaves at least this much air above the cap.
+      expect(name.y + name.height, `${slug} at ${height}`).toBeLessThanOrEqual(bottle.y + bottle.height * 0.063);
+    }
+  }
+});

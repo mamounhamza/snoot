@@ -6,10 +6,27 @@ import { GROUP_COLORS, groupsOf } from "@/domain/palette";
  * because the size is a share of that box's width (cqi).
  */
 export function fitName(name: string, max: string, lines = 3): string {
+  return `clamp(1.25rem, ${(100 / lineWidth(name, lines)).toFixed(1)}cqi, ${max})`;
+}
+
+/** How wide a line is, in font sizes, when the name fills its box. */
+function lineWidth(name: string, lines: number): number {
   const widestWord = Math.max(...name.split(/[\s-]+/).map(widthOf));
   // A quarter of a line is spare room, since words rarely break where a line is exactly full.
-  const width = Math.max(widestWord * 1.04, (widthOf(name) / lines) * 1.25);
-  return `clamp(1.25rem, ${(100 / width).toFixed(1)}cqi, ${max})`;
+  return Math.max(widestWord * 1.04, (widthOf(name) / lines) * 1.25);
+}
+
+/** How many lines the name takes at the size `fitName` picks. */
+export function linesOf(name: string, lines = 3): number {
+  const room = lineWidth(name, lines);
+  let count = 1;
+  let used = 0;
+  for (const word of name.split(/\s+/)) {
+    const width = widthOf(word);
+    if (used > 0 && used + 0.33 + width > room) { count++; used = width; }
+    else used += (used > 0 ? 0.33 : 0) + width;
+  }
+  return count;
 }
 
 /** Roughly how wide a text is in our bold Bodoni, in font sizes. Measured once in a browser. */
