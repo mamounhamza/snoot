@@ -4,7 +4,7 @@ const duelIn = (page: import("@playwright/test").Page) => page.getByRole("region
 
 test("undo, resume after closing, ties and re-ranking", async ({ page }) => {
   await signUp(page);
-  await addAndRank(page, "sauvage eau", "Sauvage");
+  await addAndRank(page, "sauvage edt", "Sauvage");
   await addAndRank(page, "aventus", "Aventus");
   await addAndRank(page, "khamrah", "Khamrah");
 

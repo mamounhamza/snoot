@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { app } from "@/config/app";
-import { AccountIcon, AddIcon, ShelfIcon, VersusIcon, WearIcon } from "./icons";
+import { AccountIcon, AddIcon, ShelfIcon, VersusIcon } from "./icons";
 
 const LINKS = [
   { href: "/collection", text: "Collection", Icon: ShelfIcon },
   { href: "/matchups", text: "Matchups", Icon: VersusIcon },
   { href: "/add", text: "Add", Icon: AddIcon },
-  { href: "/wear", text: "Wear", Icon: WearIcon },
   { href: "/settings", text: "Account", Icon: AccountIcon },
 ];
 
@@ -39,7 +38,7 @@ export function Navigation({ signedIn }: { signedIn: boolean }) {
       </header>
       {signedIn && (
         <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-edge bg-alcove pb-[env(safe-area-inset-bottom)] md:hidden">
-          <ul className="grid grid-cols-5">
+          <ul className="grid grid-cols-4">
             {LINKS.map(({ href, text, Icon }) => (
               <li key={href}>
                 <Link href={href} aria-current={isCurrent(href) ? "page" : undefined}

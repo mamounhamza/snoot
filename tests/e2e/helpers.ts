@@ -5,15 +5,15 @@ let counter = 0;
 /** Every test gets its own address (so signup limits don't add up) and fails on any console error. */
 export const test = base.extend<{ allowedErrors: RegExp[] }>({
   allowedErrors: [[], { option: true }],
-  extraHTTPHeaders: async ({}, use, info) => {
-    await use({ "x-forwarded-for": `10.${info.parallelIndex}.${process.pid % 250}.${++counter}` });
+  extraHTTPHeaders: async ({}, provide, info) => {
+    await provide({ "x-forwarded-for": `10.${info.parallelIndex}.${process.pid % 250}.${++counter}` });
   },
-  page: async ({ page, allowedErrors }, use) => {
+  page: async ({ page, allowedErrors }, provide) => {
     const problems: string[] = [];
     const note = (text: string) => { if (!allowedErrors.some((pattern) => pattern.test(text))) problems.push(text); };
     page.on("console", (message) => { if (message.type() === "error") note(message.text()); });
     page.on("pageerror", (error) => note(String(error)));
-    await use(page);
+    await provide(page);
     expect(problems, "console errors").toEqual([]);
   },
 });

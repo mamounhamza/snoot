@@ -1,5 +1,5 @@
 /** Empty places on a shelf, so the page keeps its shape while it loads. */
-export default function Loading() {
+export function LoadingShelf() {
   return (
     <div role="status" className="mx-auto w-full max-w-2xl px-4 pt-14">
       <span className="sr-only">Loading</span>

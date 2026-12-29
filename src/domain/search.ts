@@ -1,6 +1,13 @@
 export interface Searchable {
   name: string;
   brand: string;
+  concentration?: string | null;
+}
+
+/** People type "edt" far more often than the full words. */
+function concentrationWords(concentration: string): string {
+  const initials = concentration.split(" ").map((word) => word[0]).join("");
+  return `${concentration} ${initials}`;
 }
 
 function normalize(text: string): string {
@@ -36,13 +43,28 @@ function allowedTypos(length: number): number {
   return length <= 6 ? 1 : 2;
 }
 
+const wordCache = new WeakMap<Searchable, { name: string[]; all: string[] }>();
+
+/** Splitting names is the slow part of a search, so each fragrance is split only once. */
+function wordsOf(item: Searchable) {
+  let words = wordCache.get(item);
+  if (!words) {
+    const name = normalize(item.name).split(" ");
+    const rest = normalize(`${item.brand} ${concentrationWords(item.concentration ?? "")}`).split(" ");
+    words = { name, all: [...new Set([...name, ...rest])] };
+    wordCache.set(item, words);
+  }
+  return words;
+}
+
 /** Lower is better, null means no match. */
 function wordCost(query: string, word: string): number | null {
   if (word === query) return 0;
   if (word.startsWith(query)) return 1;
   if (query.length >= 3 && word.includes(query)) return 2;
   const allowed = allowedTypos(query.length);
-  if (allowed === 0) return null;
+  // A length gap is at least that many typos, so most words are ruled out without the slow check.
+  if (allowed === 0 || query.length - word.length > allowed) return null;
   // Comparing against a prefix too lets a typo match before the word is finished.
   const distance = Math.min(editDistance(query, word), editDistance(query, word.slice(0, query.length)));
   return distance <= allowed ? 3 + distance : null;
@@ -55,16 +77,15 @@ export function searchFragrances<T extends Searchable>(items: readonly T[], quer
 
   const matches: { item: T; cost: number; order: number }[] = [];
   items.forEach((item, order) => {
-    const nameWords = normalize(item.name).split(" ");
-    const words = [...nameWords, ...normalize(item.brand).split(" ")];
+    const words = wordsOf(item);
     let total = 0;
     for (const queryWord of queryWords) {
-      const costs = words.map((word) => wordCost(queryWord, word)).filter((cost) => cost !== null);
+      const costs = words.all.map((word) => wordCost(queryWord, word)).filter((cost) => cost !== null);
       if (costs.length === 0) return;
       total += Math.min(...costs);
     }
     // Among equal matches, prefer names the query covers more fully.
-    matches.push({ item, cost: total + nameWords.length / 100, order });
+    matches.push({ item, cost: total + words.name.length / 100, order });
   });
   return matches.sort((a, b) => a.cost - b.cost || a.order - b.order).map((match) => match.item);
 }

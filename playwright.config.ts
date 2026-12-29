@@ -14,6 +14,8 @@ export default defineConfig({
     // Uses the installed Google Chrome. For Playwright's own browser, run
     // `npx playwright install chromium` and set PW_CHANNEL to nothing.
     channel: process.env.PW_CHANNEL ?? "chrome",
+    // Fails quickly instead of waiting for the whole test to time out.
+    actionTimeout: 8_000,
     trace: "retain-on-failure",
   },
   projects: [{ name: "phone", use: { ...devices["Pixel 7"], channel: process.env.PW_CHANNEL ?? "chrome", viewport: { width: 390, height: 844 } } }],

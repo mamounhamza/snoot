@@ -66,8 +66,14 @@ describe("search", () => {
     ["jadore", "Dior J'adore"],
     ["creed green", "Creed Green Irish Tweed"],
     ["kamrah", "Lattafa Khamrah"],
+    ["sauvage edt", "Dior Sauvage"],
     ["tabacco van", "Tom Ford Tobacco Vanille"],
   ])("finds %s", (query, expected) => expect(first(query)).toBe(expected));
+
+  it("tells strengths apart", () => {
+    expect(searchFragrances(catalog, "sauvage edt")[0].slug).toBe("dior-sauvage-edt");
+    expect(searchFragrances(catalog, "sauvage edp")[0].slug).toBe("dior-sauvage-edp");
+  });
 
   it("returns nothing for nonsense and everything for a blank", () => {
     expect(searchFragrances(catalog, "zzqqxx")).toEqual([]);

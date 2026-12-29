@@ -31,6 +31,7 @@
     line-height: 1.1;
     letter-spacing: -0.01em;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   button, select, summary, label:has(input) { cursor: pointer; }
@@ -120,6 +121,7 @@
   .choice {
     display: flex;
     min-width: 0;
+    overflow-wrap: anywhere;
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;

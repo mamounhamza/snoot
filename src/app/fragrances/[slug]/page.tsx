@@ -48,7 +48,7 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
     <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6">
       <div className="text-center"><Bottle slug={fragrance.slug} height={230} className="mx-auto" /></div>
       <div className="plank" aria-hidden="true" />
-      <h1 className="mt-8 text-5xl">{fragrance.name}</h1>
+      <h1 className="mt-8 text-4xl sm:text-5xl">{fragrance.name}</h1>
       <p className="mt-2 text-lg text-smoke">{fragrance.brand}</p>
       <div className="mt-6">
         {item

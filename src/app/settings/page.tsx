@@ -19,7 +19,6 @@ export default async function SettingsPage() {
       <div className="grid gap-12">
         <nav aria-label="More" className="flex flex-wrap gap-x-6 border-y border-plank py-2">
           <Link href="/share" className="link">Share your top five</Link>
-          <Link href="/taste" className="link">Your taste</Link>
         </nav>
         <section aria-labelledby="public">
           <h2 id="public" className="text-2xl">Public page</h2>
