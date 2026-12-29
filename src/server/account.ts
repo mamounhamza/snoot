@@ -25,11 +25,20 @@ export async function exportAccount(db: Db, userId: string) {
   return {
     account: owner,
     profile: ownProfile ?? null,
-    collection: (await listCollection(db, userId)).map(({ fragranceId, inCatalog, seasons: _shown, occasions: _alsoShown, ...entry }) => {
-      const item = privateFields.get(fragranceId)!;
+    collection: (await listCollection(db, userId)).map((entry) => {
+      const item = privateFields.get(entry.fragranceId)!;
       return {
-        ...entry,
-        approved: inCatalog,
+        slug: entry.slug,
+        name: entry.name,
+        brand: entry.brand,
+        concentration: entry.concentration,
+        families: entry.families,
+        label: entry.label,
+        reaction: entry.reaction,
+        rank: entry.rank,
+        score: entry.score,
+        addedAt: entry.addedAt,
+        approved: entry.inCatalog,
         // The person's own tags only, not the catalog's.
         mySeasons: item.seasons,
         myOccasions: item.occasions,

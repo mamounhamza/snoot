@@ -11,7 +11,7 @@ import * as schema from "./schema";
  */
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
-export const DATABASE_DIR = path.resolve(process.env.DATABASE_DIR ?? "data/dev");
+export const DATABASE_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.DATABASE_DIR ?? "data/dev");
 
 /** Two processes writing to one PGlite folder would corrupt it, so the first one leaves a lock. */
 function lockFolder(folder: string) {

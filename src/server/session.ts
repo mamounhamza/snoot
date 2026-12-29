@@ -6,7 +6,9 @@ import { getAuth } from "./auth";
 
 /** Cached per request, so a layout and its page share one lookup. */
 export const currentUser = cache(async () => {
-  const session = await getAuth().api.getSession({ headers: await headers() });
+  // Reading headers first tells Next.js to skip this page at build time, before the database is touched.
+  const requestHeaders = await headers();
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
   return session?.user ?? null;
 });
 
