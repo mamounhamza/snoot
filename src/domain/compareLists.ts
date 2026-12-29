@@ -25,14 +25,17 @@ export function compareLists(first: readonly PublicEntry[], second: readonly Pub
   const toRow = ({ entry, other }: (typeof shared)[number]): SharedEntry => ({
     slug: entry.slug, name: entry.name, brand: entry.brand, mine: entry.score, theirs: other.score,
   });
+  // A 10 and an 8 are far apart, but if both people loved it they agree. So a scent is on one list or the other.
+  const bothLoved = ({ entry, other }: (typeof shared)[number]) => entry.reaction === "loved" && other.reaction === "loved";
   return {
     inCommon: shared.length,
     favorites: shared
-      .filter(({ entry, other }) => entry.reaction === "loved" && other.reaction === "loved")
+      .filter(bothLoved)
       .map(toRow)
       .sort((a, b) => b.mine + b.theirs - (a.mine + a.theirs))
       .slice(0, ROWS_SHOWN),
     disagreements: shared
+      .filter((pair) => !bothLoved(pair))
       .map(toRow)
       .filter((row) => Math.abs(row.mine - row.theirs) >= DISAGREEMENT_GAP)
       .sort((a, b) => Math.abs(b.mine - b.theirs) - Math.abs(a.mine - a.theirs))

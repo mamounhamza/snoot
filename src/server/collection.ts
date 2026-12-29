@@ -2,10 +2,12 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { collectionItem, fragrance, rankingSession } from "@/db/schema";
 import type { CollectionEntry } from "@/domain/collection";
+import { MAX_IMPORT_LINES } from "@/domain/importList";
 import { canBeRanked, LABELS, OCCASIONS, SEASONS, type Label } from "@/domain/labels";
 import { flattenGroups, without } from "@/domain/ranking";
 import { UserError } from "./errors";
-import { requireFragrance } from "./fragrances";
+import { listFragrances, requireFragrance } from "./fragrances";
+import { limitAction } from "./limits";
 import { clearPlace, lockList, readGroups, saveGroup, type Db } from "./lists";
 import type { Database } from "@/db/client";
 
@@ -55,6 +57,55 @@ export async function setLabel(db: Database, userId: string, slug: string, label
     await tx.insert(collectionItem)
       .values({ id: crypto.randomUUID(), userId, fragranceId: scent.id, label })
       .onConflictDoUpdate({ target: [collectionItem.userId, collectionItem.fragranceId], set: { label } });
+  });
+}
+
+/** Saves a wish. Unlike setLabel, it leaves anything already in the collection alone, so it can't cost someone a rank. */
+export async function addWant(db: Database, userId: string, slug: string) {
+  await db.transaction(async (tx) => {
+    await lockList(tx, userId);
+    const scent = await requireFragrance(tx, slug, userId);
+    await tx.insert(collectionItem)
+      .values({ id: crypto.randomUUID(), userId, fragranceId: scent.id, label: "want" })
+      .onConflictDoNothing();
+  });
+}
+
+/** Takes a wish back. Undo is one quick tap, so it never deletes something owned or anything the person wrote. */
+export async function undoWant(db: Database, userId: string, slug: string) {
+  await db.transaction(async (tx) => {
+    await lockList(tx, userId);
+    const scent = await requireFragrance(tx, slug, userId);
+    const item = await findItem(tx, userId, scent.id);
+    if (!item) return;
+    if (item.label !== "want") throw new UserError("You have this one now, so it stays in your collection.");
+    if (item.notes || item.pricePaidCents !== null || item.seasons.length > 0 || item.occasions.length > 0) {
+      throw new UserError("You saved details on this one. Remove it from its own page.");
+    }
+    await tx.delete(collectionItem).where(eq(collectionItem.id, item.id));
+  });
+}
+
+const importInput = z.array(z.object({ slug: z.string().min(1).max(200), label: z.enum(LABELS) }))
+  .min(1, "Pick at least one fragrance.")
+  .max(MAX_IMPORT_LINES, `Add up to ${MAX_IMPORT_LINES} at a time.`)
+  .refine((items) => new Set(items.map((item) => item.slug)).size === items.length, "The same fragrance is on the list twice.");
+
+/** Adds a pasted list, all of it or nothing. What is already there stays as it is. Returns the slugs that are new. */
+export async function importItems(db: Database, userId: string, input: unknown): Promise<string[]> {
+  const items = importInput.parse(input);
+  await limitAction(db, userId, "import");
+  return db.transaction(async (tx) => {
+    await lockList(tx, userId);
+    const ids = new Map((await listFragrances(tx, userId)).map((scent) => [scent.slug, scent.id]));
+    const rows = items.map(({ slug, label }) => {
+      const fragranceId = ids.get(slug);
+      if (!fragranceId) throw new UserError("One of those isn’t in the catalog anymore. Nothing was added, so check the list again.");
+      return { id: crypto.randomUUID(), userId, fragranceId, label };
+    });
+    const added = await tx.insert(collectionItem).values(rows).onConflictDoNothing().returning({ fragranceId: collectionItem.fragranceId });
+    const isNew = new Set(added.map((item) => item.fragranceId));
+    return items.filter(({ slug }) => isNew.has(ids.get(slug)!)).map(({ slug }) => slug);
   });
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AddList } from "@/components/AddList";
 import { Page } from "@/components/Page";
 import { getDb } from "@/db/client";
@@ -19,5 +20,5 @@ export default async function AddPage() {
   });
   // You came to add something new, so what you already have goes to the end. The sort keeps the rest in order.
   scents.sort((a, b) => Number(a.label !== null) - Number(b.label !== null));
-  return <Page title="Add a fragrance"><AddList scents={scents} /></Page>;
+  return <Page title="Add a fragrance" action={<Link href="/add/paste" className="link">Paste a list</Link>}><AddList scents={scents} /></Page>;
 }

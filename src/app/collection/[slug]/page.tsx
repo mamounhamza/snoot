@@ -4,8 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { Bottle } from "@/components/Bottle";
 import { WearToday } from "@/components/WearToday";
 import { ItemEditor } from "@/components/ItemEditor";
+import { WearCost } from "@/components/WearCost";
 import { getDb } from "@/db/client";
-import { canBeRanked } from "@/domain/labels";
+import { canBeRanked, isOwned } from "@/domain/labels";
 import { fieldOf } from "@/domain/palette";
 import { formatScore, REACTION_TEXT } from "@/domain/ranking";
 import { findItem, listCollection } from "@/server/collection";
@@ -46,10 +47,11 @@ export default async function ItemPage({ params }: PageProps<"/collection/[slug]
                 : <p>Waiting for review. Only you can see this fragrance.</p>}
             </div>
           </div>
-          <span className="rise pointer-events-none -mt-8 block self-end md:mt-0 md:flex-none"><Bottle slug={slug} height={500} className="h-[340px] w-auto md:h-[clamp(360px,38vw,500px)]" /></span>
+          <span className="rise pointer-events-none -mt-8 block self-end md:mt-0 md:flex-none"><Bottle eager slug={slug} height={500} className="h-[340px] w-auto md:h-[clamp(360px,38vw,500px)]" /></span>
         </div>
       </header>
       <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
+        {isOwned(item.label) && <WearCost pricePaidCents={item.pricePaidCents} wears={days.length} />}
         <ItemEditor key={item.label} slug={slug} name={fragrance.name} label={item.label} ranked={entry.rank !== null}
           details={{
             notes: item.notes ?? "",
