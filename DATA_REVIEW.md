@@ -1,19 +1,24 @@
 # Data to review
 
-The catalog has 4273 entries. None were copied from a site, and **none were checked against a brand's own page**.
+The catalog has 4273 entries. Notes and prices are plain facts with a link to where each was found. **Almost none were checked against a brand's own page.**
 
-- **2584 have notes or a price found through web searches**, each with a link to where. Those came from search result summaries, perfume databases and shops, and prices are rough. Most flankers (`flankersA.json` to `flankersC.json`) rest on a single site.
-- **1689 come from general knowledge only.** They have no price and no source link, and the app says their notes are unchecked.
-- **485 have no notes**, because nobody was sure enough to write them down.
+- **3614 have notes with a source**: search result summaries, perfume databases and shop listings. Most flankers (`flankersA.json` to `flankersC.json`) rest on a single site.
+- **513 have notes from general knowledge only**, and the app says they are unchecked.
+- **2291 have a price**, usually the middle one of several US shops. `gaps.json` holds what the shops listed.
+- **146 have no notes**, because nobody was sure enough to write them down.
 
-After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `private.json` or the `flankers` files, clear its review note, then run `npm run data:colors`, `npm run data:review` and `npm run setup`.
+After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `private.json`, `gaps.json` (which wins over the others) or the `flankers` files, clear its review note, then run `npm run data:colors`, `npm run data:review` and `npm run setup`.
 
-## Needs review (1840)
+## Needs review (2257)
 
 | Fragrance | Concentration | What to check | Slug |
 |---|---|---|---|
+| Dior J'adore | Eau de Parfum | Left out because our note list has no match: confidence. | `dior-jadore-edp` |
+| Dior Hypnotic Poison | Eau de Toilette | Left out because our note list has no match: brazilian rosewood, caraway. | `dior-hypnotic-poison-edt` |
 | Dior Miss Dior | Eau de Parfum | The name has covered several different formulas over the years. Decide which one this entry means. | `dior-miss-dior-edp` |
+| Hermès Un Jardin sur le Nil | Eau de Toilette | Left out because our note list has no match: tomato, carrot, bulrush, hiacynth. | `hermes-un-jardin-sur-le-nil-edt` |
 | Creed Silver Mountain Water | Eau de Parfum | Scent family left blank. Confirm it with the brand. | `creed-silver-mountain-water-edp` |
+| Diptyque Tam Dao | Eau de Toilette | Left out because our note list has no match: myrtle, brazilian rosewood. | `diptyque-tam-dao-edt` |
 | Nishane Ani | Extrait de Parfum | Scent family left blank. Confirm it with the brand. | `nishane-ani-extrait` |
 | Penhaligon's Halfeti | Eau de Parfum | Scent family left blank. Confirm it with the brand. | `penhaligons-halfeti-edp` |
 | Jo Malone London Wood Sage & Sea Salt | Eau de Cologne | The brand calls its strength simply "Cologne". Confirm the label to use. | `jo-malone-london-wood-sage-and-sea-salt-edc` |
@@ -38,230 +43,586 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Velixir Icarus | Eau de Parfum | The shop also lists Georgywood, which we don’t track. | `velixir-icarus-edp` |
 | Velixir Persephone | Eau de Parfum | One shop calls it an eau de toilette. | `velixir-persephone-edp` |
 | Velixir Selene | Eau de Parfum | The shop gives one list without layers. The split is ours. | `velixir-selene-edp` |
+| Arabiyat Prestige Marwa | Eau de Parfum | Left out because our note list has no match: spicy warmth. | `arabiyat-prestige-marwa-edp` |
+| Lattafa Sutoor | Eau de Parfum | Left out because our note list has no match: davana. | `lattafa-sutoor-edp` |
+| Maison Alhambra Delilah Blanc | Eau de Parfum | Left out because our note list has no match: sensual. | `maison-alhambra-delilah-blanc-edp` |
+| Tom Ford Bitter Peach | Eau de Parfum | Left out because our note list has no match: where, davana. | `tom-ford-bitter-peach-edp` |
 | Abdul Samad Al Qurashi Safari Extreme | Eau de Parfum | Notes come from sellers, order varies | `abdul-samad-al-qurashi-safari-extreme-edp` |
+| Abercrombie & Fitch Fierce | Eau de Cologne | Left out because our note list has no match: brazilian rosewood. | `abercrombie-and-fitch-fierce-edc` |
+| Abercrombie & Fitch First Instinct | Eau de Toilette | Left out because our note list has no match: tonic water, citruses. | `abercrombie-and-fitch-first-instinct-edt` |
+| Acqua di Parma Colonia Intensa | Eau de Cologne | Left out because our note list has no match: myrtle. | `acqua-di-parma-colonia-intensa-edc` |
+| Acqua di Parma Colonia Pura | Eau de Cologne | Left out because our note list has no match: narcissus. | `acqua-di-parma-colonia-pura-edc` |
 | Afnan 9PM Elixir | Extrait de Parfum | Some shops say Parfum Intense | `afnan-9pm-elixir-extrait` |
-| Afnan 9PM Rebel | Eau de Parfum | Notes not confirmed by layer | `afnan-9pm-rebel-edp` |
+| Afnan 9PM Night Out | Extrait de Parfum | Left out because our note list has no match: ambrofix, pitahaya, mahonial. | `afnan-9pm-night-out-extrait` |
+| Afnan 9PM Rebel | Eau de Parfum | Left out because our note list has no match: granny smith. | `afnan-9pm-rebel-edp` |
 | Afnan Mystique Homme | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `afnan-mystique-homme-edp` |
+| Afnan Supremacy Silver | Eau de Parfum | Left out because our note list has no match: captivating. | `afnan-supremacy-silver-edp` |
+| Afnan Turathi Blue | Eau de Parfum | Left out because our note list has no match: fresh spicy. | `afnan-turathi-blue-edp` |
 | Ahmed Al Maghribi Oud & Roses | Eau de Parfum | Only the notes in the name are listed; find the full list | `ahmed-al-maghribi-oud-and-roses-edp` |
-| Al Haramain Amber Oud Dubai Night | Extrait de Parfum | Some shops say Eau de Parfum | `al-haramain-amber-oud-dubai-night-extrait` |
+| Ajmal Wisal | Eau de Parfum | Left out because our note list has no match: florals. | `ajmal-wisal-edp` |
+| Al Haramain Amber Oud Dubai Night | Extrait de Parfum | Some shops say Eau de Parfum Left out because our note list has no match: elemi. | `al-haramain-amber-oud-dubai-night-extrait` |
+| Al Haramain Amber Oud | Eau de Parfum | Left out because our note list has no match: balsam. | `al-haramain-amber-oud-edp` |
+| Al Haramain L'Aventure Blanche | Eau de Parfum | Left out because our note list has no match: pitahaya. | `al-haramain-laventure-blanche-edp` |
+| Al Haramain L'Aventure Knight | Eau de Parfum | Left out because our note list has no match: lemon verbena. | `al-haramain-laventure-knight-edp` |
 | Al Haramain Leather Oudh | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `al-haramain-leather-oudh-edp` |
+| Al Rehab Dakar | Perfume Oil | Read from a description. The layers may not be exact. | `al-rehab-dakar-oil` |
 | Al Rehab French Coffee | Perfume Oil | Only the notes in the name are listed; find the full list | `al-rehab-french-coffee-oil` |
-| Amouage Boundless | Eau de Parfum | Notes not confirmed by layer | `amouage-boundless-edp` |
-| Amouage Crimson Rocks | Eau de Parfum | Notes not confirmed by layer | `amouage-crimson-rocks-edp` |
-| Amouage Material | Eau de Parfum | Notes not confirmed by layer | `amouage-material-edp` |
+| Al Rehab Lord | Perfume Oil | Left out because our note list has no match: citrus, warmth, herbal. The shop calls it Eau de Parfum. | `al-rehab-lord-oil` |
+| Al Rehab Soft | Perfume Oil | Read from a description. The layers may not be exact. | `al-rehab-soft-oil` |
+| Amouage Blossom Love | Eau de Parfum | Left out because our note list has no match: amaretto, cherry blossom. | `amouage-blossom-love-edp` |
+| Amouage Boundless | Eau de Parfum | Left out because our note list has no match: elemi. | `amouage-boundless-edp` |
+| Amouage Dia Man | Eau de Parfum | Left out because our note list has no match: brazilian rosewood. | `amouage-dia-man-edp` |
+| Amouage Epic Man | Eau de Parfum | Left out because our note list has no match: caraway, myrtle, mace. | `amouage-epic-man-edp` |
+| Amouage Fate Man | Eau de Parfum | Left out because our note list has no match: deep, mysterious, immortelle, copahu balm. | `amouage-fate-man-edp` |
+| Amouage Gold Man | Eau de Parfum | Left out because our note list has no match: opulent composition, rose hip. | `amouage-gold-man-edp` |
+| Amouage Guidance 46 | Extrait de Parfum | Read from a description. The layers may not be exact. | `amouage-guidance-46-extrait` |
+| Amouage Honour Man | Eau de Parfum | Left out because our note list has no match: elemi. | `amouage-honour-man-edp` |
+| Amouage Honour Woman | Eau de Parfum | Left out because our note list has no match: elegance. | `amouage-honour-woman-edp` |
+| Amouage Interlude 53 | Extrait de Parfum | Left out because our note list has no match: oregano, pimento. | `amouage-interlude-53-extrait` |
+| Amouage Interlude Black Iris | Eau de Parfum | Left out because our note list has no match: sensuality. | `amouage-interlude-black-iris-edp` |
+| Amouage Interlude Woman | Eau de Parfum | Left out because our note list has no match: marigold, enduring presence, walnut, immortelle, kiwi. | `amouage-interlude-woman-edp` |
+| Amouage Journey Man | Eau de Parfum | Left out because our note list has no match: cypriol oil. | `amouage-journey-man-edp` |
+| Amouage Journey Woman | Eau de Parfum | Left out because our note list has no match: cypriol oil. | `amouage-journey-woman-edp` |
+| Amouage Lilac Love | Eau de Parfum | Left out because our note list has no match: lilac. | `amouage-lilac-love-edp` |
+| Amouage Lyric Man | Eau de Parfum | Left out because our note list has no match: angelica. | `amouage-lyric-man-edp` |
+| Amouage Lyric Woman | Eau de Parfum | Left out because our note list has no match: angelica. | `amouage-lyric-woman-edp` |
+| Amouage Material | Eau de Parfum | Left out because our note list has no match: elemi. | `amouage-material-edp` |
+| Amouage Memoir Man | Eau de Parfum | Left out because our note list has no match: unapologetic character. | `amouage-memoir-man-edp` |
+| Amouage Memoir Woman | Eau de Parfum | Left out because our note list has no match: enigmatic. | `amouage-memoir-woman-edp` |
+| Amouage Myths Man | Eau de Parfum | Left out because our note list has no match: chrysanthemum, elemi. | `amouage-myths-man-edp` |
+| Amouage Opus VI | Eau de Parfum | Left out because our note list has no match: west indian bay, cypriol oil. | `amouage-opus-vi-edp` |
+| Amouage Purpose 50 | Extrait de Parfum | Left out because our note list has no match: pimento. | `amouage-purpose-50-extrait` |
+| Amouage Purpose | Eau de Parfum | Left out because our note list has no match: pimento berry, mystikal. | `amouage-purpose-edp` |
+| Amouage Search | Eau de Parfum | Left out because our note list has no match: cade. | `amouage-search-edp` |
+| Arabian Oud Sehr Al Kalemat | Eau de Parfum | Read from a description. The layers may not be exact. | `arabian-oud-sehr-al-kalemat-edp` |
+| Ard Al Zaafaran Dirham Gold | Eau de Parfum | Read from a description. The layers may not be exact. | `ard-al-zaafaran-dirham-gold-edp` |
+| Ard Al Zaafaran Mousuf | Eau de Parfum | Left out because our note list has no match: grapes. | `ard-al-zaafaran-mousuf-edp` |
+| Ard Al Zaafaran Oud 24 Hours | Eau de Parfum | Left out because our note list has no match: fruits. | `ard-al-zaafaran-oud-24-hours-edp` |
+| Ariana Grande Cloud Pink | Eau de Parfum | Left out because our note list has no match: pitahaya, amberwood. | `ariana-grande-cloud-pink-edp` |
+| Ariana Grande Mod Vanilla | Eau de Parfum | Left out because our note list has no match: cacao butter. | `ariana-grande-mod-vanilla-edp` |
+| Ariana Grande Sweet Like Candy | Eau de Parfum | Left out because our note list has no match: frangipani. | `ariana-grande-sweet-like-candy-edp` |
+| Armaf Club de Nuit Intense Woman | Eau de Parfum | Read from a description. The layers may not be exact. | `armaf-club-de-nuit-intense-woman-edp` |
 | Armaf Club de Nuit Oud | Parfum | Often listed as Club de Nuit Oud Parfum | `armaf-club-de-nuit-oud-parfum` |
+| Armaf Odyssey Homme White Edition | Eau de Parfum | Left out because our note list has no match: amberwood. | `armaf-odyssey-homme-white-edition-edp` |
+| Armaf Odyssey Mandarin Sky | Eau de Parfum | Left out because our note list has no match: tagetes. | `armaf-odyssey-mandarin-sky-edp` |
+| Armaf Odyssey Mandarin Sky Elixir | Eau de Parfum | Left out because our note list has no match: commanding. | `armaf-odyssey-mandarin-sky-elixir-edp` |
+| Armaf Odyssey Mega | Eau de Parfum | Left out because our note list has no match: berries. | `armaf-odyssey-mega-edp` |
+| Armaf Odyssey Tyrant | Eau de Parfum | Left out because our note list has no match: citruses, elemi. | `armaf-odyssey-tyrant-edp` |
+| Asdaaf Ameer Al Arab | Eau de Parfum | Left out because our note list has no match: cardamone. | `asdaaf-ameer-al-arab-edp` |
+| Asdaaf Ameerat Al Arab | Eau de Parfum | Left out because our note list has no match: citrus, aloe vera. | `asdaaf-ameerat-al-arab-edp` |
+| Asdaaf Ameerat Al Arab Prive Rose | Eau de Parfum | Left out because our note list has no match: grapes. | `asdaaf-ameerat-al-arab-prive-rose-edp` |
 | Atelier Cologne Clémentine California | Eau de Cologne | Sold as Cologne Absolue | `atelier-cologne-clementine-california-edc` |
-| Atelier Cologne Oolang Infini | Eau de Cologne | Sold as Cologne Absolue | `atelier-cologne-oolang-infini-edc` |
+| Atelier Cologne Oolang Infini | Eau de Cologne | Sold as Cologne Absolue Left out because our note list has no match: tobacco blossom. | `atelier-cologne-oolang-infini-edc` |
 | Atelier Cologne Orange Sanguine | Eau de Cologne | Sold as Cologne Absolue; house closed in most markets | `atelier-cologne-orange-sanguine-edc` |
 | Atelier Cologne Pomelo Paradis | Eau de Cologne | Sold as Cologne Absolue | `atelier-cologne-pomelo-paradis-edc` |
 | Atelier Cologne Rose Anonyme | Eau de Cologne | Sold as Cologne Absolue | `atelier-cologne-rose-anonyme-edc` |
 | Atelier Cologne Vanille Insensée | Eau de Cologne | Sold as Cologne Absolue | `atelier-cologne-vanille-insensee-edc` |
+| Attar Collection Hayati | Eau de Parfum | Left out because our note list has no match: berry fruits. | `attar-collection-hayati-edp` |
+| Attar Collection Musk Kashmir | Eau de Parfum | Left out because our note list has no match: white pepper. The shop calls it Extrait de Parfum. | `attar-collection-musk-kashmir-edp` |
+| Azzaro Chrome | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `azzaro-chrome-edt` |
 | Azzaro The Most Wanted | Eau de Parfum | Sold as Eau de Parfum Intense | `azzaro-the-most-wanted-edp` |
+| Azzaro Wanted | Eau de Toilette | Left out because our note list has no match: amberwood. | `azzaro-wanted-edt` |
+| Balenciaga Florabotanica | Eau de Parfum | Left out because our note list has no match: cannabis. | `balenciaga-florabotanica-edp` |
 | Bath & Body Works A Thousand Wishes | Eau de Toilette | Best known as a body mist. The strength was not checked | `bath-and-body-works-a-thousand-wishes-edt` |
 | Bath & Body Works Japanese Cherry Blossom | Eau de Toilette | Best known as a body mist. The strength was not checked | `bath-and-body-works-japanese-cherry-blossom-edt` |
 | Bath & Body Works Warm Vanilla Sugar | Eau de Toilette | Best known as a body mist. The strength was not checked | `bath-and-body-works-warm-vanilla-sugar-edt` |
+| BDK Parfums Pas Ce Soir | Eau de Parfum | Left out because our note list has no match: amberwood. | `bdk-parfums-pas-ce-soir-edp` |
+| BDK Parfums Velvet Tonka | Eau de Parfum | Left out because our note list has no match: amberwood, amyris. | `bdk-parfums-velvet-tonka-edp` |
+| Bentley For Men Intense | Eau de Parfum | Left out because our note list has no match: bay leaf. | `bentley-for-men-intense-edp` |
 | Bharara Viking Beirut | Parfum | Some shops say Eau de Parfum | `bharara-viking-beirut-parfum` |
-| Bharara Viking Dubai | Parfum | Shops disagree: Parfum or Eau de Parfum | `bharara-viking-dubai-parfum` |
+| Bharara Viking Dubai | Parfum | Shops disagree: Parfum or Eau de Parfum Left out because our note list has no match: ambroxin. | `bharara-viking-dubai-parfum` |
+| Billie Eilish Eilish No. 2 | Eau de Parfum | Left out because our note list has no match: apple blossom, poppy, palo santo, ebony. | `billie-eilish-eilish-no-2-edp` |
+| Bond No. 9 Chinatown | Eau de Parfum | Left out because our note list has no match: guiac wood. | `bond-no-9-chinatown-edp` |
+| Bond No. 9 Nuits de Noho | Eau de Parfum | Left out because our note list has no match: brazilian rosewood. | `bond-no-9-nuits-de-noho-edp` |
 | Bottega Veneta Pour Homme | Eau de Toilette | Pyramid order to check | `bottega-veneta-pour-homme-edt` |
+| Britney Spears Circus Fantasy | Eau de Parfum | Left out because our note list has no match: sweet. | `britney-spears-circus-fantasy-edp` |
+| Britney Spears Fantasy | Eau de Parfum | Left out because our note list has no match: kiwi, cupcake. | `britney-spears-fantasy-edp` |
+| Britney Spears Hidden Fantasy | Eau de Parfum | Read from a description. The layers may not be exact. | `britney-spears-hidden-fantasy-edp` |
+| Burberry Brit Sheer | Eau de Toilette | Left out because our note list has no match: peach blossom. | `burberry-brit-sheer-edt` |
 | Burberry Goddess | Eau de Parfum | Exact pyramid to check | `burberry-goddess-edp` |
 | Burberry Hero | Eau de Parfum | Exact pyramid to check | `burberry-hero-edp` |
-| Bvlgari BLV Pour Homme | Eau de Toilette | Exact pyramid to check | `bvlgari-blv-pour-homme-edt` |
+| Burberry Hero | Eau de Toilette | Left out because our note list has no match: sophistication. | `burberry-hero-edt` |
+| Burberry London for Women | Eau de Parfum | Left out because our note list has no match: tiare flower. | `burberry-london-for-women-edp` |
+| Burberry Weekend for Women | Eau de Parfum | Left out because our note list has no match: mignonette, nectarine, blue hyacinth, peach blossom, rose hip. | `burberry-weekend-for-women-edp` |
+| Bvlgari Aqva Pour Homme | Eau de Toilette | Left out because our note list has no match: cotton flower. | `bvlgari-aqva-pour-homme-edt` |
+| Bvlgari BLV Pour Homme | Eau de Toilette | Exact pyramid to check Left out because our note list has no match: galanga, tobacco blossom, teak wood. | `bvlgari-blv-pour-homme-edt` |
+| Bvlgari Man | Eau de Toilette | Read from a description. The layers may not be exact. | `bvlgari-man-edt` |
+| Bvlgari Omnia Coral | Eau de Toilette | Left out because our note list has no match: goji berries, water lily. | `bvlgari-omnia-coral-edt` |
+| Bvlgari Omnia Crystalline | Eau de Toilette | Left out because our note list has no match: bamboo, cassia. | `bvlgari-omnia-crystalline-edt` |
 | Bvlgari Pour Homme | Eau de Toilette | Exact pyramid to check | `bvlgari-pour-homme-edt` |
+| Byredo Eleventh Hour | Eau de Parfum | Left out because our note list has no match: evocative, carrot seeds. | `byredo-eleventh-hour-edp` |
+| Byredo Flowerhead | Eau de Parfum | Left out because our note list has no match: angelica, cranberry. | `byredo-flowerhead-edp` |
+| Byredo La Tulipe | Eau de Parfum | Left out because our note list has no match: lively appeal, pink tulip. | `byredo-la-tulipe-edp` |
+| Byredo Lil Fleur | Eau de Parfum | Left out because our note list has no match: excitement, textured heart. | `byredo-lil-fleur-edp` |
+| Byredo Oud Immortel | Eau de Parfum | Left out because our note list has no match: limoncello, brazilian rosewood. | `byredo-oud-immortel-edp` |
+| Byredo Pulp | Eau de Parfum | Left out because our note list has no match: peach blossom, tiare flower. | `byredo-pulp-edp` |
+| Byredo Rose of No Man's Land | Eau de Parfum | Left out because our note list has no match: raspberry blossom. | `byredo-rose-of-no-mans-land-edp` |
+| Cacharel Eden | Eau de Parfum | Left out because our note list has no match: water lily, black locust. | `cacharel-eden-edp` |
+| Cacharel Noa | Eau de Toilette | Left out because our note list has no match: green grass. | `cacharel-noa-edt` |
+| Cacharel Yes I Am | Eau de Parfum | Left out because our note list has no match: amberwood, coumarin. | `cacharel-yes-i-am-edp` |
+| Calvin Klein CK Be | Eau de Toilette | Left out because our note list has no match: green grass. | `calvin-klein-ck-be-edt` |
+| Calvin Klein Escape | Eau de Parfum | Read from a description. The layers may not be exact. | `calvin-klein-escape-edp` |
+| Calvin Klein Escape for Men | Eau de Toilette | Read from a description. The layers may not be exact. | `calvin-klein-escape-for-men-edt` |
+| Calvin Klein Eternity | Eau de Parfum | Left out because our note list has no match: marigold. | `calvin-klein-eternity-edp` |
+| Calvin Klein Euphoria | Eau de Parfum | Left out because our note list has no match: persimmon, champaca. | `calvin-klein-euphoria-edp` |
+| Calvin Klein Euphoria Men | Eau de Toilette | Left out because our note list has no match: brazilian redwood. | `calvin-klein-euphoria-men-edt` |
+| Calvin Klein Obsession for Men | Eau de Toilette | Left out because our note list has no match: myrhh, brazilian rosewood. | `calvin-klein-obsession-for-men-edt` |
+| Carner Barcelona El Born | Eau de Parfum | Left out because our note list has no match: angelica, peru balsam. | `carner-barcelona-el-born-edp` |
+| Carner Barcelona Tardes | Eau de Parfum | Left out because our note list has no match: rosewood, celery. | `carner-barcelona-tardes-edp` |
+| Carolina Herrera 212 | Eau de Toilette | Left out because our note list has no match: cactus flower, white camelia. | `carolina-herrera-212-edt` |
 | Carolina Herrera 212 Men | Eau de Toilette | Exact pyramid to check | `carolina-herrera-212-men-edt` |
-| Carolina Herrera 212 VIP Men | Eau de Toilette | Exact pyramid to check | `carolina-herrera-212-vip-men-edt` |
+| Carolina Herrera 212 Sexy | Eau de Parfum | Left out because our note list has no match: sensual undertones, long-lasting impression, flowers, pelargonium. | `carolina-herrera-212-sexy-edp` |
+| Carolina Herrera 212 VIP Black | Eau de Parfum | Left out because our note list has no match: fennel. | `carolina-herrera-212-vip-black-edp` |
+| Carolina Herrera 212 VIP Men | Eau de Toilette | Exact pyramid to check Left out because our note list has no match: vodka. | `carolina-herrera-212-vip-men-edt` |
+| Carolina Herrera Bad Boy | Eau de Toilette | Left out because our note list has no match: black, white pepper. | `carolina-herrera-bad-boy-edt` |
+| Carolina Herrera CH Men | Eau de Toilette | Left out because our note list has no match: grass, cashmirwood. | `carolina-herrera-ch-men-edt` |
+| Carolina Herrera Good Girl Blush | Eau de Parfum | Left out because our note list has no match: coumarin. | `carolina-herrera-good-girl-blush-edp` |
+| Carolina Herrera Herrera for Men | Eau de Toilette | Left out because our note list has no match: clover. | `carolina-herrera-herrera-for-men-edt` |
+| Carolina Herrera Very Good Girl | Eau de Parfum | Left out because our note list has no match: red currant. | `carolina-herrera-very-good-girl-edp` |
+| Caron Pour Un Homme | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `caron-pour-un-homme-edt` |
+| Cartier Déclaration d'Un Soir | Eau de Toilette | Left out because our note list has no match: caraway. | `cartier-declaration-dun-soir-edt` |
+| Cartier Déclaration | Eau de Toilette | Left out because our note list has no match: caraway. | `cartier-declaration-edt` |
+| Cartier L'Envol | Eau de Parfum | Left out because our note list has no match: amberwood. | `cartier-lenvol-edp` |
+| Cartier Pasha de Cartier | Eau de Toilette | Left out because our note list has no match: caraway, brazilian rosewood. | `cartier-pasha-de-cartier-edt` |
+| Cartier Santos de Cartier | Eau de Toilette | Read from a description. The layers may not be exact. | `cartier-santos-de-cartier-edt` |
+| Chanel Allure | Eau de Parfum | Read from a description. The layers may not be exact. | `chanel-allure-edp` |
+| Chanel Allure Homme | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `chanel-allure-homme-edt` |
+| Chanel Chance Eau Fraîche | Eau de Toilette | Left out because our note list has no match: teak wood, water hyacinth. | `chanel-chance-eau-fraiche-edt` |
 | Chanel Chance Eau Splendide | Eau de Parfum | Exact pyramid to check | `chanel-chance-eau-splendide-edp` |
+| Chanel Chance Eau Vive | Eau de Toilette | Left out because our note list has no match: citruses. | `chanel-chance-eau-vive-edt` |
+| Chanel Chance | Eau de Toilette | Left out because our note list has no match: hyacinth. | `chanel-chance-edt` |
+| Chanel Coco Noir | Eau de Parfum | Left out because our note list has no match: narcissus. | `chanel-coco-noir-edp` |
+| Chanel Égoïste | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `chanel-egoiste-edt` |
+| Chloé Love Story | Eau de Parfum | Left out because our note list has no match: stephanotis, cashmirwood. | `chloe-love-story-edp` |
+| Chloé Nomade | Eau de Parfum | Left out because our note list has no match: mirabelle, amberwood. | `chloe-nomade-edp` |
+| Chopard Casmir | Eau de Parfum | Left out because our note list has no match: fruits. | `chopard-casmir-edp` |
+| Clinique Aromatics Elixir | Eau de Parfum | Left out because our note list has no match: chamomile, lemon verbena, brazilian rosewood. | `clinique-aromatics-elixir-edp` |
+| Coach Coach for Men | Eau de Toilette | Left out because our note list has no match: kumquat, amberwood. | `coach-coach-for-men-edt` |
+| Comme des Garçons 2 | Eau de Parfum | Left out because our note list has no match: angelica, west indian bay, caraway. | `comme-des-garcons-2-edp` |
+| Comme des Garçons 2 Man | Eau de Toilette | Left out because our note list has no match: caraway, kumquat. | `comme-des-garcons-2-man-edt` |
 | Comme des Garçons Avignon | Eau de Toilette | Full name is Series 3 Incense: Avignon | `comme-des-garcons-avignon-edt` |
 | Comme des Garçons Comme des Garçons | Eau de Parfum | Name shown as the house name, the 1994 original | `comme-des-garcons-comme-des-garcons-edp` |
 | Comme des Garçons Kyoto | Eau de Toilette | Full name is Series 3 Incense: Kyoto | `comme-des-garcons-kyoto-edt` |
-| Creed Absolu Aventus | Eau de Parfum | Newer scent, only the main notes are known | `creed-absolu-aventus-edp` |
-| Creed Queen of Silk | Eau de Parfum | Newer scent, only the main notes are known | `creed-queen-of-silk-edp` |
+| Creed Absolu Aventus | Eau de Parfum | Left out because our note list has no match: evernyl. | `creed-absolu-aventus-edp` |
+| Creed Aventus for Her | Eau de Parfum | Left out because our note list has no match: lilac. | `creed-aventus-for-her-edp` |
+| Creed Erolfa | Eau de Parfum | Left out because our note list has no match: caraway. | `creed-erolfa-edp` |
+| Creed Love in White | Eau de Parfum | Left out because our note list has no match: rice, narcissus. | `creed-love-in-white-edp` |
+| Creed Neroli Sauvage | Eau de Parfum | Left out because our note list has no match: verbena. | `creed-neroli-sauvage-edp` |
+| Creed Original Santal | Eau de Parfum | Left out because our note list has no match: making. | `creed-original-santal-edp` |
+| Creed Royal Oud | Eau de Parfum | Left out because our note list has no match: angelica. | `creed-royal-oud-edp` |
+| Creed Royal Water | Eau de Parfum | Left out because our note list has no match: citruses. | `creed-royal-water-edp` |
+| Davidoff Cool Water Woman | Eau de Toilette | Left out because our note list has no match: luscious, cool, gentle flowers. | `davidoff-cool-water-woman-edt` |
+| Davidoff Hot Water | Eau de Toilette | Left out because our note list has no match: paprika. | `davidoff-hot-water-edt` |
+| Davidoff Zino | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `davidoff-zino-edt` |
 | Diesel Fuel for Life | Eau de Toilette | Men's version | `diesel-fuel-for-life-edt` |
 | Dior Dior Homme | Eau de Toilette | Original iris version, changed in 2020 | `dior-dior-homme-edt` |
+| Dior Diorissimo | Eau de Toilette | Left out because our note list has no match: lilac, amaryllis, boronia. | `dior-diorissimo-edt` |
+| Dior Dolce Vita | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `dior-dolce-vita-edt` |
+| Dior Dune | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `dior-dune-edt` |
+| Dior Eau Sauvage | Eau de Toilette | Left out because our note list has no match: caraway. | `dior-eau-sauvage-edt` |
 | Dior Fahrenheit | Parfum | Exact pyramid to check | `dior-fahrenheit-parfum` |
-| Dior Sauvage Eau Forte | Parfum | Newer scent, only the main notes are known | `dior-sauvage-eau-forte-parfum` |
+| Dior Miss Dior Blooming Bouquet | Eau de Toilette | Left out because our note list has no match: sweet pea. | `dior-miss-dior-blooming-bouquet-edt` |
+| Dior Sauvage Eau Forte | Parfum | Left out because our note list has no match: offering long-lasting, magnetic masculinity. | `dior-sauvage-eau-forte-parfum` |
+| Dior Sauvage | Parfum | Left out because our note list has no match: elemi. | `dior-sauvage-parfum` |
+| Diptyque Eau Capitale | Eau de Parfum | Left out because our note list has no match: longevity, making. | `diptyque-eau-capitale-edp` |
+| Diptyque Eau des Sens | Eau de Toilette | Left out because our note list has no match: angelica. | `diptyque-eau-des-sens-edt` |
+| Diptyque Eau Duelle | Eau de Parfum | Left out because our note list has no match: calamus, junper berry, elemi. | `diptyque-eau-duelle-edp` |
+| Diptyque Fleur de Peau | Eau de Parfum | Left out because our note list has no match: angelica, carrot, amberwood. | `diptyque-fleur-de-peau-edp` |
+| Diptyque Tam Dao | Eau de Parfum | Left out because our note list has no match: myrtle, brazilian rosewood. | `diptyque-tam-dao-edp` |
+| DKNY Be Delicious | Eau de Parfum | Left out because our note list has no match: cucumber. | `dkny-be-delicious-edp` |
+| DKNY Golden Delicious | Eau de Parfum | Left out because our note list has no match: teak wood. | `dkny-golden-delicious-edp` |
+| Dolce & Gabbana 3 L'Impératrice | Eau de Toilette | Left out because our note list has no match: smooth, creamy, kiwi. | `dolce-and-gabbana-3-limperatrice-edt` |
+| Dolce & Gabbana Devotion | Eau de Parfum | Left out because our note list has no match: panacotta. | `dolce-and-gabbana-devotion-edp` |
+| Dolce & Gabbana Dolce | Eau de Parfum | Left out because our note list has no match: papaya flower, water lily, narcissus, amaryllis. | `dolce-and-gabbana-dolce-edp` |
+| Dolce & Gabbana K | Eau de Parfum | Left out because our note list has no match: pimento, cypriol oil or nagarmotha. | `dolce-and-gabbana-k-edp` |
+| Dolce & Gabbana K | Eau de Toilette | Left out because our note list has no match: citruses, pimento. | `dolce-and-gabbana-k-edt` |
+| Dolce & Gabbana Light Blue Eau Intense | Eau de Parfum | Left out because our note list has no match: marigold, amber wood. | `dolce-and-gabbana-light-blue-eau-intense-edp` |
+| Dolce & Gabbana Light Blue Eau Intense Pour Homme | Eau de Parfum | Left out because our note list has no match: amberwood. | `dolce-and-gabbana-light-blue-eau-intense-pour-homme-edp` |
+| Dolce & Gabbana Light Blue Pour Homme | Eau de Toilette | Left out because our note list has no match: muskwood. | `dolce-and-gabbana-light-blue-pour-homme-edt` |
+| D.S. & Durga Bowmakers | Eau de Parfum | Left out because our note list has no match: violin varnish, colophony, maple wood. | `ds-and-durga-bowmakers-edp` |
+| D.S. & Durga Burning Barbershop | Eau de Parfum | Left out because our note list has no match: hemlock spruce, burnt oil. | `ds-and-durga-burning-barbershop-edp` |
+| D.S. & Durga Debaser | Eau de Parfum | Left out because our note list has no match: green leaf. | `ds-and-durga-debaser-edp` |
+| D.S. & Durga Radio Bombay | Eau de Parfum | Left out because our note list has no match: boronia. | `ds-and-durga-radio-bombay-edp` |
+| Elizabeth Arden 5th Avenue | Eau de Parfum | Read from a description. The layers may not be exact. | `elizabeth-arden-5th-avenue-edp` |
 | Elizabeth Arden Green Tea | Eau de Toilette | Labeled Scent Spray | `elizabeth-arden-green-tea-edt` |
+| Elizabeth Arden Red Door | Eau de Toilette | Left out because our note list has no match: charm. | `elizabeth-arden-red-door-edt` |
+| Elizabeth Arden Sunflowers | Eau de Toilette | Read from a description. The layers may not be exact. | `elizabeth-arden-sunflowers-edt` |
+| Elizabeth Taylor White Diamonds | Eau de Toilette | Left out because our note list has no match: narcissus. | `elizabeth-taylor-white-diamonds-edt` |
+| Emper Stallion 53 | Eau de Parfum | Read from a description. The layers may not be exact. | `emper-stallion-53-edp` |
+| Estée Lauder Knowing | Eau de Parfum | Left out because our note list has no match: bay leaf, pittosporum. | `estee-lauder-knowing-edp` |
+| Estée Lauder Modern Muse | Eau de Parfum | Left out because our note list has no match: flower petals. | `estee-lauder-modern-muse-edp` |
+| Estée Lauder White Linen | Eau de Parfum | Left out because our note list has no match: lilac. | `estee-lauder-white-linen-edp` |
+| Estée Lauder Youth-Dew | Eau de Parfum | Left out because our note list has no match: deep, narcissus, cassia. | `estee-lauder-youth-dew-edp` |
+| Ex Nihilo Blue Talisman | Eau de Parfum | Left out because our note list has no match: georgywood, ambrofix™. | `ex-nihilo-blue-talisman-edp` |
+| Ex Nihilo Fleur Narcotique | Eau de Parfum | Left out because our note list has no match: petalia. | `ex-nihilo-fleur-narcotique-edp` |
 | Fragrance World After Effect | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `fragrance-world-after-effect-edp` |
+| Fragrance World Barakkat Satin Oud | Eau de Parfum | Read from a description. The layers may not be exact. | `fragrance-world-barakkat-satin-oud-edp` |
+| Fragrance World Cocktail Intense | Eau de Parfum | Read from a description. The layers may not be exact. | `fragrance-world-cocktail-intense-edp` |
 | Frédéric Malle En Passant | Eau de Parfum | Lilac has no matching note word | `frederic-malle-en-passant-edp` |
 | Frédéric Malle French Lover | Eau de Parfum | Sold as Bois d'Orage in the US for a time | `frederic-malle-french-lover-edp` |
+| Frédéric Malle Iris Poudre | Eau de Parfum | Left out because our note list has no match: palisander rosewood, ebony tree. | `frederic-malle-iris-poudre-edp` |
+| Frédéric Malle Lys Méditerranée | Eau de Parfum | Left out because our note list has no match: angelica. | `frederic-malle-lys-mediterranee-edp` |
 | Frédéric Malle Synthetic Jungle | Eau de Parfum | Later renamed Synthetic Nature | `frederic-malle-synthetic-jungle-edp` |
-| Frédéric Malle Une Rose | Eau de Parfum | Later renamed Rose Tonnerre | `frederic-malle-une-rose-edp` |
+| Frédéric Malle Une Fleur de Cassie | Eau de Parfum | Left out because our note list has no match: cassie absolute. | `frederic-malle-une-fleur-de-cassie-edp` |
+| Frédéric Malle Une Rose | Eau de Parfum | Later renamed Rose Tonnerre Left out because our note list has no match: truffle. | `frederic-malle-une-rose-edp` |
+| French Avenue Aether | Extrait de Parfum | Left out because our note list has no match: amberwood. | `french-avenue-aether-extrait` |
 | French Avenue After Effect | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `french-avenue-after-effect-edp` |
+| French Avenue Amber Empire | Extrait de Parfum | Left out because our note list has no match: liquor. The shop calls it Eau de Parfum. | `french-avenue-amber-empire-extrait` |
+| French Avenue Liquid Brun | Eau de Parfum | Left out because our note list has no match: elemi. | `french-avenue-liquid-brun-edp` |
+| French Avenue Royal Blend Bourbon | Eau de Parfum | Left out because our note list has no match: bark, peru balsam. The shop calls it Extrait de Parfum. | `french-avenue-royal-blend-bourbon-edp` |
+| French Avenue Royal Blend Nero | Eau de Parfum | Left out because our note list has no match: smooth, enveloping, sweet. The shop calls it Extrait de Parfum. | `french-avenue-royal-blend-nero-edp` |
+| French Avenue Vulcan Baie | Eau de Parfum | Left out because our note list has no match: vodka. The shop calls it Extrait de Parfum. | `french-avenue-vulcan-baie-edp` |
 | French Avenue Vulcan Feu | Eau de Parfum | Notes not confirmed by layer | `french-avenue-vulcan-feu-edp` |
+| Giardini di Toscana Bianco Latte | Eau de Parfum | Left out because our note list has no match: coumarin. | `giardini-di-toscana-bianco-latte-edp` |
+| Giorgio Armani Acqua di Giò Profondo | Eau de Parfum | Left out because our note list has no match: mastic or lentisque. | `giorgio-armani-acqua-di-gio-profondo-edp` |
 | Giorgio Armani Armani Code Absolu | Eau de Parfum | Shops disagree: Eau de Parfum or Parfum, and notes vary | `giorgio-armani-armani-code-absolu-edp` |
+| Giorgio Armani Emporio Armani Stronger With You Absolutely | Parfum | Left out because our note list has no match: elemi, davana, chestnut. | `giorgio-armani-emporio-armani-stronger-with-you-absolutely-parfum` |
+| Giorgio Armani Emporio Armani Stronger With You | Eau de Toilette | Left out because our note list has no match: chestnut. | `giorgio-armani-emporio-armani-stronger-with-you-edt` |
+| Giorgio Armani Sì Passione | Eau de Parfum | Left out because our note list has no match: amberwood. | `giorgio-armani-si-passione-edp` |
 | Gissah Hudson Valley | Eau de Parfum | Sellers give two different note lists | `gissah-hudson-valley-edp` |
+| Givenchy Amarige | Eau de Toilette | Left out because our note list has no match: acacia. | `givenchy-amarige-edt` |
+| Givenchy Ange ou Démon | Eau de Parfum | Left out because our note list has no match: brazilian rosewood. | `givenchy-ange-ou-demon-edp` |
 | Givenchy Gentleman | Eau de Toilette | 2017 version | `givenchy-gentleman-edt` |
+| Givenchy Gentleman Réserve Privée | Eau de Parfum | Left out because our note list has no match: chestnut. | `givenchy-gentleman-reserve-privee-edp` |
+| Givenchy L'Interdit Rouge | Eau de Parfum | Left out because our note list has no match: pimento leaf. | `givenchy-linterdit-rouge-edp` |
+| Givenchy Organza | Eau de Parfum | Left out because our note list has no match: mace. | `givenchy-organza-edp` |
+| Givenchy Xeryus Rouge | Eau de Toilette | Left out because our note list has no match: cactus, pimento. | `givenchy-xeryus-rouge-edt` |
+| Givenchy Ysatis | Eau de Toilette | Left out because our note list has no match: brazilian rosewood, citruses, narcissus, laurels. | `givenchy-ysatis-edt` |
 | Goldfield & Banks Bohemian Lime | Parfum | Label says perfume concentrate | `goldfield-and-banks-bohemian-lime-parfum` |
 | Goldfield & Banks Pacific Rock Moss | Parfum | Label says perfume concentrate | `goldfield-and-banks-pacific-rock-moss-parfum` |
 | Goldfield & Banks Silky Woods | Parfum | Label says perfume concentrate | `goldfield-and-banks-silky-woods-parfum` |
-| Goldfield & Banks Sunset Hour | Parfum | Label says perfume concentrate | `goldfield-and-banks-sunset-hour-parfum` |
+| Goldfield & Banks Sunset Hour | Parfum | Label says perfume concentrate Read from a description. The layers may not be exact. | `goldfield-and-banks-sunset-hour-parfum` |
 | Goutal Eau d'Hadrien | Eau de Toilette | Older bottles say Annick Goutal | `goutal-eau-dhadrien-edt` |
-| Goutal Petite Chérie | Eau de Parfum | Older bottles say Annick Goutal | `goutal-petite-cherie-edp` |
-| Gucci Flora Gorgeous Magnolia | Eau de Parfum | Newer scent, only the main notes are known | `gucci-flora-gorgeous-magnolia-edp` |
-| Gucci Guilty Pour Homme | Eau de Parfum | Exact pyramid to check | `gucci-guilty-pour-homme-edp` |
+| Goutal Petite Chérie | Eau de Parfum | Older bottles say Annick Goutal Left out because our note list has no match: grass, lilac. | `goutal-petite-cherie-edp` |
+| Gucci Flora Gorgeous Gardenia | Eau de Parfum | Left out because our note list has no match: pear blossom, frangipani. | `gucci-flora-gorgeous-gardenia-edp` |
+| Gucci Guilty | Eau de Toilette | Left out because our note list has no match: lilac. | `gucci-guilty-edt` |
+| Gucci Guilty Pour Homme | Eau de Parfum | Exact pyramid to check Left out because our note list has no match: balsamic vinegar, red chilli pepper. | `gucci-guilty-pour-homme-edp` |
+| Gucci Mémoire d'une Odeur | Eau de Parfum | Left out because our note list has no match: chamomile. | `gucci-memoire-dune-odeur-edp` |
 | Gucci Pour Homme | Eau de Toilette | 2003 version | `gucci-pour-homme-edt` |
+| Guerlain Aqua Allegoria Mandarine Basilic | Eau de Toilette | Left out because our note list has no match: chamomile. | `guerlain-aqua-allegoria-mandarine-basilic-edt` |
+| Guerlain Aqua Allegoria Pamplelune | Eau de Toilette | Left out because our note list has no match: cassia. | `guerlain-aqua-allegoria-pamplelune-edt` |
+| Guerlain Habit Rouge | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `guerlain-habit-rouge-edt` |
+| Guerlain L'Instant de Guerlain Pour Homme | Eau de Toilette | Left out because our note list has no match: crystaline citrus fruits. | `guerlain-linstant-de-guerlain-pour-homme-edt` |
+| Guerlain Mon Guerlain | Eau de Parfum | Left out because our note list has no match: coumarin. | `guerlain-mon-guerlain-edp` |
+| Guerlain Samsara | Eau de Toilette | Left out because our note list has no match: narcissus. | `guerlain-samsara-edt` |
 | Guerlain Tobacco Honey | Eau de Parfum | Newer scent, only the main notes are known | `guerlain-tobacco-honey-edp` |
+| Guy Laroche Drakkar Noir | Eau de Toilette | Left out because our note list has no match: lemon verbena, energizing introduction. | `guy-laroche-drakkar-noir-edt` |
+| Heretic Florgasm | Eau de Parfum | Left out because our note list has no match: pimento berry, linden blossom. | `heretic-florgasm-edp` |
+| Hermès 24 Faubourg | Eau de Parfum | Left out because our note list has no match: hyacinth, black elder. | `hermes-24-faubourg-edp` |
 | Hermès Barénia | Eau de Parfum | Miracle berry and butterfly lily are also listed | `hermes-barenia-edp` |
 | Hermès H24 | Eau de Toilette | Narcissus and sclarene are also listed; no matching word | `hermes-h24-edt` |
+| Hermès Kelly Calèche | Eau de Toilette | Left out because our note list has no match: narcissus. | `hermes-kelly-caleche-edt` |
 | Hermès Le Jardin de Monsieur Li | Eau de Toilette | Kumquat is the listed citrus | `hermes-le-jardin-de-monsieur-li-edt` |
-| Hugo Boss Boss Bottled | Eau de Parfum | Exact pyramid to check | `hugo-boss-boss-bottled-edp` |
+| Hermès Un Jardin en Méditerranée | Eau de Toilette | Left out because our note list has no match: white oleander. | `hermes-un-jardin-en-mediterranee-edt` |
+| Hermès Un Jardin sur le Toit | Eau de Toilette | Left out because our note list has no match: grass, earthy accords. | `hermes-un-jardin-sur-le-toit-edt` |
+| Histoires de Parfums 1969 | Eau de Parfum | Left out because our note list has no match: spicy floral heart, gourmand, mysteriously alluring. | `histoires-de-parfums-1969-edp` |
+| Hugo Boss Boss Bottled | Eau de Parfum | Exact pyramid to check Left out because our note list has no match: chestnut. | `hugo-boss-boss-bottled-edp` |
+| Hugo Boss Boss Bottled | Eau de Toilette | Left out because our note list has no match: olive tree. | `hugo-boss-boss-bottled-edt` |
 | Hugo Boss Boss Bottled Elixir | Parfum | Sold as Parfum Intense | `hugo-boss-boss-bottled-elixir-parfum` |
-| Issey Miyake A Drop d'Issey | Eau de Parfum | Lilac is the signature note; no matching word | `issey-miyake-a-drop-dissey-edp` |
+| Hugo Boss Boss Bottled Infinite | Eau de Parfum | Left out because our note list has no match: invigorating start, masculine core. | `hugo-boss-boss-bottled-infinite-edp` |
+| Hugo Boss Boss Bottled Night | Eau de Toilette | Left out because our note list has no match: louro amarelo wood. | `hugo-boss-boss-bottled-night-edt` |
+| Hugo Boss Boss Bottled | Parfum | Left out because our note list has no match: lasting intensity, enduring power. | `hugo-boss-boss-bottled-parfum` |
+| Hugo Boss Boss The Scent | Eau de Toilette | Left out because our note list has no match: maninka. | `hugo-boss-boss-the-scent-edt` |
+| Initio Paragon | Extrait de Parfum | Left out because our note list has no match: creating an uplifting, invigorating atmosphere, palo santo. | `initio-paragon-extrait` |
+| Issey Miyake A Drop d'Issey | Eau de Parfum | Left out because our note list has no match: lilac. | `issey-miyake-a-drop-dissey-edp` |
 | Issey Miyake Fusion d'Issey | Eau de Toilette | Order and coconut water / fig milk wording | `issey-miyake-fusion-dissey-edt` |
+| Issey Miyake Nuit d'Issey | Eau de Toilette | Left out because our note list has no match: trees. | `issey-miyake-nuit-dissey-edt` |
 | Jean Paul Gaultier Gaultier 2 | Eau de Parfum | Concentration label | `jean-paul-gaultier-gaultier-2-edp` |
-| Jean Paul Gaultier Gaultier Divine | Eau de Parfum | Meringue is also listed | `jean-paul-gaultier-gaultier-divine-edp` |
+| Jean Paul Gaultier Gaultier Divine | Eau de Parfum | Left out because our note list has no match: calypsone, meringue. | `jean-paul-gaultier-gaultier-divine-edp` |
+| Jean Paul Gaultier Ultra Male | Eau de Toilette | Left out because our note list has no match: caraway. | `jean-paul-gaultier-ultra-male-edt` |
+| Jimmy Choo Blossom | Eau de Parfum | Left out because our note list has no match: citrus, sweet pea. | `jimmy-choo-blossom-edp` |
+| Jimmy Choo Man Ice | Eau de Toilette | Left out because our note list has no match: cedrat. | `jimmy-choo-man-ice-edt` |
+| Jimmy Choo Urban Hero | Eau de Parfum | Left out because our note list has no match: rosewood. | `jimmy-choo-urban-hero-edp` |
+| Jo Malone London Blackberry & Bay | Eau de Cologne | Left out because our note list has no match: grapefruit blossom, bay leaf. | `jo-malone-london-blackberry-and-bay-edc` |
 | Jo Malone London Bronze Wood & Leather | Eau de Cologne | Cologne Intense line | `jo-malone-london-bronze-wood-and-leather-edc` |
 | Jo Malone London Cypress & Grapevine | Eau de Cologne | Cologne Intense line | `jo-malone-london-cypress-and-grapevine-edc` |
 | Jo Malone London Dark Amber & Ginger Lily | Eau de Cologne | Cologne Intense line | `jo-malone-london-dark-amber-and-ginger-lily-edc` |
+| Jo Malone London Earl Grey & Cucumber | Eau de Cologne | Left out because our note list has no match: beeswax. | `jo-malone-london-earl-grey-and-cucumber-edc` |
+| Jo Malone London Grapefruit | Eau de Cologne | Left out because our note list has no match: paprika. | `jo-malone-london-grapefruit-edc` |
+| Jo Malone London Lime Basil & Mandarin | Eau de Cologne | Left out because our note list has no match: lilac. | `jo-malone-london-lime-basil-and-mandarin-edc` |
 | Jo Malone London Myrrh & Tonka | Eau de Cologne | Cologne Intense line | `jo-malone-london-myrrh-and-tonka-edc` |
+| Jo Malone London Nectarine Blossom & Honey | Eau de Cologne | Left out because our note list has no match: nectarine, black locust. | `jo-malone-london-nectarine-blossom-and-honey-edc` |
 | Jo Malone London Oud & Bergamot | Eau de Cologne | Cologne Intense line | `jo-malone-london-oud-and-bergamot-edc` |
-| Jo Malone London Scarlet Poppy | Eau de Cologne | Cologne Intense line | `jo-malone-london-scarlet-poppy-edc` |
+| Jo Malone London Pomegranate Noir | Eau de Cologne | Left out because our note list has no match: cardamon. | `jo-malone-london-pomegranate-noir-edc` |
+| Jo Malone London Red Roses | Eau de Cologne | Left out because our note list has no match: beeswax. | `jo-malone-london-red-roses-edc` |
+| Jo Malone London Scarlet Poppy | Eau de Cologne | Cologne Intense line Left out because our note list has no match: poppy, barley. | `jo-malone-london-scarlet-poppy-edc` |
 | Jo Malone London Tuberose Angelica | Eau de Cologne | Cologne Intense line | `jo-malone-london-tuberose-angelica-edc` |
 | Jo Malone London Velvet Rose & Oud | Eau de Cologne | Cologne Intense line | `jo-malone-london-velvet-rose-and-oud-edc` |
-| Kayali Citrus 08 | Eau de Parfum | Notes not confirmed | `kayali-citrus-08-edp` |
-| Kayali Déjà Vu White Flower 57 | Eau de Parfum | Notes not confirmed | `kayali-deja-vu-white-flower-57-edp` |
-| Kayali Invite Only Amber 23 | Eau de Parfum | Notes not confirmed | `kayali-invite-only-amber-23-edp` |
+| Jo Malone London Wild Bluebell | Eau de Cologne | Left out because our note list has no match: persimmon. | `jo-malone-london-wild-bluebell-edc` |
+| John Varvatos Artisan | Eau de Toilette | Left out because our note list has no match: marjoram. | `john-varvatos-artisan-edt` |
+| Juicy Couture Juicy Couture | Eau de Parfum | Left out because our note list has no match: hyacinth, marigold, rose hip, creme brulee. | `juicy-couture-juicy-couture-edp` |
+| Juicy Couture Viva La Juicy La Fleur | Eau de Toilette | Left out because our note list has no match: water lily. | `juicy-couture-viva-la-juicy-la-fleur-edt` |
+| Juliette Has a Gun Magnolia Bliss | Eau de Parfum | Left out because our note list has no match: nectarine, greengage. | `juliette-has-a-gun-magnolia-bliss-edp` |
+| Juliette Has a Gun Moscow Mule | Eau de Parfum | Left out because our note list has no match: norlimbanol, ambretolide. | `juliette-has-a-gun-moscow-mule-edp` |
+| Juliette Has a Gun Sunny Side Up | Eau de Parfum | Left out because our note list has no match: amyris. | `juliette-has-a-gun-sunny-side-up-edp` |
+| Kate Spade New York | Eau de Parfum | Left out because our note list has no match: citruses. | `kate-spade-new-york-edp` |
+| Kayali Citrus 08 | Eau de Parfum | Read from a description. The layers may not be exact. | `kayali-citrus-08-edp` |
+| Kayali Déjà Vu White Flower 57 | Eau de Parfum | Read from a description. The layers may not be exact. | `kayali-deja-vu-white-flower-57-edp` |
+| Kayali Eden Juicy Apple 01 | Eau de Parfum | Read from a description. The layers may not be exact. | `kayali-eden-juicy-apple-01-edp` |
+| Kayali Invite Only Amber 23 | Eau de Parfum | Read from a description. The layers may not be exact. | `kayali-invite-only-amber-23-edp` |
 | Kayali Lovefest Burning Cherry 48 | Eau de Parfum | Pyramid order; palo santo also listed | `kayali-lovefest-burning-cherry-48-edp` |
-| Kayali Musk 12 | Eau de Parfum | Notes not confirmed | `kayali-musk-12-edp` |
-| Kayali The Wedding Silk Santal 36 | Eau de Parfum | Notes not confirmed | `kayali-the-wedding-silk-santal-36-edp` |
-| Kayali Utopia Vanilla Coco 21 | Eau de Parfum | Notes not confirmed | `kayali-utopia-vanilla-coco-21-edp` |
-| Kayali Vanilla Candy Rock Sugar 42 | Eau de Parfum | Notes not confirmed | `kayali-vanilla-candy-rock-sugar-42-edp` |
+| Kayali Musk 12 | Eau de Parfum | Read from a description. The layers may not be exact. | `kayali-musk-12-edp` |
+| Kayali The Wedding Silk Santal 36 | Eau de Parfum | Read from a description. The layers may not be exact. | `kayali-the-wedding-silk-santal-36-edp` |
+| Kayali Utopia Vanilla Coco 21 | Eau de Parfum | Read from a description. The layers may not be exact. | `kayali-utopia-vanilla-coco-21-edp` |
+| Kayali Vanilla 28 | Eau de Parfum | Left out because our note list has no match: amberwood. | `kayali-vanilla-28-edp` |
+| Kayali Vanilla Candy Rock Sugar 42 | Eau de Parfum | Read from a description. The layers may not be exact. | `kayali-vanilla-candy-rock-sugar-42-edp` |
 | Kayali Yum Boujee Marshmallow 81 | Eau de Parfum | Key notes only | `kayali-yum-boujee-marshmallow-81-edp` |
+| Kayali Yum Pistachio Gelato 33 | Eau de Parfum | Read from a description. The layers may not be exact. | `kayali-yum-pistachio-gelato-33-edp` |
 | Kenzo Kenzo Amour | Eau de Parfum | Rice, cherry blossom and frangipani are also listed | `kenzo-kenzo-amour-edp` |
+| Kenzo Kenzo Homme | Eau de Toilette | Left out because our note list has no match: citruses. | `kenzo-kenzo-homme-edt` |
+| Kenzo L'Eau par Kenzo | Eau de Toilette | Left out because our note list has no match: reed, green lilac, water lily, amaryllis. | `kenzo-leau-par-kenzo-edt` |
 | Khadlaj Island Dreams | Extrait de Parfum | Some shops say Eau de Parfum | `khadlaj-island-dreams-extrait` |
 | Khadlaj Island | Extrait de Parfum | Some shops say Eau de Parfum | `khadlaj-island-extrait` |
 | Khadlaj Island Vanilla Dunes | Extrait de Parfum | Some shops say Eau de Parfum | `khadlaj-island-vanilla-dunes-extrait` |
 | Kilian A Taste of Heaven | Eau de Parfum | Full name ends with absinthe verte | `kilian-a-taste-of-heaven-edp` |
 | Kilian Apple Brandy on the Rocks | Eau de Parfum | First sold as Apple Brandy in New York | `kilian-apple-brandy-on-the-rocks-edp` |
 | Kilian Back to Black | Eau de Parfum | Full name ends with aphrodisiac | `kilian-back-to-black-edp` |
-| Kilian Dark Lord | Eau de Parfum | Full name Dark Lord Ex Tenebris Lux | `kilian-dark-lord-edp` |
+| Kilian Dark Lord | Eau de Parfum | Full name Dark Lord Ex Tenebris Lux Left out because our note list has no match: cypriol oil. | `kilian-dark-lord-edp` |
+| Kilian Good Girl Gone Bad | Eau de Parfum | Left out because our note list has no match: narcissus. | `kilian-good-girl-gone-bad-edp` |
+| Kilian Moonlight in Heaven | Eau de Parfum | Left out because our note list has no match: rice. | `kilian-moonlight-in-heaven-edp` |
+| Kilian Old Fashioned | Eau de Parfum | Left out because our note list has no match: wheat, davana, immortelle. | `kilian-old-fashioned-edp` |
+| Kilian Roses on Ice | Eau de Parfum | Left out because our note list has no match: cucumber. | `kilian-roses-on-ice-edp` |
 | Kilian Straight to Heaven | Eau de Parfum | Full name ends with white cristal | `kilian-straight-to-heaven-edp` |
-| Lacoste Essential | Eau de Toilette | Tomato leaf is the signature note | `lacoste-essential-edt` |
-| Lancôme Hypnôse | Eau de Parfum | Passion flower is the signature note | `lancome-hypnose-edp` |
-| Lattafa Al Qiam Silver | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `lattafa-al-qiam-silver-edp` |
-| Lattafa Angham | Eau de Parfum | Notes not confirmed by layer | `lattafa-angham-edp` |
-| Lattafa Ansaam Gold | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `lattafa-ansaam-gold-edp` |
+| Lacoste Essential | Eau de Toilette | Left out because our note list has no match: cassia, tomato leaf. | `lacoste-essential-edt` |
+| Lacoste L.12.12 Noir | Eau de Toilette | Left out because our note list has no match: verbena, coumarin. | `lacoste-l1212-noir-edt` |
+| Lacoste Touch of Pink | Eau de Toilette | Left out because our note list has no match: carrot seeds. | `lacoste-touch-of-pink-edt` |
+| Lancôme Hypnôse | Eau de Parfum | Left out because our note list has no match: passion flower. | `lancome-hypnose-edp` |
+| Lancôme Poême | Eau de Parfum | Left out because our note list has no match: narcissus, datura, himalayan poppy, vanilla flower. | `lancome-poeme-edp` |
+| Lattafa Al Qiam Silver | Eau de Parfum | Left out because our note list has no match: sweet citrus. | `lattafa-al-qiam-silver-edp` |
+| Lattafa Asad Bourbon | Eau de Parfum | Left out because our note list has no match: davana. | `lattafa-asad-bourbon-edp` |
+| Lattafa Asad Elixir | Eau de Parfum | Left out because our note list has no match: sharp. | `lattafa-asad-elixir-edp` |
+| Lattafa Bade'e Al Oud Noble Blush | Eau de Parfum | Left out because our note list has no match: meringue, nutty. | `lattafa-badee-al-oud-noble-blush-edp` |
+| Lattafa Eclaire | Eau de Parfum | Left out because our note list has no match: creamy sweetness. | `lattafa-eclaire-edp` |
+| Lattafa Ejaazi | Eau de Parfum | Left out because our note list has no match: citruses, myrtle. | `lattafa-ejaazi-edp` |
 | Lattafa Fakhar Gold | Extrait de Parfum | Sold as Fakhar Lattafa Gold Extrait; check exact name | `lattafa-fakhar-gold-extrait` |
-| Lattafa Jasoor | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `lattafa-jasoor-edp` |
-| Lattafa Nebras | Eau de Parfum | Notes not confirmed by layer | `lattafa-nebras-edp` |
-| Lattafa Pisa | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `lattafa-pisa-edp` |
-| Lattafa Pride Masa | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `lattafa-pride-masa-edp` |
-| Lattafa Tharwah Gold | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `lattafa-tharwah-gold-edp` |
-| Lattafa The Kingdom for Men | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `lattafa-the-kingdom-for-men-edp` |
-| Lattafa Velvet Oud | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `lattafa-velvet-oud-edp` |
-| Liquides Imaginaires Bloody Wood | Eau de Parfum | Shops disagree on the notes; these are the version most of them list. | `liquides-imaginaires-bloody-wood-edp` |
+| Lattafa Haya | Eau de Parfum | Left out because our note list has no match: champagne, chestnut. | `lattafa-haya-edp` |
+| Lattafa Hayaati | Eau de Parfum | Left out because our note list has no match: harmonious. | `lattafa-hayaati-edp` |
+| Lattafa Her Confession | Eau de Parfum | Left out because our note list has no match: long-lasting foundation, allure, mystikal. | `lattafa-her-confession-edp` |
+| Lattafa His Confession | Eau de Parfum | Left out because our note list has no match: sophistication, memorable impression. | `lattafa-his-confession-edp` |
+| Lattafa Khamrah Dukhan | Eau de Parfum | Left out because our note list has no match: pimento. | `lattafa-khamrah-dukhan-edp` |
+| Lattafa Maahir | Eau de Parfum | Left out because our note list has no match: vanilla flower. | `lattafa-maahir-edp` |
+| Lattafa Opulent Musk | Eau de Parfum | Left out because our note list has no match: light. | `lattafa-opulent-musk-edp` |
+| Lattafa Oud Mood | Eau de Parfum | Left out because our note list has no match: pimento. | `lattafa-oud-mood-edp` |
+| Lattafa Pride Masa | Eau de Parfum | Left out because our note list has no match: everlasting flower. | `lattafa-pride-masa-edp` |
+| Lattafa Ramz Silver | Eau de Parfum | Left out because our note list has no match: full, olive flowers. | `lattafa-ramz-silver-edp` |
+| Lattafa The Kingdom for Men | Eau de Parfum | Left out because our note list has no match: sophisticated aroma. | `lattafa-the-kingdom-for-men-edp` |
+| Lattafa Yara Elixir | Eau de Parfum | Left out because our note list has no match: creamy, dangerously addictive. | `lattafa-yara-elixir-edp` |
+| Liquides Imaginaires Blanche Bête | Eau de Parfum | Left out because our note list has no match: mystikal, mahonial. | `liquides-imaginaires-blanche-bete-edp` |
+| Liquides Imaginaires Bloody Wood | Eau de Parfum | Left out because our note list has no match: red wine. | `liquides-imaginaires-bloody-wood-edp` |
+| Liz Claiborne Curve for Men | Eau de Cologne | Left out because our note list has no match: cactus. | `liz-claiborne-curve-for-men-edc` |
 | Maison Alhambra Amber & Leather | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `maison-alhambra-amber-and-leather-edp` |
-| Maison Alhambra Fabulo Intense | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `maison-alhambra-fabulo-intense-edp` |
-| Maison Alhambra Glacier Le Noir | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `maison-alhambra-glacier-le-noir-edp` |
-| Maison Alhambra Infini Elixir | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `maison-alhambra-infini-elixir-edp` |
-| Maison Alhambra Jean Lowe Azure | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `maison-alhambra-jean-lowe-azure-edp` |
+| Maison Alhambra Dark Door Sport | Eau de Parfum | Read from a description. The layers may not be exact. | `maison-alhambra-dark-door-sport-edp` |
+| Maison Alhambra Glacier Le Noir | Eau de Parfum | Left out because our note list has no match: comforting. | `maison-alhambra-glacier-le-noir-edp` |
 | Maison Alhambra Jean Lowe Immortel | Eau de Parfum | Notes to be confirmed against the brand's own list | `maison-alhambra-jean-lowe-immortel-edp` |
-| Maison Alhambra Jorge di Profumo | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `maison-alhambra-jorge-di-profumo-edp` |
 | Maison Alhambra Karat | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `maison-alhambra-karat-edp` |
-| Maison Alhambra Kismet Angel | Eau de Parfum | Notes to be confirmed against the brand's own list | `maison-alhambra-kismet-angel-edp` |
-| Maison Alhambra La Rouge Baroque | Eau de Parfum | Notes to be confirmed against the brand's own list | `maison-alhambra-la-rouge-baroque-edp` |
-| Maison Alhambra Pink Eclipse | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `maison-alhambra-pink-eclipse-edp` |
+| Maison Alhambra Kismet Angel | Eau de Parfum | Left out because our note list has no match: honeycomb. | `maison-alhambra-kismet-angel-edp` |
+| Maison Alhambra Perseus | Eau de Parfum | Left out because our note list has no match: creamy. | `maison-alhambra-perseus-edp` |
 | Maison Alhambra Sceptre Bronzite | Eau de Parfum | Added from dupe guides. Its notes and strength were not looked up | `maison-alhambra-sceptre-bronzite-edp` |
 | Maison Alhambra Toscano Leather | Eau de Parfum | Only the notes in the name are listed; find the full list | `maison-alhambra-toscano-leather-edp` |
+| Maison Alhambra Victorioso | Eau de Parfum | Read from a description. The layers may not be exact. | `maison-alhambra-victorioso-edp` |
 | Maison Alhambra Woody Oud | Eau de Parfum | Only the notes in the name are listed; find the full list | `maison-alhambra-woody-oud-edp` |
-| Maison Crivelli Oud Maracujá | Extrait de Parfum | Full note list not confirmed; oud and passion fruit are. | `maison-crivelli-oud-maracuja-extrait` |
+| Maison Francis Kurkdjian 724 | Eau de Parfum | Left out because our note list has no match: sweet pea. | `maison-francis-kurkdjian-724-edp` |
+| Maison Francis Kurkdjian À la Rose | Eau de Parfum | Left out because our note list has no match: sweet pea. | `maison-francis-kurkdjian-a-la-rose-edp` |
+| Maison Francis Kurkdjian Amyris Femme | Eau de Parfum | Left out because our note list has no match: lemon blossom, amyris. | `maison-francis-kurkdjian-amyris-femme-edp` |
+| Maison Francis Kurkdjian Aqua Media Cologne Forte | Eau de Parfum | Left out because our note list has no match: sweet fennel. | `maison-francis-kurkdjian-aqua-media-cologne-forte-edp` |
+| Maison Francis Kurkdjian Féminin Pluriel | Eau de Parfum | Left out because our note list has no match: earthiness. | `maison-francis-kurkdjian-feminin-pluriel-edp` |
+| Maison Francis Kurkdjian Gentle Fluidity Gold | Eau de Parfum | Left out because our note list has no match: amberwood. | `maison-francis-kurkdjian-gentle-fluidity-gold-edp` |
+| Maison Francis Kurkdjian Oud | Eau de Parfum | Left out because our note list has no match: elemi. | `maison-francis-kurkdjian-oud-edp` |
+| Maison Francis Kurkdjian Petit Matin | Eau de Parfum | Left out because our note list has no match: litsea cubeba. | `maison-francis-kurkdjian-petit-matin-edp` |
 | Maison Margiela Replica Afternoon Delight | Eau de Toilette | Madeleine, angelica and carrot also listed | `maison-margiela-replica-afternoon-delight-edt` |
-| Maison Margiela Replica From the Garden | Eau de Toilette | Notes not confirmed | `maison-margiela-replica-from-the-garden-edt` |
-| Maison Margiela Replica Under the Stars | Eau de Toilette | Notes not confirmed | `maison-margiela-replica-under-the-stars-edt` |
-| Marc-Antoine Barrois Tilia | Eau de Parfum | Its main note is linden, which we do not track | `marc-antoine-barrois-tilia-edp` |
-| Marc Jacobs Daisy Dream | Eau de Toilette | Blue wisteria is also listed | `marc-jacobs-daisy-dream-edt` |
-| Marc Jacobs Daisy Ever So Fresh | Eau de Parfum | Notes not confirmed | `marc-jacobs-daisy-ever-so-fresh-edp` |
+| Maison Margiela Replica Coffee Break | Eau de Toilette | Left out because our note list has no match: pepper essence. | `maison-margiela-replica-coffee-break-edt` |
+| Maison Margiela Replica From the Garden | Eau de Toilette | Left out because our note list has no match: tomato leaves. | `maison-margiela-replica-from-the-garden-edt` |
+| Maison Margiela Replica On a Date | Eau de Toilette | Left out because our note list has no match: davana. | `maison-margiela-replica-on-a-date-edt` |
+| Maison Margiela Replica Sailing Day | Eau de Toilette | Left out because our note list has no match: amyl salicylate, amberwood. | `maison-margiela-replica-sailing-day-edt` |
+| Maison Margiela Replica Springtime in a Park | Eau de Toilette | Left out because our note list has no match: airy. | `maison-margiela-replica-springtime-in-a-park-edt` |
+| Mancera Amore Caffè | Eau de Parfum | Left out because our note list has no match: amaretto. | `mancera-amore-caffe-edp` |
+| Mancera Black Gold | Eau de Parfum | Left out because our note list has no match: citrus fruits. | `mancera-black-gold-edp` |
+| Mancera Coco Vanille | Eau de Parfum | Left out because our note list has no match: tiare flowers. | `mancera-coco-vanille-edp` |
+| Mancera Holidays | Eau de Parfum | Left out because our note list has no match: tiare flower. | `mancera-holidays-edp` |
+| Mancera Tonka Cola | Eau de Parfum | Left out because our note list has no match: fizzy cola. | `mancera-tonka-cola-edp` |
+| Marc-Antoine Barrois B683 | Eau de Parfum | Left out because our note list has no match: red chilli pepper. | `marc-antoine-barrois-b683-edp` |
+| Marc-Antoine Barrois Ganymede | Eau de Parfum | Left out because our note list has no match: immortelle. | `marc-antoine-barrois-ganymede-edp` |
+| Marc-Antoine Barrois Tilia | Eau de Parfum | Left out because our note list has no match: ambrofix™, georgywood. | `marc-antoine-barrois-tilia-edp` |
+| Marc Jacobs Daisy Dream | Eau de Toilette | Left out because our note list has no match: wisteria. | `marc-jacobs-daisy-dream-edt` |
+| Marc Jacobs Daisy Eau So Fresh | Eau de Toilette | Left out because our note list has no match: apple blossom. | `marc-jacobs-daisy-eau-so-fresh-edt` |
 | Marc Jacobs Daisy Love | Eau de Toilette | Cloudberry and daisy petals are the lead notes | `marc-jacobs-daisy-love-edt` |
 | Marc Jacobs Daisy Wild | Eau de Parfum | Banana blossom is the listed note | `marc-jacobs-daisy-wild-edp` |
+| Marc Jacobs Decadence | Eau de Parfum | Left out because our note list has no match: liquidambar. | `marc-jacobs-decadence-edp` |
+| Marc Jacobs Dot | Eau de Parfum | Left out because our note list has no match: exotic pitahaya. | `marc-jacobs-dot-edp` |
+| Marc Jacobs Honey | Eau de Parfum | Left out because our note list has no match: punch. | `marc-jacobs-honey-edp` |
 | Marc Jacobs Perfect | Eau de Parfum | Daffodil and almond milk wording | `marc-jacobs-perfect-edp` |
-| Marc Jacobs Perfect Intense | Eau de Parfum | Daffodil and roasted almond wording | `marc-jacobs-perfect-intense-edp` |
-| Michael Kors Gorgeous! | Eau de Parfum | Notes not confirmed | `michael-kors-gorgeous-edp` |
+| Marc Jacobs Perfect Intense | Eau de Parfum | Daffodil and roasted almond wording Left out because our note list has no match: narcissus. | `marc-jacobs-perfect-intense-edp` |
+| Mäurer & Wirtz Tabac Original | Eau de Cologne | Left out because our note list has no match: lasting impression. | `maurer-and-wirtz-tabac-original-edc` |
+| Memo Paris Italian Leather | Eau de Parfum | Left out because our note list has no match: tomato leaf. | `memo-paris-italian-leather-edp` |
+| Memo Paris Russian Leather | Eau de Parfum | Left out because our note list has no match: earthy, immersive experience. | `memo-paris-russian-leather-edp` |
 | Miu Miu Twist | Eau de Parfum | Apple blossom and pink amber wording | `miu-miu-twist-edp` |
-| Montblanc Starwalker | Eau de Toilette | Bamboo is also listed | `montblanc-starwalker-edt` |
-| Moschino Toy 2 Bubble Gum | Eau de Toilette | Bubble gum accord also listed | `moschino-toy-2-bubble-gum-edt` |
-| Moschino Uomo? | Eau de Toilette | Kumquat also listed | `moschino-uomo-edt` |
+| Montale Dark Purple | Eau de Parfum | Left out because our note list has no match: teakwood. | `montale-dark-purple-edp` |
+| Montblanc Explorer Ultra Blue | Eau de Parfum | Left out because our note list has no match: exotic fruits. | `montblanc-explorer-ultra-blue-edp` |
+| Montblanc Legend | Eau de Toilette | Left out because our note list has no match: lemon verbena, coumarin. | `montblanc-legend-edt` |
+| Montblanc Starwalker | Eau de Toilette | Left out because our note list has no match: bamboo. | `montblanc-starwalker-edt` |
+| Moschino Cheap and Chic | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `moschino-cheap-and-chic-edt` |
+| Moschino Toy 2 Bubble Gum | Eau de Toilette | Left out because our note list has no match: bubble gum, blueberry, peach blossom. | `moschino-toy-2-bubble-gum-edt` |
+| Moschino Toy 2 | Eau de Parfum | Left out because our note list has no match: white currant, amberwood. | `moschino-toy-2-edp` |
+| Moschino Toy Boy | Eau de Parfum | Left out because our note list has no match: elemi, flax, sylkolide. | `moschino-toy-boy-edp` |
+| Moschino Uomo? | Eau de Toilette | Left out because our note list has no match: kumquat, brazilian rosewood. | `moschino-uomo-edt` |
 | Mugler A*Men | Eau de Toilette | Tar is also listed | `mugler-a-men-edt` |
 | Mugler Alien Hypersense | Eau de Parfum | Notes not confirmed | `mugler-alien-hypersense-edp` |
-| Mugler Alien Man | Eau de Toilette | Notes not confirmed | `mugler-alien-man-edt` |
+| Mugler Alien Man | Eau de Toilette | Left out because our note list has no match: dill, beech. | `mugler-alien-man-edt` |
 | Mugler Aura | Eau de Parfum | Tiger liana and wolfwood are house names | `mugler-aura-edp` |
 | Mugler Womanity | Eau de Parfum | Caviar accord | `mugler-womanity-edp` |
-| Nasomatto Absinth | Extrait de Parfum | House publishes no official notes; these are the commonly reported ones. | `nasomatto-absinth-extrait` |
+| Nabeel Nasaem | Perfume Oil | Left out because our note list has no match: terragon, nagarmotha. The shop calls it Eau de Parfum. | `nabeel-nasaem-oil` |
+| Narciso Rodriguez For Him Bleu Noir | Eau de Toilette | Left out because our note list has no match: ebony wood. | `narciso-rodriguez-for-him-bleu-noir-edt` |
+| Nasomatto Absinth | Extrait de Parfum | Left out because our note list has no match: bitter herbs. | `nasomatto-absinth-extrait` |
 | Nasomatto Baraonda | Extrait de Parfum | House publishes no official notes; these are the commonly reported ones. | `nasomatto-baraonda-extrait` |
-| Nasomatto Black Afgano | Extrait de Parfum | House publishes no official notes; these are the commonly reported ones. | `nasomatto-black-afgano-extrait` |
-| Nasomatto Blamage | Extrait de Parfum | House publishes no official notes. | `nasomatto-blamage-extrait` |
-| Nasomatto China White | Extrait de Parfum | House publishes no official notes. | `nasomatto-china-white-extrait` |
-| Nasomatto Narcotic V. | Extrait de Parfum | House publishes no official notes; these are the commonly reported ones. | `nasomatto-narcotic-v-extrait` |
-| Nasomatto Nudiflorum | Extrait de Parfum | House publishes no official notes. | `nasomatto-nudiflorum-extrait` |
-| Nasomatto Pardon | Extrait de Parfum | House publishes no official notes; these are the commonly reported ones. | `nasomatto-pardon-extrait` |
-| Nasomatto Silver Musk | Extrait de Parfum | House publishes no official notes; these are the commonly reported ones. | `nasomatto-silver-musk-extrait` |
-| Nautica Blue | Eau de Toilette | Pyramid sources vary | `nautica-blue-edt` |
+| Nasomatto Black Afgano | Extrait de Parfum | Left out because our note list has no match: cannabis. | `nasomatto-black-afgano-extrait` |
+| Nasomatto China White | Extrait de Parfum | Left out because our note list has no match: animalic, balm. | `nasomatto-china-white-extrait` |
+| Nasomatto Nudiflorum | Extrait de Parfum | Left out because our note list has no match: salicylate, animalic. | `nasomatto-nudiflorum-extrait` |
+| Nautica Blue | Eau de Toilette | Pyramid sources vary Left out because our note list has no match: water lily. | `nautica-blue-edt` |
 | Nautica Midnight Voyage | Eau de Toilette | Notes not confirmed | `nautica-midnight-voyage-edt` |
+| Nina Ricci L'Air du Temps | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `nina-ricci-lair-du-temps-edt` |
 | Nina Ricci Luna | Eau de Toilette | Notes not confirmed | `nina-ricci-luna-edt` |
-| Orientica Amber Rouge | Eau de Parfum | Shops give two different note lists | `orientica-amber-rouge-edp` |
-| Orientica Oud Saffron | Eau de Parfum | Only the notes in the name are listed; find the full list | `orientica-oud-saffron-edp` |
-| Orto Parisi Boccanera | Parfum | House publishes no official notes and shops disagree. Shops also list it as Parfum or Extrait; check the box. | `orto-parisi-boccanera-parfum` |
-| Orto Parisi Brutus | Parfum | House publishes no official notes and shops disagree. Shops also list it as Parfum or Extrait; check the box. | `orto-parisi-brutus-parfum` |
-| Orto Parisi Seminalis | Parfum | House publishes no official notes and shops disagree. Shops also list it as Parfum or Extrait; check the box. | `orto-parisi-seminalis-parfum` |
-| Orto Parisi Terroni | Parfum | House publishes no official notes and shops disagree. Shops also list it as Parfum or Extrait; check the box. | `orto-parisi-terroni-parfum` |
-| Parfums de Marly Kalan | Eau de Parfum | Check the notes against the brand page. | `parfums-de-marly-kalan-edp` |
-| Parfums de Marly Palatine | Eau de Parfum | Notes come from one seller; check against the brand page. | `parfums-de-marly-palatine-edp` |
+| Nina Ricci Nina | Eau de Toilette | Left out because our note list has no match: amalfi, datura. | `nina-ricci-nina-edt` |
+| Nina Ricci Ricci Ricci | Eau de Parfum | Left out because our note list has no match: rhuburb, datura. | `nina-ricci-ricci-ricci-edp` |
+| Nishane Tuberóza | Extrait de Parfum | Left out because our note list has no match: marigold. | `nishane-tuberoza-extrait` |
+| Nishane Wulóng Chá | Extrait de Parfum | Left out because our note list has no match: litsea cubeba. | `nishane-wulong-cha-extrait` |
+| Orientica Amber Rouge | Eau de Parfum | Left out because our note list has no match: amberwood. | `orientica-amber-rouge-edp` |
+| Orientica Oud Saffron | Eau de Parfum | Left out because our note list has no match: oriental. | `orientica-oud-saffron-edp` |
+| Orto Parisi Brutus | Parfum | Left out because our note list has no match: brutus, complexity. | `orto-parisi-brutus-parfum` |
+| Orto Parisi Seminalis | Parfum | Read from a description. The layers may not be exact. | `orto-parisi-seminalis-parfum` |
+| Parfums de Marly Althaïr | Eau de Parfum | Left out because our note list has no match: elemi. | `parfums-de-marly-althair-edp` |
+| Parfums de Marly Carlisle | Eau de Parfum | Left out because our note list has no match: davana. | `parfums-de-marly-carlisle-edp` |
+| Parfums de Marly Cassili | Eau de Parfum | Left out because our note list has no match: red currant, frangipani, petalia. | `parfums-de-marly-cassili-edp` |
+| Parfums de Marly Castley | Eau de Parfum | Left out because our note list has no match: timur. | `parfums-de-marly-castley-edp` |
+| Parfums de Marly Galloway | Eau de Parfum | Left out because our note list has no match: citrus. | `parfums-de-marly-galloway-edp` |
+| Parfums de Marly Layton Exclusif | Eau de Parfum | Left out because our note list has no match: water lily. | `parfums-de-marly-layton-exclusif-edp` |
+| Parfums de Marly Meliora | Eau de Parfum | Left out because our note list has no match: comforting. | `parfums-de-marly-meliora-edp` |
+| Parfums de Marly Palatine | Eau de Parfum | Left out because our note list has no match: floral bouquet. | `parfums-de-marly-palatine-edp` |
 | Paris Corner Charuto Tobacco Vanille | Eau de Parfum | Only the notes in the name are listed; find the full list | `paris-corner-charuto-tobacco-vanille-edp` |
-| Paris Corner Marshmallow Blush | Eau de Parfum | Only the notes in the name are listed; find the full list | `paris-corner-marshmallow-blush-edp` |
-| Paris Corner Taskeen Caramel Cascade | Eau de Parfum | Only the notes in the name are listed; find the full list | `paris-corner-taskeen-caramel-cascade-edp` |
-| Phlur Father Figure | Eau de Parfum | Notes not confirmed | `phlur-father-figure-edp` |
-| Phlur Not Your Baby | Eau de Parfum | Notes not confirmed | `phlur-not-your-baby-edp` |
-| Phlur Strawberry Letter | Eau de Parfum | Notes not confirmed | `phlur-strawberry-letter-edp` |
-| Phlur Vanilla Skin | Eau de Parfum | Published note lists disagree, left empty | `phlur-vanilla-skin-edp` |
-| Prada La Femme | Eau de Parfum | Frangipani is the lead note | `prada-la-femme-edp` |
-| Prada Paradigme | Eau de Parfum | Newer scent, only the main notes are known | `prada-paradigme-edp` |
+| Paris Corner Rifaaqat | Eau de Parfum | Left out because our note list has no match: elemi. | `paris-corner-rifaaqat-edp` |
+| Penhaligon's Changing Constance | Eau de Parfum | Left out because our note list has no match: pimento. | `penhaligons-changing-constance-edp` |
+| Phlur Father Figure | Eau de Parfum | Read from a description. The layers may not be exact. | `phlur-father-figure-edp` |
+| Phlur Not Your Baby | Eau de Parfum | Read from a description. The layers may not be exact. | `phlur-not-your-baby-edp` |
+| Phlur Strawberry Letter | Eau de Parfum | Read from a description. The layers may not be exact. | `phlur-strawberry-letter-edp` |
+| Phlur Vanilla Skin | Eau de Parfum | Read from a description. The layers may not be exact. | `phlur-vanilla-skin-edp` |
+| Prada Infusion de Vanille | Eau de Parfum | Left out because our note list has no match: angelica. | `prada-infusion-de-vanille-edp` |
+| Prada La Femme | Eau de Parfum | Left out because our note list has no match: carrot seeds, frangipani, beeswax. | `prada-la-femme-edp` |
+| Prada Luna Rossa Black | Eau de Parfum | Left out because our note list has no match: angelica, coumarin. | `prada-luna-rossa-black-edp` |
+| Prada Luna Rossa Sport | Eau de Toilette | Left out because our note list has no match: citrus accords. | `prada-luna-rossa-sport-edt` |
+| Prada Paradigme | Eau de Parfum | Left out because our note list has no match: peru balsam. | `prada-paradigme-edp` |
+| Prada Paradoxe Intense | Eau de Parfum | Left out because our note list has no match: ambrofix, serenolide. | `prada-paradoxe-intense-edp` |
 | Prada Prada | Eau de Parfum | Often sold as Prada Amber | `prada-prada-edp` |
+| Profumum Roma Acqua di Sale | Eau de Parfum | Left out because our note list has no match: myrtle, algae. | `profumum-roma-acqua-di-sale-edp` |
+| Profumum Roma Acqua e Zucchero | Eau de Parfum | Left out because our note list has no match: berries. | `profumum-roma-acqua-e-zucchero-edp` |
 | Rabanne 1 Million Elixir | Parfum | Sold as Parfum Intense | `rabanne-1-million-elixir-parfum` |
-| Rabanne 1 Million | Parfum | Solar and pine resin accords also listed | `rabanne-1-million-parfum` |
-| Rabanne Black XS for Her | Eau de Toilette | Notes not confirmed | `rabanne-black-xs-for-her-edt` |
-| Rabanne Invictus Platinum | Eau de Parfum | Notes not confirmed | `rabanne-invictus-platinum-edp` |
+| Rabanne 1 Million Lucky | Eau de Toilette | Left out because our note list has no match: amberwood. | `rabanne-1-million-lucky-edt` |
+| Rabanne Black XS | Eau de Toilette | Left out because our note list has no match: brazilian rosewood. | `rabanne-black-xs-edt` |
+| Rabanne Black XS for Her | Eau de Toilette | Left out because our note list has no match: cranberry, tamarind, massoia wood. | `rabanne-black-xs-for-her-edt` |
+| Rabanne Invictus Aqua | Eau de Toilette | Left out because our note list has no match: amberwood. | `rabanne-invictus-aqua-edt` |
 | Rabanne Million Gold | Eau de Parfum | Sold as Eau de Parfum Intense; cardamom and cinnamon also listed by some shops | `rabanne-million-gold-edp` |
 | Rabanne Pure XS for Her | Eau de Parfum | Popcorn accord also listed | `rabanne-pure-xs-for-her-edp` |
-| Ralph Lauren Polo 67 | Eau de Toilette | Notes not confirmed | `ralph-lauren-polo-67-edt` |
-| Ralph Lauren Polo Blue | Eau de Toilette | Cucumber is the signature top note | `ralph-lauren-polo-blue-edt` |
-| Ralph Lauren Polo Red | Eau de Toilette | Cranberry also listed | `ralph-lauren-polo-red-edt` |
-| Ralph Lauren Polo Red Rush | Eau de Toilette | Notes not confirmed | `ralph-lauren-polo-red-rush-edt` |
-| Roja Parfums Isola Blu | Parfum | Also sold in lighter versions; check the concentration. | `roja-parfums-isola-blu-parfum` |
+| Ralph Lauren Polo 67 | Eau de Toilette | Left out because our note list has no match: rose hip, goldenrod. | `ralph-lauren-polo-67-edt` |
+| Ralph Lauren Polo Black | Eau de Toilette | Left out because our note list has no match: silver armoise. | `ralph-lauren-polo-black-edt` |
+| Ralph Lauren Polo Blue | Eau de Parfum | Left out because our note list has no match: verbena. | `ralph-lauren-polo-blue-edp` |
+| Ralph Lauren Polo Blue | Eau de Toilette | Left out because our note list has no match: crisp cucumber. | `ralph-lauren-polo-blue-edt` |
+| Ralph Lauren Polo Red | Eau de Toilette | Left out because our note list has no match: cranberry. | `ralph-lauren-polo-red-edt` |
+| Rasasi Fattan | Eau de Parfum | Read from a description. The layers may not be exact. | `rasasi-fattan-edp` |
+| Rasasi Hawas for Her | Eau de Parfum | Left out because our note list has no match: citrus. | `rasasi-hawas-for-her-edp` |
+| Rasasi Hawas London | Eau de Parfum | Left out because our note list has no match: blonde woods. | `rasasi-hawas-london-edp` |
+| Rasasi La Yuqawam Tobacco Blaze | Eau de Parfum | Left out because our note list has no match: coumarin. | `rasasi-la-yuqawam-tobacco-blaze-edp` |
+| Rayhaan Obsidian | Eau de Parfum | Left out because our note list has no match: citrus. | `rayhaan-obsidian-edp` |
+| Roja Parfums Amber Aoud | Parfum | Left out because our note list has no match: aoud. | `roja-parfums-amber-aoud-parfum` |
+| Roja Parfums Isola Blu | Parfum | Also sold in lighter versions; check the concentration. Read from a description. The layers may not be exact. | `roja-parfums-isola-blu-parfum` |
 | Roja Parfums Oligarch | Parfum | Also sold in lighter versions; check the concentration. | `roja-parfums-oligarch-parfum` |
+| Serge Lutens Fumerie Turque | Eau de Parfum | Left out because our note list has no match: red currant, chamomile. | `serge-lutens-fumerie-turque-edp` |
+| Serge Lutens Jeux de Peau | Eau de Parfum | Left out because our note list has no match: wheat, immortelle. | `serge-lutens-jeux-de-peau-edp` |
 | Sol de Janeiro Cheirosa 62 | Eau de Parfum | Best known as a body mist, check that this strength is sold | `sol-de-janeiro-cheirosa-62-edp` |
-| Tom Ford Black Orchid | Parfum | Black truffle also listed | `tom-ford-black-orchid-parfum` |
-| Tom Ford Bois Pacifique | Eau de Parfum | Turmeric also listed | `tom-ford-bois-pacifique-edp` |
+| Stéphane Humbert Lucas God of Fire | Eau de Parfum | Left out because our note list has no match: coumarin, cypriol oil or nagarmotha. | `stephane-humbert-lucas-god-of-fire-edp` |
+| Stéphane Humbert Lucas Soleil de Jeddah | Eau de Parfum | Read from a description. The layers may not be exact. | `stephane-humbert-lucas-soleil-de-jeddah-edp` |
+| Swiss Arabian Casablanca | Eau de Parfum | Left out because our note list has no match: ripe grapes, blonde wood, peru balm. | `swiss-arabian-casablanca-edp` |
+| Swiss Arabian Layali | Perfume Oil | The shop calls it Eau de Parfum. | `swiss-arabian-layali-oil` |
+| Swiss Arabian Shaghaf Oud Abyad | Eau de Parfum | Left out because our note list has no match: oregano, pimento berry oil, citrus. | `swiss-arabian-shaghaf-oud-abyad-edp` |
+| Swiss Arabian Shaghaf Oud Ahmar | Eau de Parfum | Read from a description. The layers may not be exact. | `swiss-arabian-shaghaf-oud-ahmar-edp` |
+| Swiss Arabian Shaghaf Oud Azraq | Eau de Parfum | Read from a description. The layers may not be exact. | `swiss-arabian-shaghaf-oud-azraq-edp` |
+| Tiziana Terenzi Andromeda | Extrait de Parfum | Left out because our note list has no match: grass, pear blossom, ebony. | `tiziana-terenzi-andromeda-extrait` |
+| Tiziana Terenzi Delox | Extrait de Parfum | Left out because our note list has no match: white hyacinth. | `tiziana-terenzi-delox-extrait` |
+| Tiziana Terenzi Kirke | Extrait de Parfum | Left out because our note list has no match: sand. | `tiziana-terenzi-kirke-extrait` |
+| Tiziana Terenzi Orion | Extrait de Parfum | Left out because our note list has no match: red currant. | `tiziana-terenzi-orion-extrait` |
+| Tom Ford Black Orchid | Parfum | Left out because our note list has no match: truffle. | `tom-ford-black-orchid-parfum` |
+| Tom Ford Bois Pacifique | Eau de Parfum | Left out because our note list has no match: turmeric. | `tom-ford-bois-pacifique-edp` |
 | Tom Ford Champaca Absolute | Eau de Parfum | Champaca is the lead note | `tom-ford-champaca-absolute-edp` |
-| Tom Ford Ebène Fumé | Eau de Parfum | Palo santo is the lead note | `tom-ford-ebene-fume-edp` |
-| Tom Ford Fleur de Portofino | Eau de Parfum | Acacia is the lead note | `tom-ford-fleur-de-portofino-edp` |
+| Tom Ford Cherry Smoke | Eau de Parfum | Left out because our note list has no match: olive, cypriol oil. | `tom-ford-cherry-smoke-edp` |
+| Tom Ford Costa Azzurra | Eau de Parfum | Left out because our note list has no match: oakwood. | `tom-ford-costa-azzurra-edp` |
+| Tom Ford Ebène Fumé | Eau de Parfum | Left out because our note list has no match: mystique, palo santo, cade oil. | `tom-ford-ebene-fume-edp` |
+| Tom Ford Electric Cherry | Eau de Parfum | Left out because our note list has no match: ambrettolide. | `tom-ford-electric-cherry-edp` |
+| Tom Ford Fleur de Portofino | Eau de Parfum | Left out because our note list has no match: syringa, black locust. | `tom-ford-fleur-de-portofino-edp` |
+| Tom Ford Grey Vetiver | Eau de Parfum | Left out because our note list has no match: pimento. | `tom-ford-grey-vetiver-edp` |
+| Tom Ford Jasmin Rouge | Eau de Parfum | Left out because our note list has no match: broom. | `tom-ford-jasmin-rouge-edp` |
+| Tom Ford Mandarino di Amalfi | Eau de Parfum | Left out because our note list has no match: shiso. | `tom-ford-mandarino-di-amalfi-edp` |
 | Tom Ford Noir de Noir | Eau de Parfum | Black truffle also listed | `tom-ford-noir-de-noir-edp` |
-| Tom Ford Noir Extreme | Eau de Parfum | Kulfi and mastic also listed | `tom-ford-noir-extreme-edp` |
-| Tom Ford Rose Prick | Eau de Parfum | Turmeric also listed | `tom-ford-rose-prick-edp` |
+| Tom Ford Noir Extreme | Eau de Parfum | Left out because our note list has no match: kulfi, mastic. | `tom-ford-noir-extreme-edp` |
+| Tom Ford Noir Pour Femme | Eau de Parfum | Left out because our note list has no match: kulfi, mastic. | `tom-ford-noir-pour-femme-edp` |
+| Tom Ford Plum Japonais | Eau de Parfum | Left out because our note list has no match: immortelle flowers. | `tom-ford-plum-japonais-edp` |
+| Tom Ford Rose Prick | Eau de Parfum | Left out because our note list has no match: turmeric. | `tom-ford-rose-prick-edp` |
+| Tom Ford Santal Blush | Eau de Parfum | Left out because our note list has no match: making, caraway, fenugreek, carrot seeds. | `tom-ford-santal-blush-edp` |
+| Tom Ford Soleil Neige | Eau de Parfum | Left out because our note list has no match: carrot seeds. | `tom-ford-soleil-neige-edp` |
 | Tom Ford Tobacco Oud | Eau de Parfum | Whisky accord also described | `tom-ford-tobacco-oud-edp` |
-| Tom Ford Vanille Fatale | Eau de Parfum | Reissued in 2024 with changes; notes are for the 2017 version | `tom-ford-vanille-fatale-edp` |
-| Valentino Donna Born in Roma Coral Fantasy | Eau de Parfum | Notes not confirmed | `valentino-donna-born-in-roma-coral-fantasy-edp` |
+| Tom Ford Vanilla Sex | Eau de Parfum | Left out because our note list has no match: ultravanil™. | `tom-ford-vanilla-sex-edp` |
+| Tom Ford Vanille Fatale | Eau de Parfum | Left out because our note list has no match: frangipani, barley, narcissus. | `tom-ford-vanille-fatale-edp` |
+| Tom Ford Velvet Orchid | Eau de Parfum | Left out because our note list has no match: hyacinth, narcissus, peru balsam. | `tom-ford-velvet-orchid-edp` |
+| Tommy Hilfiger Tommy | Eau de Toilette | Left out because our note list has no match: cranberry. | `tommy-hilfiger-tommy-edt` |
+| Tommy Hilfiger Tommy Girl | Eau de Toilette | Left out because our note list has no match: apple tree blossom. | `tommy-hilfiger-tommy-girl-edt` |
+| Valentino Donna Born in Roma Coral Fantasy | Eau de Parfum | Left out because our note list has no match: kiwi. | `valentino-donna-born-in-roma-coral-fantasy-edp` |
 | Valentino Donna Born in Roma Yellow Dream | Eau de Parfum | Notes not confirmed | `valentino-donna-born-in-roma-yellow-dream-edp` |
-| Valentino Uomo Born in Roma Yellow Dream | Eau de Toilette | Notes not confirmed | `valentino-uomo-born-in-roma-yellow-dream-edt` |
-| Valentino Valentina | Eau de Parfum | White truffle also listed | `valentino-valentina-edp` |
-| Versace Dylan Purple | Eau de Parfum | Notes not confirmed | `versace-dylan-purple-edp` |
-| Versace Dylan Turquoise | Eau de Toilette | Guava also listed | `versace-dylan-turquoise-edt` |
+| Valentino Uomo Born in Roma Yellow Dream | Eau de Toilette | Left out because our note list has no match: gingerbread. | `valentino-uomo-born-in-roma-yellow-dream-edt` |
+| Valentino Uomo | Eau de Toilette | Left out because our note list has no match: myrtle. | `valentino-uomo-edt` |
+| Valentino Uomo Intense | Eau de Parfum | Left out because our note list has no match: refined signature. | `valentino-uomo-intense-edp` |
+| Valentino Valentina | Eau de Parfum | Left out because our note list has no match: white truffle. | `valentino-valentina-edp` |
+| Vera Wang Princess | Eau de Toilette | Left out because our note list has no match: water lily, guava, tiare flower. | `vera-wang-princess-edt` |
+| Versace Bright Crystal Absolu | Eau de Parfum | Left out because our note list has no match: acajou wood. | `versace-bright-crystal-absolu-edp` |
+| Versace Dylan Blue Pour Femme | Eau de Parfum | Left out because our note list has no match: petalia, rosyfolia, white smooth woods. | `versace-dylan-blue-pour-femme-edp` |
+| Versace Dylan Purple | Eau de Parfum | Left out because our note list has no match: pomarose, mahonial, sylkolide, belambra tree. | `versace-dylan-purple-edp` |
+| Versace Dylan Turquoise | Eau de Toilette | Left out because our note list has no match: guava, clearwood. | `versace-dylan-turquoise-edt` |
+| Versace Eros Flame | Eau de Parfum | Left out because our note list has no match: chinotto, pepperwood. | `versace-eros-flame-edp` |
 | Versace Eros | Parfum | Pyramid order | `versace-eros-parfum` |
-| Versace Man Eau Fraîche | Eau de Toilette | Carambola also listed | `versace-man-eau-fraiche-edt` |
-| Versace Pour Homme | Eau de Toilette | Hyacinth also listed | `versace-pour-homme-edt` |
+| Versace Eros Pour Femme | Eau de Parfum | Left out because our note list has no match: lemon blossom. | `versace-eros-pour-femme-edp` |
+| Versace Man Eau Fraîche | Eau de Toilette | Left out because our note list has no match: acajou. | `versace-man-eau-fraiche-edt` |
+| Versace Pour Homme | Eau de Toilette | Left out because our note list has no match: blue hyacinth. | `versace-pour-homme-edt` |
+| Versace Pour Homme Oud Noir | Eau de Parfum | Left out because our note list has no match: leatherwood. | `versace-pour-homme-oud-noir-edp` |
+| Versace Versense | Eau de Toilette | Left out because our note list has no match: citruses, narcissus, olive tree. | `versace-versense-edt` |
+| Versace Yellow Diamond | Eau de Toilette | Left out because our note list has no match: water lily. | `versace-yellow-diamond-edt` |
 | Victoria's Secret Bare | Eau de Parfum | Notes not confirmed | `victorias-secret-bare-edp` |
 | Victoria's Secret Love | Eau de Parfum | Notes not confirmed | `victorias-secret-love-edp` |
-| Viktor&Rolf Flowerbomb Nectar | Eau de Parfum | Notes not confirmed | `viktor-and-rolf-flowerbomb-nectar-edp` |
+| Viktor&Rolf Flowerbomb Nectar | Eau de Parfum | Left out because our note list has no match: gunpowder. | `viktor-and-rolf-flowerbomb-nectar-edp` |
 | Viktor&Rolf Good Fortune | Eau de Parfum | Gentian and fennel also listed | `viktor-and-rolf-good-fortune-edp` |
-| Viktor&Rolf Spicebomb Infrared | Eau de Toilette | Habanero is the lead note | `viktor-and-rolf-spicebomb-infrared-edt` |
-| Xerjoff Alexandria II | Eau de Parfum | Shops list this as Eau de Parfum or Parfum; check the box. | `xerjoff-alexandria-ii-edp` |
+| Viktor&Rolf Spicebomb Night Vision | Eau de Toilette | Left out because our note list has no match: black chilli. | `viktor-and-rolf-spicebomb-night-vision-edt` |
+| Vilhelm Parfumerie Basilico & Fellini | Eau de Parfum | Left out because our note list has no match: dragon fruit. | `vilhelm-parfumerie-basilico-and-fellini-edp` |
+| Vilhelm Parfumerie Mango Skin | Eau de Parfum | Left out because our note list has no match: blackberries. | `vilhelm-parfumerie-mango-skin-edp` |
+| Vilhelm Parfumerie Modest Mimosa | Eau de Parfum | Left out because our note list has no match: carrot, musc. | `vilhelm-parfumerie-modest-mimosa-edp` |
+| Vilhelm Parfumerie Poets of Berlin | Eau de Parfum | Left out because our note list has no match: blueberry. | `vilhelm-parfumerie-poets-of-berlin-edp` |
+| Xerjoff Accento | Eau de Parfum | Left out because our note list has no match: hyacinth. | `xerjoff-accento-edp` |
+| Xerjoff Casamorati Bouquet Ideale | Eau de Parfum | Left out because our note list has no match: coumarin, tobacco blossom. | `xerjoff-casamorati-bouquet-ideale-edp` |
+| Xerjoff Casamorati Dama Bianca | Eau de Parfum | Left out because our note list has no match: kumquat, lilac, malt. | `xerjoff-casamorati-dama-bianca-edp` |
+| Xerjoff Opera | Eau de Parfum | Left out because our note list has no match: fruits. | `xerjoff-opera-edp` |
+| Yves Saint Laurent Babycat | Eau de Parfum | Left out because our note list has no match: elemi. | `yves-saint-laurent-babycat-edp` |
 | Yves Saint Laurent Black Opium Le Parfum | Parfum | Vanilla quartet is the theme | `yves-saint-laurent-black-opium-le-parfum-parfum` |
 | Yves Saint Laurent Body Kouros | Eau de Toilette | Eucalyptus is the lead top note | `yves-saint-laurent-body-kouros-edt` |
-| Yves Saint Laurent Cinéma | Eau de Parfum | Clementine and amaryllis also listed | `yves-saint-laurent-cinema-edp` |
+| Yves Saint Laurent Cinéma | Eau de Parfum | Left out because our note list has no match: almond blossom, amaryllis. | `yves-saint-laurent-cinema-edp` |
 | Yves Saint Laurent La Nuit de L'Homme Le Parfum | Eau de Parfum | Concentration label | `yves-saint-laurent-la-nuit-de-lhomme-le-parfum-edp` |
-| Yves Saint Laurent Mon Paris | Eau de Parfum | Datura is the lead floral | `yves-saint-laurent-mon-paris-edp` |
-| Yves Saint Laurent MYSLF Le Parfum | Parfum | Sold as Le Parfum | `yves-saint-laurent-myslf-le-parfum-parfum` |
+| Yves Saint Laurent L'Homme | Eau de Toilette | Left out because our note list has no match: white pepper. | `yves-saint-laurent-lhomme-edt` |
+| Yves Saint Laurent Mon Paris | Eau de Parfum | Datura is the lead floral Left out because our note list has no match: datura, vanila. | `yves-saint-laurent-mon-paris-edp` |
+| Yves Saint Laurent MYSLF Le Parfum | Parfum | Sold as Le Parfum Left out because our note list has no match: radiant. | `yves-saint-laurent-myslf-le-parfum-parfum` |
 | Yves Saint Laurent Opium | Eau de Parfum | Mandarin is top note; older formula differs | `yves-saint-laurent-opium-edp` |
+| Yves Saint Laurent Paris | Eau de Parfum | Left out because our note list has no match: hiacynth, nasturtium, hawthorn, cassia, lime blossom. | `yves-saint-laurent-paris-edp` |
 | Zara Vibrant Leather | Eau de Parfum | Bamboo also listed | `zara-vibrant-leather-edp` |
-| Zimaya Sharaf Blend | Extrait de Parfum | Some shops say Eau de Parfum | `zimaya-sharaf-blend-extrait` |
-| Zoologist Bat | Extrait de Parfum | Reformulated in 2020, so notes differ by version. | `zoologist-bat-extrait` |
+| Zimaya Hawwa Pink | Eau de Parfum | Read from a description. The layers may not be exact. | `zimaya-hawwa-pink-edp` |
+| Zimaya Sharaf Blend | Extrait de Parfum | Some shops say Eau de Parfum Left out because our note list has no match: amberwood. | `zimaya-sharaf-blend-extrait` |
+| Zimaya Tiramisu Caramel | Eau de Parfum | Left out because our note list has no match: coumarin. | `zimaya-tiramisu-caramel-edp` |
+| Zimaya Tiramisu Coco | Eau de Parfum | Left out because our note list has no match: biscuit, indulgent. | `zimaya-tiramisu-coco-edp` |
+| Zoologist Bat | Extrait de Parfum | Left out because our note list has no match: soil tincture, guava, pebbles, teak wood. | `zoologist-bat-extrait` |
+| Zoologist Bee | Extrait de Parfum | Left out because our note list has no match: beeswax, broom. | `zoologist-bee-extrait` |
+| Zoologist Camel | Extrait de Parfum | Left out because our note list has no match: myrhh. | `zoologist-camel-extrait` |
+| Zoologist Hummingbird | Extrait de Parfum | Left out because our note list has no match: lilac, citruses, tulip, coumarin. | `zoologist-hummingbird-extrait` |
+| Zoologist Tyrannosaurus Rex | Extrait de Parfum | Left out because our note list has no match: laurel leaf, champaca, cade. | `zoologist-tyrannosaurus-rex-extrait` |
 | Dior Balade Sauvage | Eau de Parfum | Left out because our note list has no match: solar notes, pebbles, amberwood. | `dior-balade-sauvage-edp` |
 | Dior Belle de Jour | Eau de Parfum | Left out because our note list has no match: pear ice cream. The source gives one list without layers. | `dior-belle-de-jour-edp` |
 | Dior Cologne Blanche | Eau de Parfum | These are the notes of the 2004 original. The 2022 edition is said to center on neroli, violet and amber. | `dior-cologne-blanche-edp` |
@@ -390,7 +751,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Tom Ford London | Eau de Parfum | Discontinued London exclusive. Torchwood left out. | `tom-ford-london-edp` |
 | Tom Ford Oud Fleur | Eau de Parfum | Base from the press text quoted at kafkaesqueblog.com. | `tom-ford-oud-fleur-edp` |
 | Tom Ford Patchouli Absolu | Eau de Parfum | Discontinued. The source gives no order. | `tom-ford-patchouli-absolu-edp` |
-| Tom Ford Venetian Bergamot | Eau de Parfum | Discontinued. The source gives no order. | `tom-ford-venetian-bergamot-edp` |
+| Tom Ford Venetian Bergamot | Eau de Parfum | Discontinued. The source gives no order. Left out because our note list has no match: pepperwood™. | `tom-ford-venetian-bergamot-edp` |
 | Tom Ford Vert Bohème | Eau de Parfum | The source gives no order. | `tom-ford-vert-boheme-edp` |
 | Tom Ford Vert des Bois | Eau de Parfum | Pepperwood stored as black pepper; poplar bud, ouzo, olive leaf and mastic left out. | `tom-ford-vert-des-bois-edp` |
 | Tom Ford Vert d'Encens | Eau de Parfum | Partly from a review; the house's own list was not found. | `tom-ford-vert-dencens-edp` |
@@ -400,12 +761,11 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Tom Ford Tuscan Leather Intense | Eau de Parfum | Saffron and thyme are from a second shop. Amberwood stored as amber; davana left out. | `tom-ford-tuscan-leather-intense-edp` |
 | Tom Ford Fougère d'Argent | Eau de Parfum | Coumarin stored as tonka bean. | `tom-ford-fougere-dargent-edp` |
 | Tom Ford Fougère Platine | Eau de Parfum | Discontinued. Clary sage stored as sage. The source gives no order. | `tom-ford-fougere-platine-edp` |
-| Tom Ford Lavender Extrême | Eau de Parfum | Discontinued. The source gives no order. | `tom-ford-lavender-extreme-edp` |
-| Tom Ford Tubéreuse Nue | Eau de Parfum | Only the main notes were found. | `tom-ford-tubereuse-nue-edp` |
+| Tom Ford Lavender Extrême | Eau de Parfum | Discontinued. The source gives no order. Left out because our note list has no match: coumarin. | `tom-ford-lavender-extreme-edp` |
 | Tom Ford Rose de Russie | Eau de Parfum | White pepper left out. | `tom-ford-rose-de-russie-edp` |
-| Tom Ford Rose Exposed | Eau de Parfum | White pepper left out. | `tom-ford-rose-exposed-edp` |
+| Tom Ford Rose Exposed | Eau de Parfum | White pepper left out. Left out because our note list has no match: white pepper. | `tom-ford-rose-exposed-edp` |
 | Tom Ford Black Lacquer | Eau de Parfum | Ebony stored as woody notes; lacquer and vinyl accords left out. Shops order the notes differently. | `tom-ford-black-lacquer-edp` |
-| Tom Ford Oud Voyager | Eau de Parfum | The source gives no order. | `tom-ford-oud-voyager-edp` |
+| Tom Ford Oud Voyager | Eau de Parfum | The source gives no order. Left out because our note list has no match: complexity, citrus, cypriol. | `tom-ford-oud-voyager-edp` |
 | Tom Ford Figue Érotique | Eau de Parfum | Muscovado stored as sugar. The order is an estimate. | `tom-ford-figue-erotique-edp` |
 | Tom Ford Taormina Orange | Eau de Parfum | Bitter orange stored as orange. The source gives no order. | `tom-ford-taormina-orange-edp` |
 | Tom Ford Tobacco Chocolat | Eau de Parfum | Tobacco and vanilla are from Sephora. Peru balsam stored as tolu balsam, Ambrofix as ambroxan. | `tom-ford-tobacco-chocolat-edp` |
@@ -413,16 +773,16 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Tom Ford Neroli Portofino Acqua | Eau de Toilette | The order is an estimate. | `tom-ford-neroli-portofino-acqua-edt` |
 | Tom Ford Costa Azzurra Acqua | Eau de Toilette | Myrtle and mastic left out. The source gives no order. | `tom-ford-costa-azzurra-acqua-edt` |
 | Tom Ford Mandarino di Amalfi Acqua | Eau de Toilette | Notes are those of the Eau de Parfum it lightens; its own list was not found. | `tom-ford-mandarino-di-amalfi-acqua-edt` |
-| Tom Ford Fleur de Portofino Acqua | Eau de Toilette | Notes not found. | `tom-ford-fleur-de-portofino-acqua-edt` |
-| Tom Ford Sole di Positano Acqua | Eau de Toilette | Notes not found. | `tom-ford-sole-di-positano-acqua-edt` |
+| Tom Ford Fleur de Portofino Acqua | Eau de Toilette | Read from a description. The layers may not be exact. | `tom-ford-fleur-de-portofino-acqua-edt` |
+| Tom Ford Sole di Positano Acqua | Eau de Toilette | Read from a description. The layers may not be exact. | `tom-ford-sole-di-positano-acqua-edt` |
 | Tom Ford Neroli Portofino Forte | Eau de Parfum | Only the notes that set it apart were found. | `tom-ford-neroli-portofino-forte-edp` |
 | Tom Ford Neroli Portofino | Parfum | The source gives no order. | `tom-ford-neroli-portofino-parfum` |
 | Tom Ford Eau de Soleil Blanc | Eau de Toilette | Coco de mer stored as coconut, bitter orange as orange. Shops disagree about the notes. | `tom-ford-eau-de-soleil-blanc-edt` |
 | Tom Ford Oud Wood | Parfum | The source gives no order. | `tom-ford-oud-wood-parfum` |
 | Tom Ford Tobacco Vanille | Parfum | Dried fruits stored as candied fruit, cacao as chocolate. The source gives no order. | `tom-ford-tobacco-vanille-parfum` |
-| Tom Ford Fucking Fabulous | Parfum | Listed at parfumo.com; notes not found. | `tom-ford-fucking-fabulous-parfum` |
-| Tom Ford Soleil Neige | Parfum | Named by Hypebeast in 2024; notes not found. | `tom-ford-soleil-neige-parfum` |
-| Yves Saint Laurent Caban | Eau de Parfum | The order is an estimate. | `yves-saint-laurent-caban-edp` |
+| Tom Ford Fucking Fabulous | Parfum | Read from a description. The layers may not be exact. | `tom-ford-fucking-fabulous-parfum` |
+| Tom Ford Soleil Neige | Parfum | Left out because our note list has no match: carrot seeds. | `tom-ford-soleil-neige-parfum` |
+| Yves Saint Laurent Caban | Eau de Parfum | The order is an estimate. Left out because our note list has no match: elemi. | `yves-saint-laurent-caban-edp` |
 | Yves Saint Laurent Saharienne | Eau de Parfum | Clary sage stored as sage. | `yves-saint-laurent-saharienne-edp` |
 | Yves Saint Laurent Trench | Eau de Parfum | Tangerine stored as mandarin. | `yves-saint-laurent-trench-edp` |
 | Yves Saint Laurent Caftan | Eau de Parfum | Green tangerine stored as mandarin. | `yves-saint-laurent-caftan-edp` |
@@ -443,8 +803,6 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Yves Saint Laurent Supreme Bouquet | Eau de Parfum | From the older Oriental Collection. It appears to be sold today as Gold, so Gold has no entry of its own. | `yves-saint-laurent-supreme-bouquet-edp` |
 | Yves Saint Laurent Splendid Wood | Eau de Parfum | From the older Oriental Collection. Cypriol left out. | `yves-saint-laurent-splendid-wood-edp` |
 | Yves Saint Laurent Magnificent Blossom | Eau de Parfum | Amyris left out. The source does not state the concentration. | `yves-saint-laurent-magnificent-blossom-edp` |
-| Yves Saint Laurent Exquisite Embroidery | Eau de Parfum | Only the main notes were found. | `yves-saint-laurent-exquisite-embroidery-edp` |
-| Yves Saint Laurent Magnificent Gold | Eau de Parfum | Only the main notes were found. | `yves-saint-laurent-magnificent-gold-edp` |
 | Yves Saint Laurent Atlas Garden | Eau de Parfum | Date blossom stored as dates. | `yves-saint-laurent-atlas-garden-edp` |
 | Yves Saint Laurent Wild Leather | Eau de Parfum | Base from John Lewis. | `yves-saint-laurent-wild-leather-edp` |
 | Yves Saint Laurent Tuxedo | Extrait de Parfum | Notes of the extrait not found. | `yves-saint-laurent-tuxedo-extrait` |
@@ -509,7 +867,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Prada Pink Flamingos | Eau de Parfum | Main notes only. Renamed Pink Flamboyance in 2026. | `prada-pink-flamingos-edp` |
 | Prada Tainted Love | Eau de Parfum | Main notes only. | `prada-tainted-love-edp` |
 | Prada Marienbad | Eau de Parfum | Main notes only. | `prada-marienbad-edp` |
-| Prada Un Chant d'Amour | Eau de Parfum | Main notes only. | `prada-un-chant-damour-edp` |
+| Prada Un Chant d'Amour | Eau de Parfum | Left out because our note list has no match: cotton flower. | `prada-un-chant-damour-edp` |
 | Prada Nue au Soleil | Eau de Parfum | Main notes only. | `prada-nue-au-soleil-edp` |
 | Prada Day for Night | Eau de Parfum | Main notes only. | `prada-day-for-night-edp` |
 | Prada Heat Wave | Eau de Parfum | Night-blooming flowers stored as white flowers. | `prada-heat-wave-edp` |
@@ -519,7 +877,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Prada Desert Serenade | Eau de Parfum | Honeycomb stored as honey. | `prada-desert-serenade-edp` |
 | Prada Dark Light | Eau de Parfum | Another shop lists angelica and myrrh. | `prada-dark-light-edp` |
 | Prada Moonlight Shadow | Eau de Parfum | The house's page names it; notes not found and the family is a guess. | `prada-moonlight-shadow-edp` |
-| Prada Miracle of the Rose | Eau de Parfum | Other shops add saffron and patchouli. | `prada-miracle-of-the-rose-edp` |
+| Prada Miracle of the Rose | Eau de Parfum | Other shops add saffron and patchouli. Left out because our note list has no match: woody accords. | `prada-miracle-of-the-rose-edp` |
 | Prada Some Velvet Morning | Eau de Parfum | The source gives no order. | `prada-some-velvet-morning-edp` |
 | Prada Malombra | Eau de Parfum | Liquor accord left out. The source gives no order. | `prada-malombra-edp` |
 | Prada Nylon Noir | Eau de Parfum | Nylon accord left out. | `prada-nylon-noir-edp` |
@@ -573,7 +931,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Bvlgari Le Gemme Selima | Eau de Parfum | Another source gives these notes to Zahira | `bvlgari-le-gemme-selima-edp` |
 | Bvlgari Le Gemme Lazulia | Eau de Parfum | Only benzoin could be confirmed | `bvlgari-le-gemme-lazulia-edp` |
 | Bvlgari Le Gemme Splendia | Eau de Parfum | Narcissus left out | `bvlgari-le-gemme-splendia-edp` |
-| Bvlgari Le Gemme Rubinia | Eau de Parfum | Copaiba wood left out; order approximate | `bvlgari-le-gemme-rubinia-edp` |
+| Bvlgari Le Gemme Rubinia | Eau de Parfum | Copaiba wood left out; order approximate Left out because our note list has no match: copaiba balm. | `bvlgari-le-gemme-rubinia-edp` |
 | Bvlgari Le Gemme Veridia | Eau de Parfum | From one shop page; angelica left out | `bvlgari-le-gemme-veridia-edp` |
 | Bvlgari Le Gemme Opalon | Eau de Parfum | From one fan database, which gives an odd release year; strength assumed | `bvlgari-le-gemme-opalon-edp` |
 | Bvlgari Le Gemme Falkar | Eau de Parfum | Sources differ on the order | `bvlgari-le-gemme-falkar-edp` |
@@ -621,6 +979,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Gucci A Midnight Stroll | Eau de Parfum | Shops disagree on the notes | `gucci-a-midnight-stroll-edp` |
 | Gucci Tears from the Moon | Eau de Parfum | Stephanotis stored as white flowers | `gucci-tears-from-the-moon-edp` |
 | Gucci Where My Heart Beats | Eau de Parfum | Shops disagree on the notes | `gucci-where-my-heart-beats-edp` |
+| Gucci Fiori di Neroli | Eau de Parfum | Left out because our note list has no match: orcanox™. | `gucci-fiori-di-neroli-edp` |
 | Gucci Rosa Sublime | Eau de Parfum | A full note list was not found | `gucci-rosa-sublime-edp` |
 | Gucci Rosa Incandescente | Eau de Parfum | Red seaweed stored as sea notes | `gucci-rosa-incandescente-edp` |
 | Gucci Muschio Mineralis | Eau de Parfum | These are main accords, not a full note list | `gucci-muschio-mineralis-edp` |
@@ -645,17 +1004,16 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Chopard Angélique Begum | Eau de Parfum | Angelica left out | `chopard-angelique-begum-edp` |
 | Chopard Tubéreuse Maharané | Eau de Parfum | White chocolate stored as chocolate | `chopard-tubereuse-maharane-edp` |
 | Dolce & Gabbana Velvet Desert Oud | Eau de Parfum | Shops disagree on the order of the notes. | `dolce-and-gabbana-velvet-desert-oud-edp` |
-| Dolce & Gabbana Velvet Amber Sun | Eau de Parfum | The house gives only a general description, so the list is short. | `dolce-and-gabbana-velvet-amber-sun-edp` |
 | Dolce & Gabbana Velvet Incenso | Eau de Parfum | Elemi is not in our list and was left out. | `dolce-and-gabbana-velvet-incenso-edp` |
+| Dolce & Gabbana Velvet Black Patchouli | Eau de Parfum | Left out because our note list has no match: davana. | `dolce-and-gabbana-velvet-black-patchouli-edp` |
 | Dolce & Gabbana Velvet Blue Musk | Eau de Parfum | Cypriol is not in our list and was left out. | `dolce-and-gabbana-velvet-blue-musk-edp` |
-| Dolce & Gabbana Velvet Desire | Eau de Parfum | Frangipani is not in our list and was left out. | `dolce-and-gabbana-velvet-desire-edp` |
+| Dolce & Gabbana Velvet Desire | Eau de Parfum | Left out because our note list has no match: frangipani, amaryllis, champaca, peru balsam. | `dolce-and-gabbana-velvet-desire-edp` |
 | Dolce & Gabbana Velvet Exotic Leather | Eau de Parfum | Davana, hyssop and cade are not in our list and were left out. | `dolce-and-gabbana-velvet-exotic-leather-edp` |
-| Dolce & Gabbana Velvet Tender Oud | Eau de Parfum | The house calls it a floral oud; no full note list found. | `dolce-and-gabbana-velvet-tender-oud-edp` |
 | Dolce & Gabbana Velvet Wood | Eau de Parfum | Ebony is entered as woody notes. | `dolce-and-gabbana-velvet-wood-edp` |
-| Dolce & Gabbana Velvet Rose | Eau de Parfum | The house names only rose. | `dolce-and-gabbana-velvet-rose-edp` |
+| Dolce & Gabbana Velvet Rose | Eau de Parfum | The house names only rose. Left out because our note list has no match: citruses, egyptian pelargonium. | `dolce-and-gabbana-velvet-rose-edp` |
 | Dolce & Gabbana Velvet Sicily | Eau de Parfum | One listing adds patchouli and vanilla. | `dolce-and-gabbana-velvet-sicily-edp` |
 | Dolce & Gabbana Velvet Honey Santal | Eau de Parfum | Gurjun is not in our list and was left out. | `dolce-and-gabbana-velvet-honey-santal-edp` |
-| Dolce & Gabbana Velvet Passion Oud | Eau de Parfum | No full note list found. | `dolce-and-gabbana-velvet-passion-oud-edp` |
+| Dolce & Gabbana Velvet Passion Oud | Eau de Parfum | Left out because our note list has no match: hookah. | `dolce-and-gabbana-velvet-passion-oud-edp` |
 | Dolce & Gabbana Velvet Crystal Smoke | Eau de Parfum | The house only calls it mineral and spicy. | `dolce-and-gabbana-velvet-crystal-smoke-edp` |
 | Dolce & Gabbana Velvet Pure | Eau de Parfum | Mignonette is not in our list and was left out. | `dolce-and-gabbana-velvet-pure-edp` |
 | Dolce & Gabbana Velvet Bergamot | Eau de Parfum | Only the bergamot of its name is certain. | `dolce-and-gabbana-velvet-bergamot-edp` |
@@ -695,6 +1053,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Bottega Veneta Parco Palladiano X Olivo | Eau de Parfum | Mastic is not in our list and was left out. | `bottega-veneta-parco-palladiano-x-olivo-edp` |
 | Bottega Veneta Parco Palladiano XI Castagno | Eau de Parfum | Chestnut is not in our list and was left out. | `bottega-veneta-parco-palladiano-xi-castagno-edp` |
 | Bottega Veneta Parco Palladiano XII Quercia | Eau de Parfum | Only the oak of its name is certain. | `bottega-veneta-parco-palladiano-xii-quercia-edp` |
+| Bottega Veneta Parco Palladiano XIII Quadrifoglio | Eau de Parfum | Left out because our note list has no match: coumarin, amberwood. | `bottega-veneta-parco-palladiano-xiii-quadrifoglio-edp` |
 | Bottega Veneta Parco Palladiano XV Salvia Blu | Eau de Parfum | Only the blue sage of its name is certain. | `bottega-veneta-parco-palladiano-xv-salvia-blu-edp` |
 | Valentino Punk Romantic | Eau de Parfum | Olivewood is entered as woody notes. | `valentino-punk-romantic-edp` |
 | Valentino Behind the Seen | Parfum | Amyris was left out. Sources disagree on the top note. | `valentino-behind-the-seen-parfum` |
@@ -728,10 +1087,8 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Ferragamo Testa di Moro | Eau de Parfum | Maté is entered as tea. Dried fruits were left out. | `ferragamo-testa-di-moro-edp` |
 | Ferragamo La Corte | Eau de Parfum | Almond milk is entered as milk. | `ferragamo-la-corte-edp` |
 | Ferragamo La Commedia | Eau de Parfum | Chili was left out. | `ferragamo-la-commedia-edp` |
-| Ferragamo Punta Ala | Eau de Parfum | No note list found yet. | `ferragamo-punta-ala-edp` |
 | Ferragamo Vendemmia | Eau de Parfum | No note list found yet. | `ferragamo-vendemmia-edp` |
 | Ferragamo Calimala | Eau de Parfum | No note list found yet. | `ferragamo-calimala-edp` |
-| Ferragamo Gentil Suono | Eau de Parfum | No note list found yet. | `ferragamo-gentil-suono-edp` |
 | Ferragamo Giardini di Seta | Eau de Parfum | Cherry blossom is entered as cherry. | `ferragamo-giardini-di-seta-edp` |
 | Ferragamo Giungle di Seta | Eau de Parfum | Green pea is entered as green notes. Shops give other lists. | `ferragamo-giungle-di-seta-edp` |
 | Ferragamo Savane di Seta | Eau de Parfum | Carrot seed was left out. | `ferragamo-savane-di-seta-edp` |
@@ -779,16 +1136,20 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Acqua di Parma Camelia | Eau de Parfum | Camellia is not in our list and was left out. | `acqua-di-parma-camelia-edp` |
 | Acqua di Parma Oud | Eau de Parfum | Amyris was left out. | `acqua-di-parma-oud-edp` |
 | Acqua di Parma Magnolia Infinita | Eau de Parfum | Cypriol was left out. | `acqua-di-parma-magnolia-infinita-edp` |
+| Giorgio Armani Acqua di Giò Absolu | Eau de Parfum | Left out because our note list has no match: amberwood. | `giorgio-armani-acqua-di-gio-absolu-edp` |
+| Giorgio Armani Acqua di Giò Absolu Instinct | Eau de Parfum | Left out because our note list has no match: amberwood, ebony wood. | `giorgio-armani-acqua-di-gio-absolu-instinct-edp` |
 | Giorgio Armani Acqua di Giò Essenza | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-acqua-di-gio-essenza-edp` |
 | Giorgio Armani Acqua di Giò Profumo Special Blend | Parfum | The source gives one list without layers. Left out because our note list has no match: elemi. | `giorgio-armani-acqua-di-gio-profumo-special-blend-parfum` |
+| Giorgio Armani Acqua di Giò Elixir | Parfum | Read from a description. The layers may not be exact. | `giorgio-armani-acqua-di-gio-elixir-parfum` |
+| Giorgio Armani Acqua di Giò Profondo | Eau de Toilette | Left out because our note list has no match: mastic or lentisque. | `giorgio-armani-acqua-di-gio-profondo-edt` |
 | Giorgio Armani Acqua di Gioia Essenza | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-acqua-di-gioia-essenza-edp` |
 | Giorgio Armani Acqua di Gioia Jasmine | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-acqua-di-gioia-jasmine-edp` |
-| Giorgio Armani Sky di Gioia | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-sky-di-gioia-edp` |
 | Giorgio Armani Ocean di Gioia | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-ocean-di-gioia-edp` |
 | Giorgio Armani Terra di Gioia | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-terra-di-gioia-edp` |
+| Giorgio Armani Emporio Armani Stronger With You | Parfum | Left out because our note list has no match: davana, chestnut, elemi. | `giorgio-armani-emporio-armani-stronger-with-you-parfum` |
 | Giorgio Armani Emporio Armani Stronger With You Amber | Eau de Parfum | Left out because our note list has no match: chestnut. | `giorgio-armani-emporio-armani-stronger-with-you-amber-edp` |
 | Giorgio Armani Emporio Armani Stronger With You Oud | Eau de Parfum | Left out because our note list has no match: chestnut. | `giorgio-armani-emporio-armani-stronger-with-you-oud-edp` |
-| Giorgio Armani Emporio Armani Stronger With You Tobacco | Eau de Parfum | Left out because our note list has no match: chili. | `giorgio-armani-emporio-armani-stronger-with-you-tobacco-edp` |
+| Giorgio Armani Emporio Armani Stronger With You Tobacco | Eau de Parfum | Left out because our note list has no match: elemi, chestnut, chili pepper. | `giorgio-armani-emporio-armani-stronger-with-you-tobacco-edp` |
 | Giorgio Armani Emporio Armani Stronger With You Sandalwood | Eau de Parfum | Left out because our note list has no match: chestnut. | `giorgio-armani-emporio-armani-stronger-with-you-sandalwood-edp` |
 | Giorgio Armani Emporio Armani Stronger With You Only | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: chestnut. | `giorgio-armani-emporio-armani-stronger-with-you-only-edt` |
 | Giorgio Armani Emporio Armani Stronger With You Freeze | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: marron glacé. | `giorgio-armani-emporio-armani-stronger-with-you-freeze-edt` |
@@ -806,6 +1167,8 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Giorgio Armani Armani Code Cashmere | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-armani-code-cashmere-edp` |
 | Giorgio Armani Armani Code Luna | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: moonflower. | `giorgio-armani-armani-code-luna-edt` |
 | Giorgio Armani Sì Fiori | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-si-fiori-edp` |
+| Giorgio Armani Sì | Parfum | Read from a description. The layers may not be exact. | `giorgio-armani-si-parfum` |
+| Giorgio Armani Sì | Eau de Toilette | Read from a description. The layers may not be exact. | `giorgio-armani-si-edt` |
 | Giorgio Armani Sì Rose Signature | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-si-rose-signature-edp` |
 | Giorgio Armani Sì Passione Éclat | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-si-passione-eclat-edp` |
 | Giorgio Armani My Way Nectar | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-my-way-nectar-edp` |
@@ -813,10 +1176,11 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Giorgio Armani My Way Sunny Vanilla | Eau de Parfum | The source gives one list without layers. | `giorgio-armani-my-way-sunny-vanilla-edp` |
 | Dior Hypnotic Poison Eau Sensuelle | Eau de Toilette | The source gives one list without layers. | `dior-hypnotic-poison-eau-sensuelle-edt` |
 | Dior Hypnotic Poison Eau Secrète | Eau de Toilette | The source gives one list without layers. | `dior-hypnotic-poison-eau-secrete-edt` |
-| Dior Poison Girl Unexpected | Eau de Toilette | The source gives one list without layers. | `dior-poison-girl-unexpected-edt` |
+| Dior Dior Homme Sport | Eau de Toilette | Left out because our note list has no match: elemi. | `dior-dior-homme-sport-edt` |
 | Dior Fahrenheit Absolute | Eau de Toilette | The source gives one list without layers. | `dior-fahrenheit-absolute-edt` |
 | Dior Aqua Fahrenheit | Eau de Toilette | The source gives one list without layers. | `dior-aqua-fahrenheit-edt` |
 | Dior Fahrenheit Cologne | Eau de Cologne | The source gives one list without layers. | `dior-fahrenheit-cologne-edc` |
+| Dior Eau Sauvage Extrême | Eau de Toilette | Left out because our note list has no match: bay leaf. | `dior-eau-sauvage-extreme-edt` |
 | Dior Eau Sauvage Cologne | Eau de Cologne | The source gives one list without layers. | `dior-eau-sauvage-cologne-edc` |
 | Dior Eau Sauvage Fraîcheur Cuir | Eau de Toilette | The source gives one list without layers. | `dior-eau-sauvage-fraicheur-cuir-edt` |
 | Dior J'adore Parfum d'Eau | Eau de Parfum | The source gives one list without layers. | `dior-jadore-parfum-deau-edp` |
@@ -827,25 +1191,30 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Dior Miss Dior Essence | Parfum | Left out because our note list has no match: elderflower. | `dior-miss-dior-essence-parfum` |
 | Dior Miss Dior Eau Fraîche | Eau de Toilette | The source gives one list without layers. | `dior-miss-dior-eau-fraiche-edt` |
 | Dior Miss Dior Chérie L'Eau | Eau de Toilette | The source gives one list without layers. | `dior-miss-dior-cherie-leau-edt` |
+| Dior Dior Addict | Eau de Toilette | Read from a description. The layers may not be exact. | `dior-dior-addict-edt` |
 | Dior Dior Addict Eau Délice | Eau de Toilette | The source gives one list without layers. | `dior-dior-addict-eau-delice-edt` |
 | Dior Dior Addict Eau Fraîche | Eau de Toilette | The source gives one list without layers. | `dior-dior-addict-eau-fraiche-edt` |
 | Dior Dior Addict Eau Sensuelle | Eau de Toilette | The source gives one list without layers. | `dior-dior-addict-eau-sensuelle-edt` |
 | Dior Dior Addict Peachy Glow | Eau de Parfum | The source gives one list without layers. | `dior-dior-addict-peachy-glow-edp` |
-| Dior Dior Addict Purple Glow | Eau de Parfum | The source gives one list without layers. | `dior-dior-addict-purple-glow-edp` |
+| Chanel Coco | Eau de Toilette | Left out because our note list has no match: clover. | `chanel-coco-edt` |
 | Chanel Coco Mademoiselle L'Eau Privée | Eau de Parfum | The source gives one list without layers. | `chanel-coco-mademoiselle-leau-privee-edp` |
 | Chanel Coco Mademoiselle Crush Absolu | Eau de Parfum | The source gives one list without layers. | `chanel-coco-mademoiselle-crush-absolu-edp` |
+| Chanel Allure | Eau de Toilette | Left out because our note list has no match: water lily. | `chanel-allure-edt` |
 | Chanel Allure Homme Sport Cologne | Eau de Cologne | The source gives one list without layers. Left out because our note list has no match: elemi. | `chanel-allure-homme-sport-cologne-edc` |
 | Chanel No. 5 Eau Première | Eau de Parfum | The source gives one list without layers. | `chanel-no-5-eau-premiere-edp` |
 | Chanel No. 19 Poudré | Eau de Parfum | The source gives one list without layers. | `chanel-no-19-poudre-edp` |
+| Chanel Cristalle | Eau de Parfum | Read from a description. The layers may not be exact. | `chanel-cristalle-edp` |
 | Chanel Cristalle Eau Verte | Eau de Toilette | The source gives one list without layers. | `chanel-cristalle-eau-verte-edt` |
 | Guerlain L'Homme Idéal Extrême | Eau de Parfum | The source gives one list without layers. | `guerlain-lhomme-ideal-extreme-edp` |
 | Guerlain L'Homme Idéal Cologne | Eau de Toilette | The source gives one list without layers. | `guerlain-lhomme-ideal-cologne-edt` |
+| Guerlain L'Homme Idéal L'Intense | Eau de Parfum | Left out because our note list has no match: chili pepper. | `guerlain-lhomme-ideal-lintense-edp` |
 | Guerlain L'Homme Idéal Platine Privé | Eau de Toilette | The source gives one list without layers. | `guerlain-lhomme-ideal-platine-prive-edt` |
 | Guerlain L'Homme Idéal Cologne Forte | Eau de Parfum | The source gives one list without layers. | `guerlain-lhomme-ideal-cologne-forte-edp` |
 | Guerlain L'Homme Idéal Cool | Eau de Toilette | The source gives one list without layers. | `guerlain-lhomme-ideal-cool-edt` |
 | Guerlain L'Homme Idéal Vert d'Amande | Eau de Parfum | The source gives one list without layers. | `guerlain-lhomme-ideal-vert-damande-edp` |
 | Guerlain Shalimar Cologne | Eau de Toilette | The source gives one list without layers. | `guerlain-shalimar-cologne-edt` |
 | Guerlain Shalimar Parfum Initial | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: fruity notes. | `guerlain-shalimar-parfum-initial-edp` |
+| Guerlain Shalimar Souffle de Parfum | Eau de Parfum | Left out because our note list has no match: tahitian. | `guerlain-shalimar-souffle-de-parfum-edp` |
 | Guerlain Shalimar Souffle de Lumière | Eau de Parfum | The source gives one list without layers. | `guerlain-shalimar-souffle-de-lumiere-edp` |
 | Guerlain Shalimar Souffle d'Oranger | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: petitgrain. | `guerlain-shalimar-souffle-doranger-edp` |
 | Guerlain Shalimar Philtre de Parfum | Eau de Parfum | The source gives one list without layers. | `guerlain-shalimar-philtre-de-parfum-edp` |
@@ -855,12 +1224,15 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Guerlain Shalimar Millésime Iris | Eau de Parfum | The source gives one list without layers. | `guerlain-shalimar-millesime-iris-edp` |
 | Guerlain Shalimar Millésime Jasmin | Eau de Parfum | The source gives one list without layers. | `guerlain-shalimar-millesime-jasmin-edp` |
 | Guerlain Shalimar Millésime Rose | Eau de Parfum | The source gives one list without layers. | `guerlain-shalimar-millesime-rose-edp` |
+| Guerlain Habit Rouge | Eau de Parfum | Left out because our note list has no match: brazilian redwood. | `guerlain-habit-rouge-edp` |
+| Guerlain Habit Rouge | Parfum | Read from a description. The layers may not be exact. | `guerlain-habit-rouge-parfum` |
 | Guerlain Habit Rouge Dress Code | Eau de Parfum | The source gives one list without layers. | `guerlain-habit-rouge-dress-code-edp` |
 | Guerlain Habit Rouge L'Eau | Eau de Toilette | The source gives one list without layers. | `guerlain-habit-rouge-leau-edt` |
 | Guerlain Habit Rouge Sport | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: bamboo. | `guerlain-habit-rouge-sport-edt` |
 | Guerlain Habit Rouge L'Instinct | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: hemp. | `guerlain-habit-rouge-linstinct-edt` |
 | Guerlain Habit Rouge Spirit | Parfum | The source gives one list without layers. | `guerlain-habit-rouge-spirit-parfum` |
 | Guerlain Habit Rouge Rouge Privé | Eau de Parfum | The source gives one list without layers. | `guerlain-habit-rouge-rouge-prive-edp` |
+| Guerlain Vétiver Extrême | Eau de Toilette | Read from a description. The layers may not be exact. | `guerlain-vetiver-extreme-edt` |
 | Guerlain Mon Guerlain Intense | Eau de Parfum | The source gives one list without layers. | `guerlain-mon-guerlain-intense-edp` |
 | Guerlain Mon Guerlain Florale | Eau de Parfum | The source gives one list without layers. | `guerlain-mon-guerlain-florale-edp` |
 | Guerlain Mon Guerlain Sparkling Bouquet | Eau de Parfum | The source gives one list without layers. | `guerlain-mon-guerlain-sparkling-bouquet-edp` |
@@ -875,6 +1247,15 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Guerlain My Insolence | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: almond blossom. | `guerlain-my-insolence-edt` |
 | Guerlain Insolence Eau Glacée | Eau de Toilette | The source gives one list without layers. | `guerlain-insolence-eau-glacee-edt` |
 | Guerlain L'Heure de Nuit | Eau de Parfum | The source gives one list without layers. | `guerlain-lheure-de-nuit-edp` |
+| Guerlain Aqua Allegoria Flora Salvaggia | Eau de Toilette | Left out because our note list has no match: wildflowers. | `guerlain-aqua-allegoria-flora-salvaggia-edt` |
+| Guerlain Aqua Allegoria Rosa Verde | Eau de Toilette | Read from a description. The layers may not be exact. | `guerlain-aqua-allegoria-rosa-verde-edt` |
+| Guerlain Aqua Allegoria Flora Cherrysia | Eau de Toilette | Left out because our note list has no match: cherry blossom. | `guerlain-aqua-allegoria-flora-cherrysia-edt` |
+| Guerlain Aqua Allegoria Florabloom | Eau de Toilette | Read from a description. The layers may not be exact. | `guerlain-aqua-allegoria-florabloom-edt` |
+| Guerlain Aqua Allegoria Forte Bosca Vanilla | Eau de Parfum | Read from a description. The layers may not be exact. | `guerlain-aqua-allegoria-forte-bosca-vanilla-edp` |
+| Guerlain Aqua Allegoria Forte Florabloom | Eau de Parfum | Read from a description. The layers may not be exact. | `guerlain-aqua-allegoria-forte-florabloom-edp` |
+| Guerlain Aqua Allegoria Forte Oud Yuzu | Eau de Parfum | Read from a description. The layers may not be exact. | `guerlain-aqua-allegoria-forte-oud-yuzu-edp` |
+| Guerlain Aqua Allegoria Forte Rosa Rossa | Eau de Parfum | Read from a description. The layers may not be exact. | `guerlain-aqua-allegoria-forte-rosa-rossa-edp` |
+| Guerlain Aqua Allegoria Forte Rosa Palissandro | Eau de Parfum | Read from a description. The layers may not be exact. | `guerlain-aqua-allegoria-forte-rosa-palissandro-edp` |
 | Givenchy Gentleman Intense | Eau de Toilette | The source gives one list without layers. | `givenchy-gentleman-intense-edt` |
 | Givenchy Gentleman Society | Eau de Parfum | Left out because our note list has no match: narcissus. | `givenchy-gentleman-society-edp` |
 | Givenchy Gentleman Society Extrême | Eau de Parfum | Left out because our note list has no match: narcissus. | `givenchy-gentleman-society-extreme-edp` |
@@ -883,33 +1264,47 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Givenchy L'Interdit Intense | Eau de Parfum | Left out because our note list has no match: sesame. | `givenchy-linterdit-intense-edp` |
 | Givenchy L'Interdit Rouge Ultime | Eau de Parfum | The source gives one list without layers. | `givenchy-linterdit-rouge-ultime-edp` |
 | Givenchy L'Interdit Elixir | Eau de Parfum | The source gives one list without layers. | `givenchy-linterdit-elixir-edp` |
-| Givenchy Irresistible Very Floral | Eau de Parfum | The source gives one list without layers. | `givenchy-irresistible-very-floral-edp` |
+| Givenchy L'Interdit | Parfum | Read from a description. The layers may not be exact. | `givenchy-linterdit-parfum` |
+| Givenchy Irresistible Very Floral | Eau de Parfum | Left out because our note list has no match: ambrettolide, sinfonide. | `givenchy-irresistible-very-floral-edp` |
 | Givenchy Irresistible Nectar | Eau de Parfum | The source gives one list without layers. | `givenchy-irresistible-nectar-edp` |
 | Givenchy Very Irrésistible L'Intense | Eau de Parfum | The source gives one list without layers. | `givenchy-very-irresistible-lintense-edp` |
 | Givenchy Ange ou Démon Le Secret | Eau de Parfum | The source gives one list without layers. | `givenchy-ange-ou-demon-le-secret-edp` |
+| Givenchy Ange ou Démon Le Secret Elixir | Eau de Parfum | Left out because our note list has no match: frangipani. | `givenchy-ange-ou-demon-le-secret-elixir-edp` |
+| Givenchy Ange ou Démon Tendre | Eau de Toilette | Read from a description. The layers may not be exact. | `givenchy-ange-ou-demon-tendre-edt` |
 | Givenchy L'Ange Noir | Eau de Parfum | The source gives one list without layers. | `givenchy-lange-noir-edp` |
 | Givenchy Organza Indécence | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: rosewood. | `givenchy-organza-indecence-edp` |
+| Givenchy Pi Neo | Eau de Toilette | Read from a description. The layers may not be exact. | `givenchy-pi-neo-edt` |
 | Givenchy Pi Air | Eau de Toilette | The source gives one list without layers. | `givenchy-pi-air-edt` |
+| Givenchy Xeryus | Eau de Toilette | Read from a description. The layers may not be exact. | `givenchy-xeryus-edt` |
+| Givenchy Givenchy Pour Homme | Eau de Toilette | Left out because our note list has no match: davana. | `givenchy-givenchy-pour-homme-edt` |
+| Gucci Guilty Elixir de Parfum Pour Homme | Parfum | Read from a description. The layers may not be exact. | `gucci-guilty-elixir-de-parfum-pour-homme-parfum` |
 | Gucci Guilty Black Pour Homme | Eau de Toilette | The source gives one list without layers. | `gucci-guilty-black-pour-homme-edt` |
 | Gucci Guilty Cologne Pour Homme | Eau de Toilette | The source gives one list without layers. | `gucci-guilty-cologne-pour-homme-edt` |
+| Gucci Guilty | Eau de Parfum | Left out because our note list has no match: lilac. | `gucci-guilty-edp` |
 | Gucci Guilty Intense | Eau de Parfum | Left out because our note list has no match: lilac. | `gucci-guilty-intense-edp` |
 | Gucci Guilty Black | Eau de Toilette | The source gives one list without layers. | `gucci-guilty-black-edt` |
 | Gucci Guilty Elixir de Parfum Pour Femme | Parfum | Left out because our note list has no match: wisteria. | `gucci-guilty-elixir-de-parfum-pour-femme-parfum` |
 | Gucci Bloom Acqua di Fiori | Eau de Toilette | Left out because our note list has no match: rangoon creeper. | `gucci-bloom-acqua-di-fiori-edt` |
 | Gucci Bloom Nettare di Fiori | Eau de Parfum | The source gives one list without layers. | `gucci-bloom-nettare-di-fiori-edp` |
 | Gucci Bloom Ambrosia di Fiori | Eau de Parfum | Left out because our note list has no match: rangoon creeper. | `gucci-bloom-ambrosia-di-fiori-edp` |
+| Gucci Bloom | Eau de Toilette | Left out because our note list has no match: rangoon creeper. | `gucci-bloom-edt` |
 | Gucci Bloom Intense | Eau de Parfum | Left out because our note list has no match: rangoon creeper, lady of the night. | `gucci-bloom-intense-edp` |
+| Gucci Bloom | Parfum | Left out because our note list has no match: rangoon creeper, peru balsam. | `gucci-bloom-parfum` |
 | Gucci Bloom Ambrosia d'Oro | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: rangoon creeper. | `gucci-bloom-ambrosia-doro-edp` |
+| Gucci Flora by Gucci | Eau de Parfum | Read from a description. The layers may not be exact. | `gucci-flora-by-gucci-edp` |
 | Gucci Flora by Gucci Eau Fraîche | Eau de Toilette | The source gives one list without layers. | `gucci-flora-by-gucci-eau-fraiche-edt` |
+| Gucci Bamboo | Eau de Toilette | Read from a description. The layers may not be exact. | `gucci-bamboo-edt` |
 | Dolce & Gabbana Light Blue Forever Pour Homme | Eau de Parfum | The source gives one list without layers. | `dolce-and-gabbana-light-blue-forever-pour-homme-edp` |
 | Dolce & Gabbana Light Blue Forever | Eau de Parfum | The source gives one list without layers. | `dolce-and-gabbana-light-blue-forever-edp` |
 | Dolce & Gabbana Light Blue Italian Love | Eau de Toilette | The source gives one list without layers. | `dolce-and-gabbana-light-blue-italian-love-edt` |
+| Dolce & Gabbana Light Blue Summer Vibes | Eau de Toilette | Read from a description. The layers may not be exact. | `dolce-and-gabbana-light-blue-summer-vibes-edt` |
 | Dolce & Gabbana Light Blue Capri in Love | Eau de Parfum | The source gives one list without layers. | `dolce-and-gabbana-light-blue-capri-in-love-edp` |
+| Dolce & Gabbana Light Blue | Eau de Parfum | Left out because our note list has no match: frangipani, marigold, amberwood. | `dolce-and-gabbana-light-blue-edp` |
 | Dolce & Gabbana Light Blue Sun Pour Homme | Eau de Toilette | The source gives one list without layers. | `dolce-and-gabbana-light-blue-sun-pour-homme-edt` |
 | Dolce & Gabbana Light Blue Sun | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: frangipani. | `dolce-and-gabbana-light-blue-sun-edt` |
 | Dolce & Gabbana Light Blue Italian Zest | Eau de Toilette | The source gives one list without layers. | `dolce-and-gabbana-light-blue-italian-zest-edt` |
 | Dolce & Gabbana Light Blue Italian Zest Pour Homme | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: rosewood. | `dolce-and-gabbana-light-blue-italian-zest-pour-homme-edt` |
-| Dolce & Gabbana Light Blue Swimming in Lipari Pour Homme | Eau de Toilette | The source gives one list without layers. | `dolce-and-gabbana-light-blue-swimming-in-lipari-pour-homme-edt` |
+| Dolce & Gabbana The One for Men | Parfum | Read from a description. The layers may not be exact. | `dolce-and-gabbana-the-one-for-men-parfum` |
 | Dolce & Gabbana The One Luminous Night | Eau de Parfum | The source gives one list without layers. | `dolce-and-gabbana-the-one-luminous-night-edp` |
 | Dolce & Gabbana The One Grey | Eau de Toilette | The source gives one list without layers. | `dolce-and-gabbana-the-one-grey-edt` |
 | Dolce & Gabbana The One Gentleman | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: fennel. | `dolce-and-gabbana-the-one-gentleman-edt` |
@@ -933,32 +1328,41 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Dolce & Gabbana Dolce Blue Jasmine | Eau de Parfum | The source gives one list without layers. | `dolce-and-gabbana-dolce-blue-jasmine-edp` |
 | Dolce & Gabbana Dolce Magnolia | Eau de Parfum | The source gives one list without layers. | `dolce-and-gabbana-dolce-magnolia-edp` |
 | Dolce & Gabbana Pour Homme Intenso | Eau de Parfum | Left out because our note list has no match: bran. | `dolce-and-gabbana-pour-homme-intenso-edp` |
+| Burberry Her | Parfum | Read from a description. The layers may not be exact. | `burberry-her-parfum` |
 | Burberry Her Blossom | Eau de Toilette | The source gives one list without layers. | `burberry-her-blossom-edt` |
 | Burberry Her Wisteria | Eau de Parfum | Left out because our note list has no match: wisteria, blueberry. | `burberry-her-wisteria-edp` |
 | Burberry Goddess Intense | Eau de Parfum | The source gives one list without layers. | `burberry-goddess-intense-edp` |
 | Burberry Goddess Amber Vanilla | Eau de Parfum | Left out because our note list has no match: maple syrup. | `burberry-goddess-amber-vanilla-edp` |
+| Burberry Mr. Burberry | Eau de Parfum | Left out because our note list has no match: amberwood. | `burberry-mr-burberry-edp` |
 | Burberry Mr. Burberry Indigo | Eau de Toilette | The source gives one list without layers. | `burberry-mr-burberry-indigo-edt` |
 | Burberry Mr. Burberry Element | Eau de Toilette | The source gives one list without layers. | `burberry-mr-burberry-element-edt` |
 | Burberry My Burberry Blush | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: wisteria. | `burberry-my-burberry-blush-edp` |
+| Burberry My Burberry | Eau de Toilette | Read from a description. The layers may not be exact. | `burberry-my-burberry-edt` |
 | Burberry Brit Gold | Eau de Parfum | The source gives one list without layers. | `burberry-brit-gold-edp` |
 | Burberry Brit Splash | Eau de Toilette | The source gives one list without layers. | `burberry-brit-splash-edt` |
+| Burberry Touch for Women | Eau de Parfum | Left out because our note list has no match: cassia, cranberry. | `burberry-touch-for-women-edp` |
 | Bvlgari Man Wood Neroli | Eau de Parfum | The source gives one list without layers. | `bvlgari-man-wood-neroli-edp` |
+| Bvlgari Man Wood Essence | Parfum | Read from a description. The layers may not be exact. | `bvlgari-man-wood-essence-parfum` |
 | Bvlgari Man Terrae Essence | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: calamondin. | `bvlgari-man-terrae-essence-edp` |
 | Bvlgari Man Glacial Essence | Eau de Parfum | The source gives one list without layers. | `bvlgari-man-glacial-essence-edp` |
 | Bvlgari Man Rain Essence | Eau de Parfum | The source gives one list without layers. | `bvlgari-man-rain-essence-edp` |
 | Bvlgari Man Black Orient | Parfum | The source gives one list without layers. | `bvlgari-man-black-orient-parfum` |
+| Bvlgari Man in Black | Parfum | Left out because our note list has no match: elemi essence. | `bvlgari-man-in-black-parfum` |
+| Bvlgari Pour Homme Extrême | Eau de Toilette | Left out because our note list has no match: petizgrain, brazilian rosewood. | `bvlgari-pour-homme-extreme-edt` |
 | Bvlgari Pour Homme Soir | Eau de Toilette | The source gives one list without layers. | `bvlgari-pour-homme-soir-edt` |
 | Bvlgari Omnia Green Jade | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: nasturtium, pear blossom. | `bvlgari-omnia-green-jade-edt` |
 | Bvlgari Omnia Indian Garnet | Eau de Toilette | The source gives one list without layers. | `bvlgari-omnia-indian-garnet-edt` |
 | Bvlgari Omnia Paraiba | Eau de Toilette | The source gives one list without layers. | `bvlgari-omnia-paraiba-edt` |
-| Bvlgari Omnia Pink Sapphire | Eau de Toilette | Left out because our note list has no match: frangipani. | `bvlgari-omnia-pink-sapphire-edt` |
+| Bvlgari Omnia Pink Sapphire | Eau de Toilette | Left out because our note list has no match: pomelo, frangipani, tiare flower. | `bvlgari-omnia-pink-sapphire-edt` |
 | Bvlgari Omnia Golden Citrine | Eau de Toilette | The source gives one list without layers. | `bvlgari-omnia-golden-citrine-edt` |
 | Bvlgari Mon Jasmin Noir | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: nougatine. | `bvlgari-mon-jasmin-noir-edp` |
 | Bvlgari Mon Jasmin Noir L'Eau Exquise | Eau de Toilette | The source gives one list without layers. | `bvlgari-mon-jasmin-noir-leau-exquise-edt` |
 | Bvlgari Rose Goldea Blossom Delight | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: green papaya. | `bvlgari-rose-goldea-blossom-delight-edp` |
 | Bvlgari Goldea The Roman Night | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: mulberry. | `bvlgari-goldea-the-roman-night-edp` |
 | Bvlgari Goldea The Roman Night Absolute | Eau de Parfum | The source gives one list without layers. | `bvlgari-goldea-the-roman-night-absolute-edp` |
+| Calvin Klein CK One Shock for Him | Eau de Toilette | Left out because our note list has no match: cucumber. | `calvin-klein-ck-one-shock-for-him-edt` |
 | Calvin Klein CK One Shock for Her | Eau de Toilette | Left out because our note list has no match: poppy, narcissus. | `calvin-klein-ck-one-shock-for-her-edt` |
+| Calvin Klein CK One Gold | Eau de Toilette | Read from a description. The layers may not be exact. | `calvin-klein-ck-one-gold-edt` |
 | Calvin Klein CK One Platinum | Eau de Toilette | The source gives one list without layers. | `calvin-klein-ck-one-platinum-edt` |
 | Calvin Klein CK One Night Essence | Parfum | The source gives one list without layers. Left out because our note list has no match: shiso. | `calvin-klein-ck-one-night-essence-parfum` |
 | Calvin Klein Eternity Now for Men | Eau de Toilette | The source gives one list without layers. | `calvin-klein-eternity-now-for-men-edt` |
@@ -966,14 +1370,18 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Calvin Klein Eternity Intense for Men | Eau de Toilette | The source gives one list without layers. | `calvin-klein-eternity-intense-for-men-edt` |
 | Calvin Klein Eternity Aromatic Essence for Men | Parfum | The source gives one list without layers. | `calvin-klein-eternity-aromatic-essence-for-men-parfum` |
 | Calvin Klein Eternity Aromatic Essence | Parfum | The source gives one list without layers. | `calvin-klein-eternity-aromatic-essence-parfum` |
+| Calvin Klein Eternity Moment | Eau de Parfum | Left out because our note list has no match: guava, water lily, passion flower, brazilian rosewood. | `calvin-klein-eternity-moment-edp` |
 | Calvin Klein Eternity Intense | Eau de Parfum | The source gives one list without layers. | `calvin-klein-eternity-intense-edp` |
 | Calvin Klein Eternity Now | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: peach blossom. | `calvin-klein-eternity-now-edp` |
 | Calvin Klein Eternity Air | Eau de Parfum | The source gives one list without layers. | `calvin-klein-eternity-air-edp` |
 | Calvin Klein Forbidden Euphoria | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: peach blossom. | `calvin-klein-forbidden-euphoria-edp` |
 | Calvin Klein Endless Euphoria | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: cherry blossom, bamboo. | `calvin-klein-endless-euphoria-edp` |
 | Calvin Klein Euphoria Gold | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: daffodil. | `calvin-klein-euphoria-gold-edp` |
+| Calvin Klein Euphoria Men Intense | Eau de Toilette | Read from a description. The layers may not be exact. | `calvin-klein-euphoria-men-intense-edt` |
+| Calvin Klein Obsession Night | Eau de Parfum | Read from a description. The layers may not be exact. | `calvin-klein-obsession-night-edp` |
 | Calvin Klein Obsession Night for Men | Eau de Toilette | The source gives one list without layers. | `calvin-klein-obsession-night-for-men-edt` |
 | Calvin Klein Obsessed for Women | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: elemi. | `calvin-klein-obsessed-for-women-edp` |
+| Calvin Klein Obsessed for Men | Eau de Toilette | Read from a description. The layers may not be exact. | `calvin-klein-obsessed-for-men-edt` |
 | Calvin Klein Dark Obsession | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: guarana. | `calvin-klein-dark-obsession-edt` |
 | Carolina Herrera Good Girl Légère | Eau de Parfum | The source gives one list without layers. | `carolina-herrera-good-girl-legere-edp` |
 | Carolina Herrera Good Girl Blush Elixir | Eau de Parfum | The source gives one list without layers. | `carolina-herrera-good-girl-blush-elixir-edp` |
@@ -985,27 +1393,38 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Carolina Herrera Bad Boy Cobalt Absolute | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: truffle, elemi. | `carolina-herrera-bad-boy-cobalt-absolute-edp` |
 | Carolina Herrera CH Men Privé | Eau de Toilette | The source gives one list without layers. | `carolina-herrera-ch-men-prive-edt` |
 | Carolina Herrera CH Men Sport | Eau de Toilette | The source gives one list without layers. | `carolina-herrera-ch-men-sport-edt` |
+| Carolina Herrera 212 Sexy Men | Eau de Toilette | Left out because our note list has no match: flowers. | `carolina-herrera-212-sexy-men-edt` |
 | Carolina Herrera 212 Men Heroes | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: cannabis. | `carolina-herrera-212-men-heroes-edt` |
+| Carolina Herrera 212 VIP Rosé | Eau de Parfum | Left out because our note list has no match: peach blossom. | `carolina-herrera-212-vip-rose-edp` |
+| Carolina Herrera 212 VIP Black Elixir | Eau de Parfum | Left out because our note list has no match: seductive. | `carolina-herrera-212-vip-black-elixir-edp` |
+| Azzaro Forever Wanted Elixir | Parfum | Left out because our note list has no match: wolfwood. | `azzaro-forever-wanted-elixir-parfum` |
 | Azzaro Forever Wanted Absolu | Parfum | The source gives one list without layers. | `azzaro-forever-wanted-absolu-parfum` |
 | Azzaro Wanted Tonic | Eau de Toilette | The source gives one list without layers. | `azzaro-wanted-tonic-edt` |
+| Azzaro Wanted Girl | Eau de Parfum | Left out because our note list has no match: datura, haitian. | `azzaro-wanted-girl-edp` |
 | Azzaro Chrome Legend | Eau de Toilette | The source gives one list without layers. | `azzaro-chrome-legend-edt` |
 | Azzaro Chrome Sport | Eau de Toilette | The source gives one list without layers. | `azzaro-chrome-sport-edt` |
 | Azzaro Chrome United | Eau de Toilette | The source gives one list without layers. | `azzaro-chrome-united-edt` |
-| Azzaro Chrome Aqua | Eau de Toilette | The source gives one list without layers. | `azzaro-chrome-aqua-edt` |
-| Azzaro Chrome Extreme | Eau de Parfum | The source gives one list without layers. | `azzaro-chrome-extreme-edp` |
+| Azzaro Chrome Pure | Eau de Toilette | Read from a description. The layers may not be exact. | `azzaro-chrome-pure-edt` |
 | Azzaro Chrome Azure | Eau de Toilette | The source gives one list without layers. | `azzaro-chrome-azure-edt` |
 | Azzaro Pour Homme L'Eau | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: yuzu. | `azzaro-pour-homme-leau-edt` |
 | Azzaro Pour Homme Cologne Intense | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: lentisk. | `azzaro-pour-homme-cologne-intense-edt` |
 | Azzaro Pour Homme Amber Fever | Eau de Toilette | The source gives one list without layers. | `azzaro-pour-homme-amber-fever-edt` |
+| Chloé Nomade Jasmin Naturel | Eau de Parfum | Left out because our note list has no match: sustainably sourced, mirabelle. | `chloe-nomade-jasmin-naturel-edp` |
 | Chloé Nomade Jasmin Naturel Intense | Eau de Parfum | The source gives one list without layers. | `chloe-nomade-jasmin-naturel-intense-edp` |
 | Chloé Nomade Absolu de Parfum | Eau de Parfum | The source gives one list without layers. | `chloe-nomade-absolu-de-parfum-edp` |
 | Chloé Nomade Nuit d'Égypte | Eau de Parfum | The source gives one list without layers. | `chloe-nomade-nuit-degypte-edp` |
 | Chloé Nomade Jardin d'Égypte | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: cassia blossom. | `chloe-nomade-jardin-degypte-edp` |
+| Chloé Nomade | Eau de Toilette | Read from a description. The layers may not be exact. | `chloe-nomade-edt` |
 | Chloé Chloé Rose Naturelle | Eau de Parfum | The source gives one list without layers. | `chloe-chloe-rose-naturelle-edp` |
+| Chloé Chloé Fleur de Parfum | Eau de Parfum | Left out because our note list has no match: verbena, cherry blossom, rice. | `chloe-chloe-fleur-de-parfum-edp` |
 | Chloé Chloé Le Nectar | Eau de Parfum | The source gives one list without layers. | `chloe-chloe-le-nectar-edp` |
 | Chloé Chloé L'Eau | Eau de Toilette | The source gives one list without layers. | `chloe-chloe-leau-edt` |
-| Chloé Love Story Eau Sensuelle | Eau de Parfum | The source gives one list without layers. | `chloe-love-story-eau-sensuelle-edp` |
+| Chloé Love Story Eau Sensuelle | Eau de Parfum | Left out because our note list has no match: passion flower, sandalowood. | `chloe-love-story-eau-sensuelle-edp` |
 | Chloé Cedrus de Nuit | Eau de Parfum | Left out because our note list has no match: queen of the night. | `chloe-cedrus-de-nuit-edp` |
+| Coach Coach Green | Eau de Toilette | Left out because our note list has no match: kiwi. | `coach-coach-green-edt` |
+| Coach Coach New York | Eau de Toilette | Read from a description. The layers may not be exact. | `coach-coach-new-york-edt` |
+| Coach Coach Wild Rose | Eau de Parfum | Left out because our note list has no match: juicy redcurrant. | `coach-coach-wild-rose-edp` |
+| Coach Coach Dreams | Eau de Parfum | Left out because our note list has no match: fruits, cactus flower. | `coach-coach-dreams-edp` |
 | Coach Coach Dreams Sunset | Eau de Parfum | The source gives one list without layers. | `coach-coach-dreams-sunset-edp` |
 | Davidoff Cool Water Wave | Eau de Toilette | The source gives one list without layers. | `davidoff-cool-water-wave-edt` |
 | Davidoff Cool Water Night Dive | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: mastic, water fruits. | `davidoff-cool-water-night-dive-edt` |
@@ -1014,9 +1433,11 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Diesel Only the Brave Tattoo | Eau de Toilette | The source gives one list without layers. | `diesel-only-the-brave-tattoo-edt` |
 | Diesel Only the Brave Street | Eau de Toilette | The source gives one list without layers. | `diesel-only-the-brave-street-edt` |
 | Diesel Only the Brave Wild | Eau de Toilette | The source gives one list without layers. Left out because our note list has no match: lemongrass. | `diesel-only-the-brave-wild-edt` |
+| Diesel Only the Brave | Eau de Parfum | Read from a description. The layers may not be exact. | `diesel-only-the-brave-edp` |
 | Diesel Loverdose Red Kiss | Eau de Parfum | The source gives one list without layers. | `diesel-loverdose-red-kiss-edp` |
 | Diesel Loverdose Tattoo | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: rice. | `diesel-loverdose-tattoo-edp` |
 | Diesel Fuel for Life Spirit | Eau de Toilette | The source gives one list without layers. | `diesel-fuel-for-life-spirit-edt` |
+| Abercrombie & Fitch First Instinct Blue | Eau de Toilette | Left out because our note list has no match: vanila. The shop calls it Eau de Parfum. | `abercrombie-and-fitch-first-instinct-blue-edt` |
 | Cacharel Yes I Am Delicious | Eau de Parfum | The source gives one list without layers. | `cacharel-yes-i-am-delicious-edp` |
 | Cacharel Yes I Am Glorious | Eau de Parfum | The source gives one list without layers. | `cacharel-yes-i-am-glorious-edp` |
 | Cacharel Yes I Am Gold | Eau de Parfum | The source gives one list without layers. | `cacharel-yes-i-am-gold-edp` |
@@ -1024,9 +1445,12 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Cacharel Amor Amor In a Flash | Eau de Toilette | The source gives one list without layers. | `cacharel-amor-amor-in-a-flash-edt` |
 | Cacharel Amor Amor Forbidden Kiss | Eau de Toilette | The source gives one list without layers. | `cacharel-amor-amor-forbidden-kiss-edt` |
 | Cacharel Noa Perle | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: hazelnut blossom, kumquat. | `cacharel-noa-perle-edp` |
+| Cartier Pasha de Cartier | Parfum | Left out because our note list has no match: liquor, ambrocenide. | `cartier-pasha-de-cartier-parfum` |
+| Cartier Pasha de Cartier Édition Noire | Eau de Toilette | Left out because our note list has no match: citruses. | `cartier-pasha-de-cartier-edition-noire-edt` |
+| Cartier Déclaration | Parfum | Left out because our note list has no match: amberwood. | `cartier-declaration-parfum` |
 | Cartier Déclaration Haute Fraîcheur | Eau de Toilette | The source gives one list without layers. | `cartier-declaration-haute-fraicheur-edt` |
 | Cartier Déclaration L'Eau | Eau de Toilette | The source gives one list without layers. | `cartier-declaration-leau-edt` |
-| Cartier La Panthère Légère | Eau de Parfum | The source gives one list without layers. | `cartier-la-panthere-legere-edp` |
+| Cartier La Panthère Légère | Eau de Parfum | Left out because our note list has no match: tiare flower. | `cartier-la-panthere-legere-edp` |
 | Cartier La Panthère Elixir | Parfum | The source gives one list without layers. | `cartier-la-panthere-elixir-parfum` |
 | Cartier Baiser Volé Lys Rose | Eau de Toilette | The source gives one list without layers. | `cartier-baiser-vole-lys-rose-edt` |
 | Cartier Eau de Cartier Vétiver Bleu | Eau de Toilette | The source gives one list without layers. | `cartier-eau-de-cartier-vetiver-bleu-edt` |
@@ -1062,6 +1486,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Ferragamo Signorina Unica | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: azalea. | `ferragamo-signorina-unica-edp` |
 | Ariana Grande Cloud Aurora | Eau de Parfum | The source gives one list without layers. | `ariana-grande-cloud-aurora-edp` |
 | Ariana Grande R.E.M. Cherry Eclipse | Eau de Parfum | The source gives one list without layers. | `ariana-grande-rem-cherry-eclipse-edp` |
+| Ariana Grande Mod Blush | Eau de Parfum | Left out because our note list has no match: dreamwood. | `ariana-grande-mod-blush-edp` |
 | Britney Spears Fantasy Intimate Edition | Eau de Parfum | The source gives one list without layers. | `britney-spears-fantasy-intimate-edition-edp` |
 | Britney Spears Island Fantasy | Eau de Toilette | The source gives one list without layers. | `britney-spears-island-fantasy-edt` |
 | Britney Spears Candied Fantasy | Eau de Toilette | Left out because our note list has no match: bubblegum, cupcake. | `britney-spears-candied-fantasy-edt` |
@@ -1074,18 +1499,19 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Bottega Veneta Knot Eau Florale | Eau de Parfum | The source gives one list without layers. | `bottega-veneta-knot-eau-florale-edp` |
 | Clinique Aromatics in White | Eau de Parfum | The source gives one list without layers. | `clinique-aromatics-in-white-edp` |
 | Clinique Aromatics in Black | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: fruity notes. | `clinique-aromatics-in-black-edp` |
+| Clinique Happy Heart | Eau de Parfum | Left out because our note list has no match: cucumber, cassia, water hyacinth, carrot. | `clinique-happy-heart-edp` |
 | Glossier You Doux | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: palo santo. | `glossier-you-doux-edp` |
 | Glossier You Rêve | Eau de Parfum | The source gives one list without layers. | `glossier-you-reve-edp` |
 | Balenciaga Rosabotanica | Eau de Parfum | The source gives one list without layers. Left out because our note list has no match: hyacinth, petitgrain. | `balenciaga-rosabotanica-edp` |
 | Dunhill Icon Racing | Eau de Parfum | The source gives one list without layers. | `dunhill-icon-racing-edp` |
-| Dunhill Icon Elite | Eau de Parfum | The source gives one list without layers. | `dunhill-icon-elite-edp` |
+| Dunhill Icon Elite | Eau de Parfum | Left out because our note list has no match: ebony. | `dunhill-icon-elite-edp` |
 | Yves Saint Laurent Y Iced Cologne | Eau de Toilette | Left out because our note list has no match: arcitcal. | `yves-saint-laurent-y-iced-cologne-edt` |
 | Yves Saint Laurent Y Elixir | Parfum | The source gives one list without layers. | `yves-saint-laurent-y-elixir-parfum` |
 | Yves Saint Laurent Y Silver | Parfum | Only one shop names the strength. | `yves-saint-laurent-y-silver-parfum` |
 | Yves Saint Laurent L'Homme Libre Cologne Tonic | Eau de Cologne | Left out because our note list has no match: vervain. | `yves-saint-laurent-lhomme-libre-cologne-tonic-edc` |
 | Yves Saint Laurent L'Homme Parfum Intense | Eau de Parfum | Left out because our note list has no match: davana. | `yves-saint-laurent-lhomme-parfum-intense-edp` |
 | Yves Saint Laurent L'Homme Sport | Eau de Toilette | Left out because our note list has no match: vervain. | `yves-saint-laurent-lhomme-sport-edt` |
-| Yves Saint Laurent Libre Flowers & Flames | Eau de Parfum | Left out because our note list has no match: coco-palm tree flower. The source gives one list without layers. | `yves-saint-laurent-libre-flowers-and-flames-edp` |
+| Yves Saint Laurent Libre Flowers & Flames | Eau de Parfum | Left out because our note list has no match: palm tree. | `yves-saint-laurent-libre-flowers-and-flames-edp` |
 | Yves Saint Laurent Libre L'Eau Nue | Eau de Parfum | The source gives one list without layers. | `yves-saint-laurent-libre-leau-nue-edp` |
 | Yves Saint Laurent Libre Santal Couture | Eau de Parfum | The source gives one list without layers. | `yves-saint-laurent-libre-santal-couture-edp` |
 | Yves Saint Laurent Black Opium | Eau de Toilette | Left out because our note list has no match: citrus notes. | `yves-saint-laurent-black-opium-edt` |
@@ -1117,7 +1543,6 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Jean Paul Gaultier Fleur du Mâle | Eau de Toilette | Left out because our note list has no match: chamomile. | `jean-paul-gaultier-fleur-du-male-edt` |
 | Jean Paul Gaultier Scandal Absolu | Parfum | The source gives one list without layers. | `jean-paul-gaultier-scandal-absolu-parfum` |
 | Jean Paul Gaultier Scandal By Night | Eau de Parfum | The source gives one list without layers. | `jean-paul-gaultier-scandal-by-night-edp` |
-| Jean Paul Gaultier Scandal Pour Homme Elixir | Parfum | The source gives one list without layers. | `jean-paul-gaultier-scandal-pour-homme-elixir-parfum` |
 | Jean Paul Gaultier Scandal Extase | Eau de Parfum | The source gives one list without layers. | `jean-paul-gaultier-scandal-extase-edp` |
 | Jean Paul Gaultier Scandal Gold | Eau de Parfum | The source gives one list without layers. | `jean-paul-gaultier-scandal-gold-edp` |
 | Jean Paul Gaultier Scandal Intense | Eau de Parfum | The source gives one list without layers. | `jean-paul-gaultier-scandal-intense-edp` |
@@ -1154,14 +1579,12 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Hermès Un Jardin à Cythère | Eau de Toilette | Left out because our note list has no match: dry grass. The source gives one list without layers. | `hermes-un-jardin-a-cythere-edt` |
 | Hermès Un Jardin sous la Mer | Eau de Toilette | Left out because our note list has no match: tamanu (nut). The source gives one list without layers. | `hermes-un-jardin-sous-la-mer-edt` |
 | Hermès Un Jardin sur la Lagune | Eau de Toilette | The source gives one list without layers. | `hermes-un-jardin-sur-la-lagune-edt` |
-| Hermès Voyage d'Hermès | Parfum | The source gives one list without layers. | `hermes-voyage-dhermes-parfum` |
 | Hermès Eau de Basilic Pourpre | Eau de Cologne | The source gives one list without layers. | `hermes-eau-de-basilic-pourpre-edc` |
 | Hermès Eau de Citron Noir | Eau de Cologne | The source gives one list without layers. | `hermes-eau-de-citron-noir-edc` |
 | Hermès Eau de Gentiane Blanche | Eau de Cologne | Left out because our note list has no match: gentian. The source gives one list without layers. | `hermes-eau-de-gentiane-blanche-edc` |
 | Hermès Eau de Mandarine Ambrée | Eau de Cologne | The source gives one list without layers. | `hermes-eau-de-mandarine-ambree-edc` |
 | Hermès Eau de Narcisse Bleu | Eau de Cologne | Left out because our note list has no match: narcissus. The source gives one list without layers. | `hermes-eau-de-narcisse-bleu-edc` |
 | Hermès Eau de Néroli Doré | Eau de Cologne | The source gives one list without layers. | `hermes-eau-de-neroli-dore-edc` |
-| Hermès Eau de Pamplemousse Rose | Eau de Cologne | The source gives one list without layers. | `hermes-eau-de-pamplemousse-rose-edc` |
 | Hermès Eau de Rhubarbe Écarlate | Eau de Cologne | Left out because our note list has no match: lantana. The source gives one list without layers. | `hermes-eau-de-rhubarbe-ecarlate-edc` |
 | Hermès Concentré d'orange verte | Eau de Toilette | The source gives one list without layers. | `hermes-concentre-dorange-verte-edt` |
 | Hugo Boss Boss Alive Absolu | Parfum | The source gives one list without layers. | `hugo-boss-boss-alive-absolu-parfum` |
@@ -1198,13 +1621,12 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Issey Miyake L'Eau d'Issey Pour Homme Vétiver | Eau de Toilette | The source gives one list without layers. | `issey-miyake-leau-dissey-pour-homme-vetiver-edt` |
 | Issey Miyake L'Eau d'Issey Pour Homme Solar Lavender | Eau de Toilette | The source gives one list without layers. | `issey-miyake-leau-dissey-pour-homme-solar-lavender-edt` |
 | Issey Miyake Nuit d'Issey Austral Expedition | Eau de Toilette | Left out because our note list has no match: gentian. The source gives one list without layers. | `issey-miyake-nuit-dissey-austral-expedition-edt` |
-| Jimmy Choo I Want Choo Le Parfum | Parfum | The source gives one list without layers. | `jimmy-choo-i-want-choo-le-parfum-parfum` |
 | Jimmy Choo Jimmy Choo Floral | Eau de Toilette | Left out because our note list has no match: sweet pea. | `jimmy-choo-jimmy-choo-floral-edt` |
 | Jimmy Choo Man | Parfum | The source gives one list without layers. | `jimmy-choo-man-parfum` |
 | Juicy Couture Viva La Juicy Elixir | Eau de Parfum | The strength is a guess. | `juicy-couture-viva-la-juicy-elixir-edp` |
 | Juicy Couture Viva La Juicy Le Bubbly | Eau de Parfum | Left out because our note list has no match: champagne. | `juicy-couture-viva-la-juicy-le-bubbly-edp` |
 | Kenzo Flower by Kenzo Le Parfum | Parfum | The strength is a guess. The source gives one list without layers. | `kenzo-flower-by-kenzo-le-parfum-parfum` |
-| Kenzo Flower Ikebana | Eau de Parfum | Left out because our note list has no match: sakura blossom. | `kenzo-flower-ikebana-edp` |
+| Kenzo Flower Ikebana | Eau de Parfum | Left out because our note list has no match: cherry blossom. | `kenzo-flower-ikebana-edp` |
 | Kenzo Flower Ikebana Mimosa | Eau de Parfum | Left out because our note list has no match: kumquat, sesame. | `kenzo-flower-ikebana-mimosa-edp` |
 | Kenzo Kenzo Jungle Le Tigre | Eau de Parfum | Left out because our note list has no match: kumquat, davana. | `kenzo-kenzo-jungle-le-tigre-edp` |
 | Kenzo Kenzo Jungle Pour Homme | Eau de Toilette | Left out because our note list has no match: mate. | `kenzo-kenzo-jungle-pour-homme-edt` |
@@ -1338,7 +1760,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Prada La Femme Absolu | Eau de Parfum | Left out because our note list has no match: immortelle, broom. | `prada-la-femme-absolu-edp` |
 | Prada La Femme Intense | Eau de Parfum | The source gives one list without layers. | `prada-la-femme-intense-edp` |
 | Prada La Femme L'Eau | Eau de Toilette | The source gives one list without layers. | `prada-la-femme-leau-edt` |
-| Prada Luna Rossa Carbon | Eau de Parfum | The source gives one list without layers. | `prada-luna-rossa-carbon-edp` |
+| Prada Luna Rossa Carbon | Eau de Parfum | Left out because our note list has no match: ambrofix. | `prada-luna-rossa-carbon-edp` |
 | Prada Paradoxe Sweet Chemistry | Eau de Parfum | The source gives one list without layers. | `prada-paradoxe-sweet-chemistry-edp` |
 | Prada Prada Tendre | Eau de Parfum | Left out because our note list has no match: citrus notes. | `prada-prada-tendre-edp` |
 | Prada Infusion de Mimosa | Eau de Parfum | The source gives one list without layers. | `prada-infusion-de-mimosa-edp` |
@@ -1420,8 +1842,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Valentino Valentina Assoluto | Eau de Parfum | Left out because our note list has no match: truffle. | `valentino-valentina-assoluto-edp` |
 | Valentino Valentina Myrrh Assoluto | Eau de Parfum | The source gives one list without layers. | `valentino-valentina-myrrh-assoluto-edp` |
 | Valentino Valentina Poudre | Eau de Parfum | Left out because our note list has no match: terracotta. The source gives one list without layers. | `valentino-valentina-poudre-edp` |
-| Versace Bright Crystal | Parfum | The source gives one list without layers. | `versace-bright-crystal-parfum` |
-| Versace Crystal Noir | Parfum | Left out because our note list has no match: citrus notes. The source gives one list without layers. | `versace-crystal-noir-parfum` |
+| Versace Bright Crystal | Parfum | Left out because our note list has no match: helvetolide, norlimbanol. | `versace-bright-crystal-parfum` |
 | Versace Man Eau Fraîche Extreme | Eau de Parfum | The strength is a guess. | `versace-man-eau-fraiche-extreme-edp` |
 | Versace Dylan Blush Pink Pour Femme | Eau de Parfum | The strength is a guess. | `versace-dylan-blush-pink-pour-femme-edp` |
 | Versace Versace Man | Eau de Toilette | Left out because our note list has no match: angelica. | `versace-versace-man-edt` |
@@ -1434,7 +1855,6 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | John Varvatos Artisan Acqua | Eau de Toilette | Left out because our note list has no match: angelica, paradisamide, mastic, toscanol, palmarosa. | `john-varvatos-artisan-acqua-edt` |
 | John Varvatos Artisan Black | Eau de Toilette | Left out because our note list has no match: calypsone, kephalis, serenolide, phytolacca dioica (ombu tree). | `john-varvatos-artisan-black-edt` |
 | John Varvatos Artisan Blu | Eau de Toilette | Left out because our note list has no match: chayote, palmarose, tamarisk. | `john-varvatos-artisan-blu-edt` |
-| John Varvatos Artisan Pure | Eau de Toilette | Left out because our note list has no match: citrus notes. The source gives one list without layers. | `john-varvatos-artisan-pure-edt` |
 | John Varvatos Dark Rebel Rider | Eau de Toilette | Left out because our note list has no match: marjoram, hyssop. | `john-varvatos-dark-rebel-rider-edt` |
 | Lalique Encre Noire Pour Elle | Eau de Parfum | Left out because our note list has no match: sunflower, kephalis. | `lalique-encre-noire-pour-elle-edp` |
 | Lalique Encre Indigo | Eau de Parfum | Left out because our note list has no match: bay. | `lalique-encre-indigo-edp` |
@@ -1534,7 +1954,6 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Kilian Straight to Heaven Extreme | Eau de Parfum | The source gives one list without layers. | `kilian-straight-to-heaven-extreme-edp` |
 | Kilian Straight to Heaven Splash of Lemon | Eau de Parfum | Left out because our note list has no match: rosewood. The source gives one list without layers. | `kilian-straight-to-heaven-splash-of-lemon-edp` |
 | Kilian Moonlight in Heaven Croisière | Eau de Parfum | The source gives one list without layers. | `kilian-moonlight-in-heaven-croisiere-edp` |
-| Diptyque Eau Rose | Eau de Parfum | Left out because our note list has no match: chamomile, artichoke. The source gives one list without layers. | `diptyque-eau-rose-edp` |
 | Diptyque Fleur de Peau | Eau de Toilette | The source gives one list without layers. | `diptyque-fleur-de-peau-edt` |
 | Diptyque Orphéon | Eau de Toilette | The source gives one list without layers. | `diptyque-orpheon-edt` |
 | Diptyque Volutes | Eau de Toilette | The source gives one list without layers. | `diptyque-volutes-edt` |
@@ -1668,7 +2087,7 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Goldfield & Banks Sunset Hour Dark Peach | Parfum | Left out because our note list has no match: woody ambers. The source gives one list without layers. | `goldfield-and-banks-sunset-hour-dark-peach-parfum` |
 | Goldfield & Banks Pacific Rock Flower | Parfum | Left out because our note list has no match: tea tree, coral flower, cocowax. The source gives one list without layers. The strength is not stated on the source page. | `goldfield-and-banks-pacific-rock-flower-parfum` |
 | Goldfield & Banks Pacific Rock Swell | Parfum | The source gives one list without layers. The strength is not stated on the source page. | `goldfield-and-banks-pacific-rock-swell-parfum` |
-| Matiere Premiere Crystal Saffron | Extrait de Parfum | The source gives one list without layers. | `matiere-premiere-crystal-saffron-extrait` |
+| Matiere Premiere Crystal Saffron | Extrait de Parfum | Left out because our note list has no match: habanolide. | `matiere-premiere-crystal-saffron-extrait` |
 | Matiere Premiere Encens Suave | Extrait de Parfum | The source gives one list without layers. | `matiere-premiere-encens-suave-extrait` |
 | Matiere Premiere Falcon Leather | Extrait de Parfum | The source gives one list without layers. | `matiere-premiere-falcon-leather-extrait` |
 | Matiere Premiere Radical Rose | Extrait de Parfum | Left out because our note list has no match: immortelle absolute. The source gives one list without layers. | `matiere-premiere-radical-rose-extrait` |
@@ -1710,9 +2129,8 @@ After checking an entry, fix it in `src/db/seed/catalog.ts`, `popular.json`, `pr
 | Lattafa Liam | Eau de Parfum | The source gives one list without layers. The strength is not stated on the source page. | `lattafa-liam-edp` |
 | Lattafa Hayaati Gold Elixir | Eau de Parfum | Left out because our note list has no match: cactus flower, rosehip. | `lattafa-hayaati-gold-elixir-edp` |
 | Lattafa Ansaam Silver | Eau de Parfum | Left out because our note list has no match: davana. | `lattafa-ansaam-silver-edp` |
-| Lattafa Oud Mood Reminiscence | Eau de Parfum | Only the opening notes are confirmed. | `lattafa-oud-mood-reminiscence-edp` |
+| Lattafa Oud Mood Reminiscence | Eau de Parfum | Left out because our note list has no match: pleasantly fresh. | `lattafa-oud-mood-reminiscence-edp` |
 | Lattafa Qimmah for Men | Eau de Parfum | Left out because our note list has no match: citrus notes in general. | `lattafa-qimmah-for-men-edp` |
-| Lattafa The Kingdom for Women | Eau de Parfum | Notes not confirmed yet. | `lattafa-the-kingdom-for-women-edp` |
 | Armaf Club de Nuit Bling Gold | Eau de Parfum | Left out because our note list has no match: palo santo, peru balsam. The source gives one list without layers. The strength is not stated on the source page. | `armaf-club-de-nuit-bling-gold-edp` |
 | Armaf Club de Nuit Elite | Eau de Parfum | Left out because our note list has no match: aromatic notes, earthy notes. The source gives one list without layers. The strength is not stated on the source page. | `armaf-club-de-nuit-elite-edp` |
 | Armaf Club de Nuit Eternelle Donna | Eau de Parfum | Left out because our note list has no match: aromatic notes. The source gives one list without layers. The strength is not stated on the source page. | `armaf-club-de-nuit-eternelle-donna-edp` |
@@ -4359,12 +4777,12 @@ Every bottle is a drawing. For the ones below, some part of the bottle (often th
 
 Abdul Samad Al Qurashi Safari Extreme, Abercrombie & Fitch First Instinct, Acqua di Parma Magnolia Nobile, Acqua di Parma Rosa Nobile, AERIN Mediterranean Honeysuckle, Afnan 9AM Dive, Afnan 9AM, Afnan 9AM Pour Femme, Afnan 9PM Elixir, Afnan 9PM Night Out, Afnan 9PM Pour Femme, Afnan 9PM Rebel, Afnan Historic Olmeda, Afnan Mystique Homme, Afnan Supremacy Collector's Edition, Afnan Supremacy Silver, Afnan Turathi Blue, Afnan Turathi Brown, Afnan Turathi Electric, Agent Provocateur Agent Provocateur, Ahmed Al Maghribi Bidun Esam, Ahmed Al Maghribi Marj, Ahmed Al Maghribi Oud & Roses, Ajmal Aurum, Ajmal Evoke for Him, Ajmal Hatkora Wood, Ajmal Sacrifice for Him, Ajmal Silver Shade, Ajmal Wisal, Al Haramain Amber Oud Aqua Dubai, Al Haramain Amber Oud Bleu Edition, Al Haramain Amber Oud Carbon Edition, Al Haramain Amber Oud Dubai Night, Al Haramain Amber Oud, Al Haramain Amber Oud Ruby Edition, Al Haramain Amber Oud Tobacco Edition, Al Haramain Amber Oud White Edition, Al Haramain Attar Al Kaaba, Al Haramain Junoon, Al Haramain L'Aventure Blanche, Al Haramain L'Aventure Knight, Al Haramain Leather Oudh, Al Haramain Madinah, Amouage Blossom Love, Amouage Boundless, Amouage Bracken Man, Amouage Crimson Rocks, Amouage Dia Man, Amouage Dia Woman, Amouage Epic Man, Amouage Fate Man, Amouage Fate Woman, Amouage Gold Man, Amouage Gold Woman, Amouage Guidance 46, Amouage Guidance, Amouage Honour Man, Amouage Honour Woman, Amouage Interlude 53, Amouage Interlude Black Iris, Amouage Interlude Woman, Amouage Journey Man, Amouage Journey Woman, Amouage Jubilation 25 Woman, Amouage Jubilation XXV Man, Amouage Lilac Love, Amouage Love Tuberose, Amouage Lyric Man, Amouage Lyric Woman, Amouage Material, Amouage Memoir Man, Amouage Memoir Woman, Amouage Myths Man, Amouage Opus V, Amouage Opus VI, Amouage Opus VII, Amouage Purpose 50, Amouage Purpose, Amouage Reflection Woman, Amouage Search, Amouage Sunshine Woman, Antonio Banderas Blue Seduction for Men, Aquolina Pink Sugar, Arabian Oud Kalemat Black, Arabian Oud Resala, Arabian Oud Rosewood, Arabian Oud Sehr Al Kalemat, Arabiyat Prestige Nyla, Ard Al Zaafaran Bint Hooran, Ard Al Zaafaran Dirham, Ard Al Zaafaran Dirham Gold, Ard Al Zaafaran Mousuf, Ard Al Zaafaran Oud 24 Hours, Ard Al Zaafaran Shams Al Emarat Khususi, Ariana Grande Cloud, Ariana Grande Cloud Pink, Ariana Grande God Is A Woman, Ariana Grande Mod Vanilla, Ariana Grande R.E.M., Ariana Grande Thank U, Next, Armaf Club de Nuit Intense Woman, Armaf Club de Nuit Lionheart Man, Armaf Club de Nuit Lionheart Woman, Armaf Club de Nuit Maleka, Armaf Club de Nuit Oud, Armaf Club de Nuit Precieux I, Armaf Club de Nuit Urban Man, Armaf Odyssey Aqua, Armaf Odyssey Candee, Armaf Odyssey Dubai Chocolat, Armaf Odyssey Homme, Armaf Odyssey Homme White Edition, Armaf Odyssey Limoni, Armaf Odyssey Mandarin Sky, Armaf Odyssey Mandarin Sky Elixir, Armaf Odyssey Mega, Armaf Odyssey Tyrant, Asdaaf Ameer Al Arab, Asdaaf Ameerat Al Arab, Asdaaf Ameerat Al Arab Prive Rose, Atelier Cologne Clémentine California, Atelier Cologne Oolang Infini, Atelier Cologne Orange Sanguine, Atelier Cologne Pomelo Paradis, Atelier Cologne Rose Anonyme, Atelier Cologne Vanille Insensée, Attar Collection Hayati, Attar Collection Musk Kashmir, Balenciaga Balenciaga Paris, Bath & Body Works A Thousand Wishes, Bath & Body Works Japanese Cherry Blossom, Bath & Body Works Warm Vanilla Sugar, BDK Parfums Gris Charnel, BDK Parfums Pas Ce Soir, BDK Parfums Rouge Smoking, BDK Parfums Tabac Rose, BDK Parfums Velvet Tonka, Beyoncé Heat, Bharara King, Bharara King, Bharara Viking Beirut, Bharara Viking Dubai, Billie Eilish Eilish No. 3, Billie Eilish Your Turn, Bond No. 9 Bleecker Street, Bond No. 9 Chinatown, Bond No. 9 New Haarlem, Bond No. 9 Nuits de Noho, Bond No. 9 The Scent of Peace, Bottega Veneta Knot, Bottega Veneta Pour Homme, Britney Spears Hidden Fantasy, Brut Brut, Burberry Hero, Burberry Hero, Burberry Weekend for Men, Bvlgari BLV Pour Homme, Bvlgari Goldea, Bvlgari Le Gemme Tygar, Bvlgari Omnia Amethyste, Bvlgari Omnia Coral, Bvlgari Omnia Crystalline, Cacharel Eden, Calvin Klein CK Everyone, Calvin Klein Defy, Calvin Klein Escape, Calvin Klein Escape for Men, Calvin Klein Euphoria Men, Carner Barcelona D600, Carner Barcelona El Born, Carner Barcelona Palo Santo, Carner Barcelona Rima XI, Carner Barcelona Tardes, Carolina Herrera Bad Boy Cobalt, Carolina Herrera Bad Boy, Carolina Herrera CH, Carolina Herrera CH Men, Carolina Herrera Good Girl Blush, Carolina Herrera Good Girl Suprême, Carolina Herrera Herrera for Men, Carolina Herrera Very Good Girl, Caron Pour Un Homme, Cartier Eau de Cartier, Cartier L'Envol, Cartier Santos de Cartier, Chanel Coco, Chanel Coco Noir, Chopard Casmir, Clinique Happy for Men, Clive Christian 1872 Masculine, Clive Christian X Masculine, Coach Coach for Men, Commodity Book, Commodity Gold, Commodity Milk, Commodity Velvet, Creed Absolu Aventus, Creed Bois du Portugal, Creed Carmina, Creed Erolfa, Creed Fleurissimo, Creed Himalaya, Creed Neroli Sauvage, Creed Original Santal, Creed Original Vetiver, Creed Queen of Silk, Creed Royal Oud, Creed Royal Water, Creed Spring Flower, Creed Tabarome Millésime, Creed Viking, Creed Wind Flowers, Dana English Leather, Davidoff Cool Water Woman, Davidoff Hot Water, Davidoff Zino, DedCool Milk, DedCool Taunt, Diesel Loverdose, Dior Diorissimo, Dior Sauvage Eau Forte, Dolce & Gabbana 3 L'Impératrice, Dolce & Gabbana K, Dolce & Gabbana K, Dolce & Gabbana Q, Dolce & Gabbana The Only One, D.S. & Durga Bowmakers, D.S. & Durga Burning Barbershop, D.S. & Durga Debaser, D.S. & Durga I Don't Know What, D.S. & Durga Pistachio, D.S. & Durga Radio Bombay, Dunhill Desire, Dunhill Icon, Elizabeth Arden Sunflowers, Elizabeth Arden White Tea, Elizabeth Taylor White Diamonds, Emper Stallion 53, Escentric Molecules Escentric 01, Escentric Molecules Molecule 01 + Iris, Escentric Molecules Molecule 01 + Mandarin, Escentric Molecules Molecule 02, Escentric Molecules Molecule 03, Escentric Molecules Molecule 04, Essential Parfums Bois Impérial, Essential Parfums The Musc, Estée Lauder Knowing, Estée Lauder Pleasures, Estée Lauder Youth-Dew, Etat Libre d'Orange Fat Electrician, Etat Libre d'Orange Hermann à Mes Côtés Me Paraissait une Ombre, Etat Libre d'Orange I Am Trash Les Fleurs du Déchet, Etat Libre d'Orange Jasmin et Cigarette, Etat Libre d'Orange Like This, Etat Libre d'Orange Putain des Palaces, Etat Libre d'Orange Sécrétions Magnifiques, Etat Libre d'Orange You or Someone Like You, Ex Nihilo Blue Talisman, Ex Nihilo Fleur Narcotique, Ex Nihilo Lust in Paradise, Ex Nihilo Sweet Morphine, Ferragamo Signorina, Floris Honey Oud, Floris No. 89, Fragrance World After Effect, Fragrance World Barakkat Ambre Eve, Fragrance World Barakkat Rouge 540, Fragrance World Barakkat Satin Oud, Fragrance World Cocktail Intense, French Avenue Aether, French Avenue After Effect, French Avenue Amber Empire, French Avenue Liquid Brun, French Avenue Royal Blend Bourbon, French Avenue Royal Blend Nero, French Avenue Spectre Ghost, French Avenue Spectre Wraith, French Avenue Vulcan Baie, French Avenue Vulcan Feu, Geoffrey Beene Grey Flannel, Giardini di Toscana Bianco Latte, Giorgio Armani Armani Code for Women, Gissah Hudson Valley, Gissah Imperial Valley, Givenchy Pi, Givenchy Xeryus Rouge, Givenchy Ysatis, Glossier You, Goldfield & Banks Bohemian Lime, Goldfield & Banks Pacific Rock Moss, Goldfield & Banks Silky Woods, Goldfield & Banks Sunset Hour, Goutal Eau d'Hadrien, Goutal Petite Chérie, Gucci Envy for Men, Gucci Flora Gorgeous Magnolia, Gucci Pour Homme, Guerlain Jicky, Guerlain L'Heure Bleue, Guerlain L'Instant de Guerlain, Guerlain Samsara, Guerlain Spiritueuse Double Vanille, Guerlain Tobacco Honey, Guerlain Tonka Impériale, Gulf Orchid El Capitan, Gulf Orchid Hikma, Gulf Orchid Mango Ice, Guy Laroche Drakkar Noir, Halston Z-14, Heretic Dirty Lemon, Heretic Florgasm, Hermès Ambre Narguilé, Hermès Barénia, Hermès Bel Ami, Hermès Eau d'orange verte, Hermès Jour d'Hermès, Hermès Kelly Calèche, Hermès Voyage d'Hermès, Histoires de Parfums 1725 Casanova, Histoires de Parfums 1740 Marquis de Sade, Histoires de Parfums 1899 Hemingway, Histoires de Parfums 1969, Histoires de Parfums Ambre 114, Hugo Boss Boss Alive, Hugo Boss Boss The Scent for Her, Initio Absolute Aphrodisiac, Initio Atomic Rose, Initio Blessed Baraka, Initio Musk Therapy, Initio Oud for Happiness, Initio Paragon, Initio Rehab, Initio Side Effect, Issey Miyake Fusion d'Issey, Jean Paul Gaultier Kokorico, Jennifer Lopez Glow, Jil Sander Sun, Jimmy Choo Flash, Jimmy Choo Illicit, Jimmy Choo Urban Hero, Jovan Musk for Men, Jovoy La Liturgie des Heures, Jovoy Psychédélique, Juicy Couture Viva La Juicy La Fleur, Juliette Has a Gun Anyway, Juliette Has a Gun Lady Vengeance, Juliette Has a Gun Magnolia Bliss, Juliette Has a Gun Miss Charming, Juliette Has a Gun Moscow Mule, Juliette Has a Gun Musc Invisible, Juliette Has a Gun Pear Inc., Juliette Has a Gun Sunny Side Up, Juliette Has a Gun Vanilla Vibes, Juliette Has a Gun Vengeance Extreme, Kate Spade New York, Kayali Eden Juicy Apple 01, Kayali Vanilla 28, Kayali Yum Pistachio Gelato 33, Khadlaj Island Dreams, Khadlaj Island, Khadlaj Island Vanilla Dunes, Kilian A Taste of Heaven, Kilian Apple Brandy on the Rocks, Kilian Back to Black, Kilian Black Phantom, Kilian Dark Lord, Kilian Good Girl Gone Bad, Kilian Intoxicated, Kilian Moonlight in Heaven, Kilian Old Fashioned, Kilian Rolling in Love, Kilian Roses on Ice, Kilian Straight to Heaven, Kilian Voulez-Vous Coucher Avec Moi, Lacoste L'Homme, Lacoste Pour Femme, Lancôme Magie Noire, Lancôme Ô de Lancôme, Lancôme Poême, L'Artisan Parfumeur Dzing!, L'Artisan Parfumeur La Chasse aux Papillons, L'Artisan Parfumeur Mûre et Musc, L'Artisan Parfumeur Noir Exquis, L'Artisan Parfumeur Nuit de Tubéreuse, L'Artisan Parfumeur Passage d'Enfer, L'Artisan Parfumeur Premier Figuier, L'Artisan Parfumeur Séville à l'Aube, L'Artisan Parfumeur Tea for Two, L'Artisan Parfumeur Timbuktu, Lattafa Al Qiam Silver, Lattafa Angham, Lattafa Art of Universe, Lattafa Asad Bourbon, Lattafa Asad Elixir, Lattafa Asad Zanzibar, Lattafa Bade'e Al Oud Noble Blush, Lattafa Eclaire, Lattafa Fakhar Gold, Lattafa Haya, Lattafa Hayaati, Lattafa Her Confession, Lattafa His Confession, Lattafa Khamrah Dukhan, Lattafa Mayar, Lattafa Nebras, Lattafa Opulent Musk, Lattafa Oud Mood, Lattafa Pisa, Lattafa Pride Masa, Lattafa Teriaq, Lattafa Tharwah Gold, Lattafa Vintage Radio, Lattafa Yara Candy, Lattafa Yara Elixir, Laura Biagiotti Roma, Liquides Imaginaires Blanche Bête, Liquides Imaginaires Bloody Wood, Liz Claiborne Curve for Men, Loewe Loewe 7, Loewe Solo Loewe, Maison Alhambra Amber & Leather, Maison Alhambra Dark Door Sport, Maison Alhambra Fabulo Intense, Maison Alhambra Glacier Bold, Maison Alhambra Glacier Le Noir, Maison Alhambra Jean Lowe Azure, Maison Alhambra Jean Lowe Immortel, Maison Alhambra Jorge di Profumo, Maison Alhambra Karat, Maison Alhambra Kismet Angel, Maison Alhambra La Rouge Baroque, Maison Alhambra Perseus, Maison Alhambra Pink Eclipse, Maison Alhambra Salvo Elixir, Maison Alhambra Salvo Intense, Maison Alhambra Sceptre Bronzite, Maison Alhambra Toscano Leather, Maison Alhambra Woody Oud, Maison Crivelli Bois Datchaï, Maison Crivelli Hibiscus Mahajád, Maison Crivelli Oud Maracujá, Maison Crivelli Santal Volcanique, Maison Francis Kurkdjian Amyris Femme, Maison Francis Kurkdjian Aqua Universalis Forte, Maison Francis Kurkdjian Féminin Pluriel, Maison Francis Kurkdjian Masculin Pluriel, Maison Francis Kurkdjian Oud, Maison Francis Kurkdjian Petit Matin, Maison Louis Marie No.04 Bois de Balincourt, Mancera Amore Caffè, Mancera Aoud Lemon Mint, Mancera Black Gold, Mancera Coco Vanille, Mancera Holidays, Mancera Instant Crush, Mancera Red Tobacco, Mancera Roses Vanille, Mancera Sicily, Mancera Tonka Cola, Mancera Vanille Exclusive, Marc-Antoine Barrois B683, Marc-Antoine Barrois Ganymede, Marc-Antoine Barrois Tilia, Marc Jacobs Daisy Ever So Fresh, Marc Jacobs Daisy Wild, Masque Milano Russian Tea, Matiere Premiere Crystal Saffron, Matiere Premiere Encens Suave, Matiere Premiere Falcon Leather, Matiere Premiere Néroli Oranger, Matiere Premiere Radical Rose, Matiere Premiere Vanilla Powder, Mäurer & Wirtz Tabac Original, Memo Paris African Leather, Memo Paris Inlé, Memo Paris Italian Leather, Memo Paris Marfa, Memo Paris Russian Leather, Mercedes-Benz Club Black, Michael Kors Gorgeous!, Michael Kors Michael Kors, Michael Kors Wonderlust, Miller Harris L'Air de Rien, Miller Harris Tea Tonique, Montale Arabians Tonka, Montale Chocolate Greedy, Montale Dark Purple, Montale Honey Aoud, Montale Intense Cafe, Montale Mango Manga, Montale Pure Gold, Montale Red Vetiver, Montale Roses Musk, Montale Starry Nights, Montblanc Individuel, Montblanc Signature, Montblanc Starwalker, Moschino Funny!, Moschino I Love Love, Moschino Uomo?, Mugler Alien Hypersense, Mugler Alien Man, Mugler Angel, Nabeel Nasaem, Naomi Goodsir Bois d'Ascèse, Narciso Rodriguez All Of Me, Nasomatto Absinth, Nasomatto Baraonda, Nasomatto Blamage, Nasomatto China White, Nasomatto Narcotic V., Nasomatto Nudiflorum, Nasomatto Pardon, Nasomatto Silver Musk, Nautica Blue, Nautica Midnight Voyage, Nautica Voyage N-83, Nina Ricci L'Extase, Nina Ricci Luna, Nina Ricci Ricci Ricci, Nishane Ege / ΑΙΓΑΙΟ, Nishane Fan Your Flames, Nishane Hundred Silent Ways, Nishane Tuberóza, Nishane Wulóng Chá, Old Spice Classic, Orientica Amber Rouge, Orientica Oud Saffron, Orientica Royal Amber, Orientica Royal Bleu, Orientica Velvet Gold, Ormonde Jayne Ormonde Man, Ormonde Jayne Ormonde Woman, Ormonde Jayne Ta'if, Ormonde Jayne Tolu, Orto Parisi Boccanera, Orto Parisi Brutus, Orto Parisi Seminalis, Orto Parisi Terroni, Parfums de Marly Althaïr, Parfums de Marly Carlisle, Parfums de Marly Cassili, Parfums de Marly Castley, Parfums de Marly Galloway, Parfums de Marly Greenley, Parfums de Marly Kalan, Parfums de Marly Layton Exclusif, Parfums de Marly Meliora, Parfums de Marly Oriana, Parfums de Marly Palatine, Parfums de Marly Pegasus, Parfums de Marly Perseus, Parfums de Marly Sedley, Paris Corner Charuto Tobacco Vanille, Paris Corner Khair Pistachio, Paris Corner Marshmallow Blush, Paris Corner Qissa Delicious, Paris Corner Qissa, Paris Corner Qissa Pink, Paris Corner Rifaaqat, Paris Corner Taskeen Caramel Cascade, Paris Hilton Paris Hilton, Perris Monte Carlo Rose de Taif, Phlur Apricot Privée, Phlur Father Figure, Phlur Missing Person, Phlur Not Your Baby, Phlur Strawberry Letter, Phlur Vanilla Skin, Prada Candy Kiss, Prada Infusion de Vanille, Prada Infusion d'Homme, Prada Paradigme, Profumum Roma Acqua di Sale, Profumum Roma Acqua e Zucchero, Profumum Roma Ambra Aurea, Profumum Roma Arso, Profumum Roma Dulcis in Fundo, Rabanne Black XS for Her, Rabanne Million Gold, Ralph Lauren Polo 67, Rasasi Fattan, Rasasi Hawas Atlantis, Rasasi Hawas Black, Rasasi Hawas Elixir, Rasasi Hawas Fire, Rasasi Hawas for Her, Rasasi Hawas Ice, Rasasi Hawas Kobra, Rasasi Hawas London, Rasasi Hawas Malibu, Rasasi Hawas Tropical, Rasasi La Yuqawam Femme, Rasasi La Yuqawam Tobacco Blaze, Rasasi Shuhrah, Rayhaan Aquatica, Rayhaan Corium, Rayhaan Elixir, Rayhaan Lion, Rayhaan Obsidian, Revlon Charlie Blue, Rihanna Nude, Rihanna Rogue, Robert Piguet Fracas, Roberto Cavalli Roberto Cavalli, Roja Parfums Amber Aoud, Roja Parfums Elysium Pour Homme, Roja Parfums Enigma Pour Homme, Roja Parfums Isola Blu, Roja Parfums Oligarch, Sabrina Carpenter Sweet Tooth, Santa Maria Novella Melograno, Santa Maria Novella Tabacco Toscano, Sol de Janeiro Cheirosa 62, Stella McCartney Stella, Stéphane Humbert Lucas God of Fire, Stéphane Humbert Lucas Soleil de Jeddah, Stetson Original, Swiss Arabian Casablanca, Swiss Arabian Layali, Swiss Arabian Layali Rouge, Swiss Arabian Shaghaf Oud Ahmar, Swiss Arabian Shaghaf Oud Azraq, Taylor Swift Wonderstruck, The 7 Virtues Vanilla Woods, The Different Company Osmanthus, Tiziana Terenzi Andromeda, Tiziana Terenzi Cassiopea, Tiziana Terenzi Delox, Tiziana Terenzi Kirke, Tiziana Terenzi Orion, Tom Ford Bois Pacifique, Tom Ford Costa Azzurra, Tom Ford Jasmin Rouge, Tom Ford Myrrhe Mystère, Tom Ford Noir Pour Femme, Tom Ford Oud Minérale, Tom Ford Plum Japonais, Tom Ford Santal Blush, Tom Ford White Suede, Tommy Hilfiger Tommy, Tommy Hilfiger Tommy Girl, Trussardi Donna, Valentino Rock'n Rose, Van Cleef & Arpels First, Versace The Dreamer, Victoria's Secret Bare, Victoria's Secret Love, Victoria's Secret Tease, Viktor&Rolf Antidote, Viktor&Rolf Good Fortune, Vilhelm Parfumerie Basilico & Fellini, Vilhelm Parfumerie Black Citrus, Vilhelm Parfumerie Dear Polly, Vilhelm Parfumerie Mango Skin, Vilhelm Parfumerie Modest Mimosa, Vilhelm Parfumerie Morning Chess, Vilhelm Parfumerie Poets of Berlin, Xerjoff Accento, Xerjoff Alexandria II, Xerjoff Casamorati Bouquet Ideale, Xerjoff Casamorati Dama Bianca, Xerjoff Casamorati Dolce Amalfi, Xerjoff Casamorati La Tosca, Xerjoff Casamorati Lira, Xerjoff Casamorati Mefisto, Xerjoff Erba Gold, Xerjoff Golden Dallah, Xerjoff Italica, Xerjoff More Than Words, Xerjoff Opera, Xerjoff Renaissance, Xerjoff Torino21, Yves Saint Laurent Babycat, Yves Saint Laurent Jazz, Yves Saint Laurent L'Homme Ultime, Yves Saint Laurent Manifesto, Yves Saint Laurent Opium, Yves Saint Laurent Tuxedo, Zara Red Temptation, Zara Vibrant Leather, Zimaya Hawwa Pink, Zimaya Hawwa Red, Zimaya Sharaf Blend, Zimaya Tiramisu Caramel, Zimaya Tiramisu Coco
 
-## No notes (485)
+## No notes (146)
 
-Lattafa Sutoor, Maison Alhambra Delilah Blanc, Afnan 9AM, Afnan 9AM Pour Femme, Afnan 9PM Pour Femme, Afnan Historic Olmeda, Afnan Mystique Homme, Afnan Supremacy Collector's Edition, Afnan Turathi Brown, Afnan Turathi Electric, Ahmed Al Maghribi Bidun Esam, Ahmed Al Maghribi Marj, Ajmal Aurum, Ajmal Evoke for Him, Ajmal Hatkora Wood, Ajmal Sacrifice for Him, Ajmal Silver Shade, Ajmal Wisal, Al Haramain Amber Oud Aqua Dubai, Al Haramain Amber Oud Bleu Edition, Al Haramain Amber Oud, Al Haramain Amber Oud Tobacco Edition, Al Haramain Amber Oud White Edition, Al Haramain Attar Al Kaaba, Al Haramain Junoon, Al Haramain L'Aventure Blanche, Al Haramain L'Aventure Knight, Al Haramain Leather Oudh, Al Haramain Madinah, Al Rehab Aroosah, Al Rehab Dakar, Al Rehab Golden, Al Rehab Golden Sand, Al Rehab Lord, Al Rehab Silver, Al Rehab Soft, Amouage Guidance 46, Amouage Interlude 53, Amouage Purpose 50, Amouage Purpose, Amouage Search, Arabian Oud Kalemat Black, Arabian Oud Resala, Arabian Oud Rosewood, Arabian Oud Sehr Al Kalemat, Arabiyat Prestige Nyla, Ard Al Zaafaran Bint Hooran, Ard Al Zaafaran Dirham, Ard Al Zaafaran Dirham Gold, Ard Al Zaafaran Mousuf, Ard Al Zaafaran Oud 24 Hours, Ard Al Zaafaran Shams Al Emarat Khususi, Armaf Club de Nuit Intense Woman, Armaf Club de Nuit Lionheart Woman, Armaf Club de Nuit Maleka, Armaf Club de Nuit Precieux I, Armaf Club de Nuit Urban Man, Armaf Odyssey Aqua, Armaf Odyssey Candee, Armaf Odyssey Homme, Armaf Odyssey Homme White Edition, Armaf Odyssey Limoni, Armaf Odyssey Mega, Armaf Odyssey Tyrant, Asdaaf Ameer Al Arab, Asdaaf Ameerat Al Arab, Asdaaf Ameerat Al Arab Prive Rose, Attar Collection Hayati, Attar Collection Musk Kashmir, Bentley For Men, Bharara King, Bharara Viking Dubai, Billie Eilish Eilish No. 3, Britney Spears Circus Fantasy, Britney Spears Hidden Fantasy, Burberry Brit Sheer, Burberry Weekend for Men, Burberry Weekend for Women, Bvlgari Goldea, Bvlgari Man, Cacharel Eden, Calvin Klein Escape, Calvin Klein Escape for Men, Carolina Herrera 212, Carolina Herrera 212 Sexy, Carolina Herrera CH, Carolina Herrera Herrera for Men, Cartier Santos de Cartier, Chanel Allure, Chanel Allure Homme, Clive Christian 1872 Masculine, Clive Christian X Masculine, Coach Coach Floral, Comme des Garçons 2, Comme des Garçons Odeur 53, Commodity Book, Commodity Gold, Creed Carmina, Creed Erolfa, Davidoff Cool Water Woman, Dior Dune, DKNY Golden Delicious, Dolce & Gabbana Dolce, Elizabeth Arden 5th Avenue, Elizabeth Arden Sunflowers, Emper Stallion 53, Essential Parfums The Musc, Estée Lauder Modern Muse, Fragrance World After Effect, Fragrance World Barakkat Ambre Eve, Fragrance World Barakkat Satin Oud, Fragrance World Cocktail Intense, French Avenue Aether, French Avenue After Effect, French Avenue Amber Empire, French Avenue Royal Blend Bourbon, French Avenue Royal Blend Nero, French Avenue Spectre Wraith, French Avenue Vulcan Baie, Givenchy Xeryus Rouge, Givenchy Ysatis, Goldfield & Banks Silky Woods, Goldfield & Banks Sunset Hour, Heretic Dirty Lemon, Heretic Florgasm, Initio Blessed Baraka, Jo Malone London Bronze Wood & Leather, Jo Malone London Scarlet Poppy, Juliette Has a Gun Anyway, Juliette Has a Gun Magnolia Bliss, Juliette Has a Gun Musc Invisible, Juliette Has a Gun Sunny Side Up, Kayali Citrus 08, Kayali Déjà Vu White Flower 57, Kayali Eden Juicy Apple 01, Kayali Invite Only Amber 23, Kayali Musk 12, Kayali The Wedding Silk Santal 36, Kayali Utopia Vanilla Coco 21, Kayali Vanilla 28, Kayali Vanilla Candy Rock Sugar 42, Kayali Yum Pistachio Gelato 33, Kilian Apple Brandy on the Rocks, Kilian Old Fashioned, Kilian Roses on Ice, Kilian Voulez-Vous Coucher Avec Moi, Lattafa Al Qiam Silver, Lattafa Ansaam Gold, Lattafa Art of Universe, Lattafa Bade'e Al Oud Noble Blush, Lattafa Confidential Private Gold, Lattafa Ejaazi, Lattafa Fakhar Gold, Lattafa Hayaati, Lattafa Jasoor, Lattafa Liam Grey, Lattafa Maahir, Lattafa Maahir Legacy, Lattafa Opulent Musk, Lattafa Oud Mood, Lattafa Pisa, Lattafa Pride Masa, Lattafa Qaa'ed, Lattafa Ramz Gold, Lattafa Ramz Silver, Lattafa Sheikh Al Shuyukh Luxe Edition, Lattafa Tharwah Gold, Lattafa The Kingdom for Men, Lattafa Velvet Oud, Lattafa Vintage Radio, Lattafa Yara Elixir, Maison Alhambra Amber & Leather, Maison Alhambra Dark Door Sport, Maison Alhambra Fabulo Intense, Maison Alhambra Glacier Bold, Maison Alhambra Glacier Le Noir, Maison Alhambra Infini Elixir, Maison Alhambra Jean Lowe Azure, Maison Alhambra Jorge di Profumo, Maison Alhambra Karat, Maison Alhambra Perseus, Maison Alhambra Pink Eclipse, Maison Alhambra Salvo Elixir, Maison Alhambra Salvo Intense, Maison Alhambra Sceptre Bronzite, Maison Alhambra Sceptre Malachite, Maison Alhambra Victorioso, Maison Margiela Replica From the Garden, Maison Margiela Replica Under the Stars, Mancera Black Gold, Mancera Holidays, Mancera Sicily, Mancera Vanille Exclusive, Marc Jacobs Daisy Ever So Fresh, Michael Kors Gorgeous!, Mugler Alien Hypersense, Mugler Alien Man, Nabeel Nasaem, Nasomatto Blamage, Nasomatto China White, Nasomatto Nudiflorum, Nautica Midnight Voyage, Nina Ricci Luna, Orientica Royal Bleu, Orto Parisi Boccanera, Orto Parisi Brutus, Orto Parisi Seminalis, Parfums de Marly Layton Exclusif, Parfums de Marly Meliora, Paris Corner Qissa Delicious, Paris Corner Qissa, Paris Corner Qissa Pink, Paris Corner Rifaaqat, Phlur Father Figure, Phlur Not Your Baby, Phlur Strawberry Letter, Phlur Vanilla Skin, Rabanne Black XS for Her, Rabanne Invictus Platinum, Ralph Lauren Polo 67, Ralph Lauren Polo Red Rush, Rasasi Fattan, Rasasi Hawas Atlantis, Rasasi Hawas Elixir, Rasasi Hawas for Her, Rasasi Hawas London, Rasasi La Yuqawam Femme, Rasasi La Yuqawam Tobacco Blaze, Rasasi Shuhrah, Rayhaan Aquatica, Rayhaan Lion, Roja Parfums Isola Blu, Roja Parfums Oligarch, Santa Maria Novella Melograno, Stéphane Humbert Lucas Soleil de Jeddah, Swiss Arabian Casablanca, Swiss Arabian Layali, Swiss Arabian Layali Rouge, Swiss Arabian Shaghaf Oud Abyad, Swiss Arabian Shaghaf Oud Ahmar, Swiss Arabian Shaghaf Oud Aswad, Swiss Arabian Shaghaf Oud Azraq, Tiziana Terenzi Andromeda, Tiziana Terenzi Cassiopea, Tiziana Terenzi Delox, Tiziana Terenzi Orion, Valentino Donna Born in Roma Coral Fantasy, Valentino Donna Born in Roma Yellow Dream, Valentino Uomo Born in Roma Yellow Dream, Versace Dylan Purple, Victoria's Secret Bare, Victoria's Secret Love, Viktor&Rolf Flowerbomb Nectar, Vilhelm Parfumerie Black Citrus, Vilhelm Parfumerie Poets of Berlin, Xerjoff Casamorati Bouquet Ideale, Xerjoff Casamorati Dama Bianca, Xerjoff Casamorati Dolce Amalfi, Xerjoff Casamorati La Tosca, Xerjoff Erba Gold, Xerjoff Golden Dallah, Xerjoff More Than Words, Xerjoff Opera, Zimaya Hawwa Pink, Zimaya Hawwa Red, Zimaya Tiramisu Coco, Zoologist Bat, Zoologist Hummingbird, Tom Ford Fleur de Portofino Acqua, Tom Ford Sole di Positano Acqua, Tom Ford Fucking Fabulous, Tom Ford Soleil Neige, Yves Saint Laurent Tuxedo, Yves Saint Laurent Muse, Yves Saint Laurent Blouse, Giorgio Armani Armani Privé Eau de Jade, Givenchy Désobéissant, Givenchy Tapageur, Prada Midnight Train, Prada Moonlight Shadow, Prada Troubled Midnight, Hermès Ginseng Biloba, Ferragamo Punta Ala, Ferragamo Vendemmia, Ferragamo Calimala, Ferragamo Gentil Suono, Giorgio Armani Acqua di Giò Absolu Instinct, Giorgio Armani Acqua di Giò Elixir, Giorgio Armani Acqua di Giò Intense, Giorgio Armani Acqua di Giò Profondo, Giorgio Armani Acqua di Giò Profondo, Giorgio Armani Acqua di Gioia, Giorgio Armani Air di Gioia, Giorgio Armani Sun di Gioia, Giorgio Armani Emporio Armani Stronger With You, Giorgio Armani Emporio Armani Stronger With You Leather, Giorgio Armani Emporio Armani Stronger With You Extremely, Giorgio Armani Emporio Armani Diamonds for Men, Giorgio Armani Armani Code, Giorgio Armani Armani Code Absolu Gold, Giorgio Armani Sì, Giorgio Armani Sì, Giorgio Armani Sì Passione Red Bloom, Giorgio Armani My Way, Dior Hypnotic Poison Elixir, Dior Poison Esprit de Parfum, Dior Poison Girl, Dior Pure Poison Elixir, Dior Midnight Poison Elixir, Dior Dior Homme Sport, Dior Dior Homme Sport 2012, Dior Eau Sauvage Extrême, Dior Miss Dior, Dior Miss Dior Le Parfum, Dior Miss Dior, Dior Joy by Dior Intense, Dior Dior Addict, Dior Dior Addict 2, Dior Dior Addict Shine, Dior Dior Addict Rosy Glow, Chanel Chance Eau Fraîche, Chanel Allure, Chanel Allure Homme Sport Superleggera, Chanel No. 5, Chanel Cristalle, Chanel Cristalle Eau Verte, Chanel Gabrielle Chanel L'Eau, Chanel Pour Monsieur, Chanel Bleu de Chanel L'Exclusif, Guerlain L'Homme Idéal L'Intense, Guerlain L'Homme Idéal, Guerlain L'Homme Idéal Sport, Guerlain L'Instant de Guerlain, Guerlain Eau de Shalimar, Guerlain Shalimar Ode à la Vanille Sur la Route du Mexique, Guerlain Shalimar Ode à la Vanille Sur la Route de Madagascar, Guerlain Habit Rouge, Guerlain Habit Rouge, Guerlain Vétiver, Guerlain Vétiver Extrême, Guerlain Mon Guerlain, Guerlain Mon Guerlain Bloom of Rose, Guerlain La Petite Robe Noire, Guerlain La Petite Robe Noire, Guerlain Aqua Allegoria Orange Soleia, Guerlain Aqua Allegoria Bergamote Calabria, Guerlain Aqua Allegoria Granada Salvia, Guerlain Aqua Allegoria Nettare di Sole, Guerlain Aqua Allegoria Teazzurra, Guerlain Aqua Allegoria Flora Salvaggia, Guerlain Aqua Allegoria Rosa Verde, Guerlain Aqua Allegoria Ginger Piccante, Guerlain Aqua Allegoria Flora Cherrysia, Guerlain Aqua Allegoria Florabloom, Guerlain Aqua Allegoria Passiflora, Guerlain Aqua Allegoria Limon Verde, Guerlain Aqua Allegoria Forte Bosca Vanilla, Guerlain Aqua Allegoria Forte Florabloom, Guerlain Aqua Allegoria Forte Nerolia Vetiver, Guerlain Aqua Allegoria Forte Oud Yuzu, Guerlain Aqua Allegoria Forte Rosa Rossa, Guerlain Aqua Allegoria Forte Rosa Palissandro, Givenchy Gentleman Cologne, Givenchy L'Interdit, Givenchy Ange ou Démon Le Secret Elixir, Givenchy Ange ou Démon Tendre, Givenchy Pi Neo, Givenchy Pi Extrême, Givenchy Xeryus, Givenchy Givenchy Pour Homme, Gucci Guilty Elixir de Parfum Pour Homme, Gucci Guilty Absolu de Parfum Pour Homme, Gucci Guilty Pour Homme, Gucci Guilty Love Edition Pour Homme, Gucci Guilty Love Edition Pour Homme, Gucci Guilty Absolu de Parfum Pour Femme, Gucci Flora by Gucci, Gucci Bamboo, Gucci Rush 2, Dolce & Gabbana Light Blue Summer Vibes Pour Homme, Dolce & Gabbana Light Blue Summer Vibes, Dolce & Gabbana Light Blue Capri in Love Pour Homme, Dolce & Gabbana Light Blue Pour Homme, Dolce & Gabbana Light Blue, Dolce & Gabbana Light Blue Sunset in Salina, Dolce & Gabbana Light Blue Beauty of Capri Pour Homme, Dolce & Gabbana The One for Men Intense, Dolce & Gabbana The One for Men, Dolce & Gabbana The One for Men Gold, Dolce & Gabbana The One Gold, Dolce & Gabbana L'Eau The One, Dolce & Gabbana K, Dolce & Gabbana Q, Dolce & Gabbana Devotion Pour Homme, Dolce & Gabbana Devotion Pour Homme, Dolce & Gabbana L'Impératrice Royale, Burberry Her, Burberry Her, Burberry Hero, Burberry Mr. Burberry, Burberry My Burberry, Burberry Brit Red, Burberry Touch for Women, Bvlgari Aqva Divina, Bvlgari Man Wood Essence, Bvlgari Man Extreme, Bvlgari Man in Black Essence, Bvlgari Man in Black, Bvlgari BLV, Bvlgari Omnia Crystalline, Bvlgari Rose Goldea, Calvin Klein CK One Shock for Him, Calvin Klein CK One Gold, Calvin Klein CK One Red Edition for Him, Calvin Klein Eternity for Men, Calvin Klein Eternity for Men, Calvin Klein Eternity Flame for Men, Calvin Klein Eternity Air for Men, Calvin Klein Eternity Amber Essence for Men, Calvin Klein Eternity Moment, Calvin Klein Eternity Aqua, Calvin Klein Eternity Flame, Calvin Klein Euphoria Blossom, Calvin Klein Euphoria Men Intense, Calvin Klein Obsession Night, Calvin Klein Obsessed for Men, Calvin Klein Defy, Carolina Herrera Bad Boy Le Parfum, Carolina Herrera CH Men Pasión, Carolina Herrera 212 VIP Rosé, Carolina Herrera 212 VIP Black Elixir, Azzaro Forever Wanted Elixir, Azzaro The Most Wanted Intense, Azzaro Wanted, Azzaro Wanted Girl, Azzaro Chrome Pure, Azzaro Chrome, Azzaro Chrome, Azzaro Pour Homme Intense, Azzaro Pour Homme Elixir, Chloé Nomade Jasmin Naturel, Chloé Nomade, Chloé Chloé L'Eau de Parfum Intense, Chloé Chloé L'Eau de Parfum Lumineuse, Chloé Chloé Rose Naturelle Intense, Chloé Chloé, Chloé Chloé Fleur de Parfum, Coach Coach Green, Coach Coach Platinum, Coach Coach Blue, Coach Coach for Men, Coach Coach New York, Coach Coach Wild Rose, Coach Coach Dreams, Coach Coach Dreams Moonlight, Davidoff Cool Water, Davidoff Cool Water Reborn, Davidoff Cool Water Reborn, Davidoff Cool Water Deep, Diesel Only the Brave, Diesel Loverdose, Diesel Fuel for Life Femme, Abercrombie & Fitch First Instinct Extreme, Abercrombie & Fitch First Instinct Blue, Abercrombie & Fitch First Instinct Woman, Cartier Pasha de Cartier, Cartier Pasha de Cartier Noir Absolu, Cartier Déclaration, Cartier Déclaration Essence, Cartier Eau de Cartier Concentrée, DKNY Be Delicious Men, Elizabeth Arden White Tea, Elizabeth Arden White Tea Vanilla Orchid, Estée Lauder Pleasures for Men, Ferragamo Signorina, Ariana Grande Cloud 2.0 Intense, Ariana Grande Thank U, Next 2.0, Ariana Grande Mod Blush, Bottega Veneta Bottega Veneta Eau de Velours, Clinique Happy Heart, Hugo Boss Boss Bottled Radiant Orange, Lattafa The Kingdom for Women, Bharara Viking Kashmir, Fragrance World Barakkat Gentle Gold, Armaf Club de Nuit Bling
+Afnan Mystique Homme, Afnan Supremacy Collector's Edition, Ahmed Al Maghribi Bidun Esam, Ahmed Al Maghribi Marj, Ajmal Sacrifice for Him, Al Haramain Attar Al Kaaba, Al Haramain Leather Oudh, Al Haramain Madinah, Al Rehab Aroosah, Al Rehab Golden, Al Rehab Golden Sand, Al Rehab Silver, Arabian Oud Kalemat Black, Arabiyat Prestige Nyla, Bentley For Men, Bharara King, Bvlgari Goldea, Clive Christian 1872 Masculine, Clive Christian X Masculine, Comme des Garçons Odeur 53, Commodity Book, Commodity Gold, Essential Parfums The Musc, Fragrance World After Effect, Fragrance World Barakkat Ambre Eve, French Avenue After Effect, French Avenue Spectre Wraith, Heretic Dirty Lemon, Juliette Has a Gun Musc Invisible, Kilian Voulez-Vous Coucher Avec Moi, Lattafa Fakhar Gold, Lattafa Vintage Radio, Maison Alhambra Amber & Leather, Maison Alhambra Karat, Maison Alhambra Sceptre Bronzite, Mancera Vanille Exclusive, Mugler Alien Hypersense, Nautica Midnight Voyage, Nina Ricci Luna, Paris Corner Qissa, Rasasi La Yuqawam Femme, Rasasi Shuhrah, Roja Parfums Oligarch, Swiss Arabian Layali Rouge, Valentino Donna Born in Roma Yellow Dream, Victoria's Secret Bare, Victoria's Secret Love, Zimaya Hawwa Red, Yves Saint Laurent Tuxedo, Yves Saint Laurent Muse, Yves Saint Laurent Blouse, Giorgio Armani Armani Privé Eau de Jade, Givenchy Désobéissant, Givenchy Tapageur, Prada Midnight Train, Prada Moonlight Shadow, Prada Troubled Midnight, Hermès Ginseng Biloba, Ferragamo Vendemmia, Ferragamo Calimala, Giorgio Armani Acqua di Giò Intense, Giorgio Armani Acqua di Gioia, Giorgio Armani Air di Gioia, Giorgio Armani Sun di Gioia, Giorgio Armani Emporio Armani Stronger With You Leather, Giorgio Armani Emporio Armani Stronger With You Extremely, Giorgio Armani Armani Code Absolu Gold, Giorgio Armani Sì Passione Red Bloom, Dior Hypnotic Poison Elixir, Dior Poison Esprit de Parfum, Dior Pure Poison Elixir, Dior Midnight Poison Elixir, Dior Dior Homme Sport 2012, Dior Miss Dior, Dior Miss Dior Le Parfum, Dior Dior Addict 2, Dior Dior Addict Shine, Chanel Chance Eau Fraîche, Chanel Allure Homme Sport Superleggera, Chanel No. 5, Chanel Cristalle Eau Verte, Chanel Gabrielle Chanel L'Eau, Chanel Pour Monsieur, Chanel Bleu de Chanel L'Exclusif, Guerlain L'Homme Idéal, Guerlain L'Homme Idéal Sport, Guerlain L'Instant de Guerlain, Guerlain Eau de Shalimar, Guerlain Shalimar Ode à la Vanille Sur la Route du Mexique, Guerlain Shalimar Ode à la Vanille Sur la Route de Madagascar, Guerlain Mon Guerlain, Guerlain La Petite Robe Noire, Guerlain Aqua Allegoria Teazzurra, Guerlain Aqua Allegoria Ginger Piccante, Guerlain Aqua Allegoria Passiflora, Guerlain Aqua Allegoria Limon Verde, Givenchy Gentleman Cologne, Givenchy Pi Extrême, Gucci Guilty Absolu de Parfum Pour Homme, Gucci Guilty Love Edition Pour Homme, Gucci Guilty Love Edition Pour Homme, Gucci Guilty Absolu de Parfum Pour Femme, Gucci Rush 2, Dolce & Gabbana Light Blue Summer Vibes Pour Homme, Dolce & Gabbana Light Blue Beauty of Capri Pour Homme, Dolce & Gabbana Devotion Pour Homme, Dolce & Gabbana L'Impératrice Royale, Burberry Brit Red, Bvlgari Aqva Divina, Bvlgari Man Extreme, Bvlgari Man in Black Essence, Bvlgari BLV, Calvin Klein CK One Red Edition for Him, Calvin Klein Eternity Amber Essence for Men, Calvin Klein Eternity Aqua, Calvin Klein Eternity Flame, Calvin Klein Euphoria Blossom, Azzaro The Most Wanted Intense, Azzaro Chrome, Azzaro Pour Homme Intense, Azzaro Pour Homme Elixir, Chloé Chloé L'Eau de Parfum Intense, Chloé Chloé L'Eau de Parfum Lumineuse, Chloé Chloé Rose Naturelle Intense, Chloé Chloé, Coach Coach for Men, Davidoff Cool Water, Davidoff Cool Water Reborn, Davidoff Cool Water Reborn, Davidoff Cool Water Deep, Diesel Loverdose, Diesel Fuel for Life Femme, Abercrombie & Fitch First Instinct Extreme, Abercrombie & Fitch First Instinct Woman, Cartier Eau de Cartier Concentrée, DKNY Be Delicious Men, Elizabeth Arden White Tea, Elizabeth Arden White Tea Vanilla Orchid, Estée Lauder Pleasures for Men, Ferragamo Signorina, Ariana Grande Thank U, Next 2.0, Bottega Veneta Bottega Veneta Eau de Velours, Hugo Boss Boss Bottled Radiant Orange, Bharara Viking Kashmir, Fragrance World Barakkat Gentle Gold, Armaf Club de Nuit Bling
 
 ## Also worth knowing
 
-- Seasons are common opinion, not facts from the brands. The app labels them "often worn in".
+- Seasons are common opinion, not facts from the brands. Some were estimated from the notes. The app labels them "Suits".
 - Occasions are blank for the whole catalog. People add their own.
 - Brands rename and reformulate fragrances, so concentrations can go out of date.

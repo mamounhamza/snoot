@@ -14,13 +14,14 @@ const guessedFacts = Object.entries(facts).filter(([, bottle]) => !bottle.sure);
 
 writeFileSync("DATA_REVIEW.md", `# Data to review
 
-The catalog has ${catalog.length} entries. None were copied from a site, and **none were checked against a brand's own page**.
+The catalog has ${catalog.length} entries. Notes and prices are plain facts with a link to where each was found. **Almost none were checked against a brand's own page.**
 
-- **${catalog.length - unchecked.length} have notes or a price found through web searches**, each with a link to where. Those came from search result summaries, perfume databases and shops, and prices are rough. Most flankers (\`flankersA.json\` to \`flankersC.json\`) rest on a single site.
-- **${unchecked.length} come from general knowledge only.** They have no price and no source link, and the app says their notes are unchecked.
+- **${catalog.length - unchecked.length} have notes with a source**: search result summaries, perfume databases and shop listings. Most flankers (\`flankersA.json\` to \`flankersC.json\`) rest on a single site.
+- **${unchecked.length - noNotes.length} have notes from general knowledge only**, and the app says they are unchecked.
+- **${catalog.filter((entry) => entry.priceUsd !== null).length} have a price**, usually the middle one of several US shops. \`gaps.json\` holds what the shops listed.
 - **${noNotes.length} have no notes**, because nobody was sure enough to write them down.
 
-After checking an entry, fix it in \`src/db/seed/catalog.ts\`, \`popular.json\`, \`private.json\` or the \`flankers\` files, clear its review note, then run \`npm run data:colors\`, \`npm run data:review\` and \`npm run setup\`.
+After checking an entry, fix it in \`src/db/seed/catalog.ts\`, \`popular.json\`, \`private.json\`, \`gaps.json\` (which wins over the others) or the \`flankers\` files, clear its review note, then run \`npm run data:colors\`, \`npm run data:review\` and \`npm run setup\`.
 
 ## Needs review (${uncertain.length})
 
@@ -46,7 +47,7 @@ ${noNotes.map((entry) => `${entry.brand} ${entry.name}`).join(", ") || "None."}
 
 ## Also worth knowing
 
-- Seasons are common opinion, not facts from the brands. The app labels them "often worn in".
+- Seasons are common opinion, not facts from the brands. Some were estimated from the notes. The app labels them "Suits".
 - Occasions are blank for the whole catalog. People add their own.
 - Brands rename and reformulate fragrances, so concentrations can go out of date.
 `);

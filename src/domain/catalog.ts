@@ -99,7 +99,7 @@ export function viewCatalog(scents: readonly CatalogScent[], filter: CatalogFilt
   };
 }
 
-/** Scents we looked up come first, since those have checked notes and prices. The rest keep their order. */
+/** Scents we looked up come first, since those notes were checked against a listing. The rest keep their order. */
 export function checkedFirst<T extends { sourceUrl: string | null }>(scents: readonly T[]): T[] {
   return [...scents.filter((scent) => scent.sourceUrl), ...scents.filter((scent) => !scent.sourceUrl)];
 }

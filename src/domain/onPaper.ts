@@ -29,7 +29,7 @@ export function compareOnPaper(a: OnPaperScent, b: OnPaperScent): OnPaper {
     const perMl = pricePerMl(scent);
     return [
       ["Strength", scent.concentration, "Not listed"],
-      ["Often worn in", list(SEASONS.filter((season) => scent.seasons.includes(season))), "Not listed"],
+      ["Suits", list(SEASONS.filter((season) => scent.seasons.includes(season))), "Not listed"],
       ["Scent family", list([...scent.families].sort()), "Not listed"],
       ["Kind of house", scent.segment && SEGMENT_TEXT[scent.segment], "Not listed"],
       ["Price", aboutPrice(scent), "No price yet"],

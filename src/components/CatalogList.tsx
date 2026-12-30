@@ -46,7 +46,7 @@ export function CatalogList({ scents }: { scents: CatalogScent[] }) {
       <div className="mx-auto mt-3 flex w-full max-w-6xl gap-x-6 gap-y-2 overflow-x-auto px-4 py-1 md:flex-wrap md:px-8">
         <Options label="Kind of house" options={SEGMENTS} counts={counts.segment} picked={segment} onPick={(option) => pick({ segment: option })} textOf={(option) => SEGMENT_TEXT[option]} />
         <Options label="Price" options={PRICE_LIMITS} counts={counts.maxPrice} picked={maxPrice} onPick={(option) => pick({ maxPrice: option })} textOf={(option) => `Under $${option}`} />
-        <Options label="Often worn in" options={SEASONS} counts={counts.season} picked={season} onPick={(option) => pick({ season: option })} textOf={capitalize} />
+        <Options label="Suits" options={SEASONS} counts={counts.season} picked={season} onPick={(option) => pick({ season: option })} textOf={capitalize} />
       </div>
 
       <div role="group" aria-label="Smells mostly of" className="mt-4 flex overflow-x-auto">

@@ -8,6 +8,7 @@ import flankersA from "./flankersA.json" with { type: "json" };
 import flankersB from "./flankersB.json" with { type: "json" };
 import flankersC from "./flankersC.json" with { type: "json" };
 import flankersD from "./flankersD.json" with { type: "json" };
+import gapRows from "./gaps.json" with { type: "json" };
 import noteRows from "./notes.json" with { type: "json" };
 import popularRows from "./popular.json" with { type: "json" };
 import privateRows from "./private.json" with { type: "json" };
@@ -28,7 +29,10 @@ export interface SeedFragrance extends BaseFragrance {
   notes: NotePyramid;
   priceUsd: number | null;
   sizeMl: number | null;
+  /** Where the notes came from. */
   sourceUrl: string | null;
+  /** Where the price came from, which is often another shop. */
+  priceUrl: string | null;
 }
 
 export interface SeedDupe { original: string; dupe: string; closeness: Closeness; difference: string | null; sources: string[] }
@@ -294,6 +298,29 @@ export const baseCatalog: BaseFragrance[] = [
 
 type BaseAndNotes = BaseFragrance & { notes: NotePyramid };
 interface NoteRow extends NotePyramid { slug: string; priceUsd: number | null; sizeMl: number | null; source: string }
+/** What shops list for scents that had blanks. Only the fields that were found are there. */
+interface GapRow {
+  slug: string; notes?: NotePyramid; source?: string; reviewNote?: string | null;
+  families?: Family[]; seasons?: Season[]; priceUsd?: number; sizeMl?: number; priceSource?: string;
+}
+const gaps = new Map((gapRows as unknown as GapRow[]).map((row) => [row.slug, row]));
+
+function fillGaps(entry: Omit<SeedFragrance, "priceUrl">): SeedFragrance {
+  const { notes, source, reviewNote, families, seasons, priceUsd, sizeMl, priceSource } = gaps.get(entry.slug) ?? {};
+  // A remark about the old notes says nothing about the new ones.
+  const kept = notes && /note|list/i.test(entry.reviewNote ?? "") ? null : entry.reviewNote;
+  return {
+    ...entry,
+    ...(notes && { notes, sourceUrl: source! }),
+    reviewNote: [kept, reviewNote].filter(Boolean).join(" ") || null,
+    families: families ?? entry.families,
+    seasons: seasons ?? entry.seasons,
+    priceUsd: priceUsd ?? entry.priceUsd,
+    sizeMl: sizeMl ?? entry.sizeMl,
+    priceUrl: priceSource ?? (entry.priceUsd === null ? null : entry.sourceUrl),
+  };
+}
+
 const researched = new Map((noteRows as NoteRow[]).map((row) => [row.slug, row]));
 
 /**
@@ -301,6 +328,7 @@ const researched = new Map((noteRows as NoteRow[]).map((row) => [row.slug, row])
  * Then the popular scents from `popular.json`. Their notes are general knowledge that nobody has
  * checked against a listing, so they have no source link and no price, and the app says so.
  * Then the private lines from `private.json` and the flankers. Those without a source are general knowledge too.
+ * Last, `gaps.json` fills the blanks and replaces unchecked notes with a shop's list.
  */
 export const catalog: SeedFragrance[] = [...[
   ...baseCatalog,
@@ -316,6 +344,6 @@ export const catalog: SeedFragrance[] = [...[
     sourceUrl: row?.source ?? null,
   };
 }), ...(popularRows as unknown as BaseAndNotes[]).map((entry) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: null })),
-...([...privateRows, ...flankersA, ...flankersB, ...flankersC, ...flankersD] as unknown as (BaseAndNotes & { source: string | null })[]).map(({ source, ...entry }) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: source }))];
+...([...privateRows, ...flankersA, ...flankersB, ...flankersC, ...flankersD] as unknown as (BaseAndNotes & { source: string | null })[]).map(({ source, ...entry }) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: source }))].map(fillGaps);
 
 export const seedDupes = dupeRows as SeedDupe[];

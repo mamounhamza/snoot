@@ -48,7 +48,11 @@ Choices made while building, with the reason and the tradeoff.
 
 ## Catalog and bottles
 
-- **4,273 scents, of which 2,584 were looked up.** The other 1,689 come from general knowledge. They have no price and no source link, their pages say the notes are unchecked, and 485 have no notes at all. The alternative was a much smaller catalog.
+- **4,273 scents, of which 3,614 have notes with a source.** Another 513 come from general knowledge and their pages say the notes are unchecked. 146 have no notes at all. The alternative was a much smaller catalog.
+- **`gaps.json` fills blanks from shop listings.** It uses the product lists that shops publish openly, and only from shops whose robots.txt allows it. A listing counts only when house, name, strength and "for men / for women" all match one scent. Only notes and prices are kept, never the shop's text or pictures.
+- **A price is the middle one across shops**, for the size most of them sell. It's left blank when two or three shops are far apart, or when a single shop asks a collector's price. The price has its own source link, so it can't make unchecked notes look checked.
+- **129 seasons and 60 scent families are estimated from the notes.** On scents whose answer was hidden, the estimate was right 87% of the time for seasons and 92% for families. The label says "Suits", because it's advice and not a fact.
+- **A pair where the "dupe" costs more is removed**, even when people compare the two.
 - **Bottles are drawings that resemble the real ones.** 3,831 are drawn in code, flankers as their original's bottle in new colors, and the rest are built from a short description. Guessed details are listed in `DATA_REVIEW.md`. Bottle shapes can be protected designs, so get advice before a public launch.
 - **Private lines from designer houses are filed under the house** (Dior, Tom Ford, Armani). Most of their bottles follow written descriptions of the line, and `DATA_REVIEW.md` lists them as guesses.
 - **No shop or brand photos were copied.** Fragrantica and shop photos are copyrighted and their terms forbid scraping. The legal route to photos for most of the catalog is a retailer's affiliate feed, which needs an account.

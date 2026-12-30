@@ -40,6 +40,8 @@ export async function generateMetadata({ params }: PageProps<"/fragrances/[slug]
 const SUGGESTIONS = 4;
 const NOTES_NAMED = 3;
 
+const siteName = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+
 export default async function FragrancePage({ params }: PageProps<"/fragrances/[slug]">) {
   const fragrance = await loadFragrance((await params).slug);
   const user = await currentUser();
@@ -83,7 +85,7 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
     ["Strength", fragrance.concentration],
     ["House", fragrance.segment && SEGMENT_TEXT[fragrance.segment]],
     ["Scent family", fragrance.families.map(capitalize).join(", ")],
-    ["Often worn in", fragrance.seasons.map(capitalize).join(", ")],
+    ["Suits", fragrance.seasons.map(capitalize).join(", ")],
   ].filter(([, value]) => value);
 
   return (
@@ -124,7 +126,10 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
           <p className="mt-3 text-soft">{price ? `Checked in ${PRICES_CHECKED}. Shops differ, and prices move.` : "We have no price for this one yet, and we’d rather not guess."}</p>
           <ul className="mt-4">
             {fragrance.sourceUrl && (
-              <li><a href={fragrance.sourceUrl} rel="nofollow noopener" target="_blank" className="link">Where we found this: {new URL(fragrance.sourceUrl).hostname.replace(/^www\./, "")}</a></li>
+              <li><a href={fragrance.sourceUrl} rel="nofollow noopener" target="_blank" className="link">Notes from {siteName(fragrance.sourceUrl)}</a></li>
+            )}
+            {fragrance.priceUrl && fragrance.priceUrl !== fragrance.sourceUrl && (
+              <li><a href={fragrance.priceUrl} rel="nofollow noopener" target="_blank" className="link">Price from {siteName(fragrance.priceUrl)}</a></li>
             )}
             <li><a href={fragranticaSearch(fragrance.brand, fragrance.name)} rel="nofollow noopener" target="_blank" className="link">Look it up on Fragrantica</a></li>
           </ul>

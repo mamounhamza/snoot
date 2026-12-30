@@ -92,7 +92,10 @@ export const fragrance = pgTable("fragrance", {
   // An ordinary US price seen while researching. Prices drift, so pages say "about" and when it was checked.
   priceUsd: integer("price_usd"),
   sizeMl: integer("size_ml"),
+  /** Where the notes came from. Null means nobody has checked them. */
   sourceUrl: text("source_url"),
+  /** Where the price came from. */
+  priceUrl: text("price_url"),
   needsReview: boolean("needs_review").notNull().default(false),
   status: text("status", { enum: ["approved", "pending", "rejected"] }).notNull(),
   // An approved submission belongs to the catalog, so it outlives the account that sent it.

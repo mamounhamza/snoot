@@ -35,7 +35,7 @@ export function Results({ wish, matches, scents, pool, labels, change, onClear }
       <Tiles key={wishToUrl(wish)} matches={hasWinner ? matches.slice(1) : matches} title={hasWinner ? "Also worth a sniff" : `${matches.length} that fit`}
         intro={hasWinner ? undefined : "In no special order. Add a note you love and I’ll pick a favorite."} {...shared} />
       <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-soft md:px-8">
-        Matched on listed notes, many of them unchecked. A good guess, not a nose.
+        Matched on listed notes, some of them unchecked. A good guess, not a nose.
         {wish.maxPrice !== null && " Scents with no known price are left out."}
         {owned > 0 && ` The ${owned} you’ve already tried or own ${owned === 1 ? "is" : "are"} left out too.`}
         {" "}“Or about” means people compare the two, not that they’re identical. Prices are rough and were checked in {PRICES_CHECKED}.

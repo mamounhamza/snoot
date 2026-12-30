@@ -4,16 +4,17 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ScentWall, WALL_PAGE } from "@/components/fragrance/ScentWall";
 import { getDb } from "@/db/client";
-import { checkedFirst, pagesFromParam } from "@/domain/catalog";
+import { pagesFromParam } from "@/domain/catalog";
 import { listHouses } from "@/domain/houses";
 import { SEGMENT_TEXT } from "@/domain/labels";
 import { slugify } from "@/domain/matchup";
+import { bestKnownFirst } from "@/server/catalogOrder";
 import { listFragrances } from "@/server/fragrances";
 
 /** Shared by the page and its metadata, so the database is read once. */
 const loadHouse = cache(async (slug: string) => {
   const all = await listFragrances(getDb(), null);
-  const scents = checkedFirst(all.filter((scent) => slugify(scent.brand) === slug));
+  const scents = bestKnownFirst(all.filter((scent) => slugify(scent.brand) === slug));
   if (scents.length === 0) notFound();
   const houses = listHouses(all);
   const place = houses.findIndex((house) => house.slug === slug);

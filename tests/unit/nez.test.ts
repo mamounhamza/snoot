@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalog, seedDupes } from "@/db/seed/catalog";
 import { askInput, basicAnswer, catalogText, checkedPicks, MAX_TURNS, MAX_WORDS, question, shorten, type NezScent } from "@/domain/nez";
-import { allNotes } from "@/domain/notes";
+import { allNotes, NO_NOTES } from "@/domain/notes";
 import { namedScent } from "@/domain/wish";
 
 const scents: NezScent[] = catalog.map((item) => ({
@@ -140,10 +140,12 @@ describe("the simple Nez", () => {
   });
 
   it("suggests a known dupe even when we don't have its notes, and says so", () => {
-    const { picks } = ask("dupe for ganymede");
+    const without = scents.map((item) => (item.slug === "lattafa-pride-masa-edp" ? { ...item, notes: NO_NOTES } : item));
+    const answer = (said: string) => basicAnswer({ said, before: [] }, without);
+    const { picks } = answer("dupe for ganymede");
     expect(picks[0]).toMatchObject({ slug: "lattafa-pride-masa-edp", why: "People call it close to Ganymede. We don’t have its notes yet." });
     // "No rose" can't be promised for a scent whose notes nobody looked up.
-    expect(ask("dupe for ganymede, no rose").picks.map((pick) => pick.slug)).not.toContain("lattafa-pride-masa-edp");
+    expect(answer("dupe for ganymede, no rose").picks.map((pick) => pick.slug)).not.toContain("lattafa-pride-masa-edp");
   });
 
   it("keeps the second half of 'like Aventus but smokier'", () => {
@@ -222,7 +224,10 @@ describe("what people really type to Nez", () => {
 
   it("says so when nothing is cheaper", () => {
     const said = "something like Baccarat Rouge that won’t ruin me";
-    expect(ask("Cheaper, please", [{ said, picks: slugs(said) }]).reply).toContain("cheapest");
+    const shown = slugs(said);
+    // Every other price is hidden, so nothing can beat the ones already shown.
+    const others = scents.map((item) => (shown.includes(item.slug) ? item : { ...item, priceUsd: null, sizeMl: null }));
+    expect(basicAnswer({ said: "Cheaper, please", before: [{ said, picks: shown }] }, others).reply).toContain("cheapest");
   });
 
   it("treats a city or the weather as a scene, not a perfume or the sea", () => {

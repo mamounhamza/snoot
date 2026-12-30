@@ -1,0 +1,1 @@
+ALTER TABLE "fragrance" ADD COLUMN "price_url" text;

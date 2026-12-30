@@ -122,7 +122,7 @@ export function NezTalk({ live, signedIn, say = "" }: { live: boolean; signedIn:
         <p className="mt-10 max-w-prose text-sm text-soft">
           {live && signedIn && "Nez is an AI, run by Claude. What you type here is sent to Anthropic, without your name or your shelf, so leave personal details out. "}
           {live && !signedIn && "With an account, Nez is an AI run by Claude. As a guest you get simple note matching, and nothing you type leaves this site. "}
-          {live ? "Nez goes by listed notes, many of them unchecked, and hasn’t smelled a thing." : "Nez isn’t an AI. It matches your words to listed notes, and many of those lists are unchecked."} Prices are rough and were checked in {PRICES_CHECKED}.
+          {live ? "Nez goes by listed notes, some of them unchecked, and hasn’t smelled a thing." : "Nez isn’t an AI. It matches your words to listed notes, and some of those lists are unchecked."} Prices are rough and were checked in {PRICES_CHECKED}.
         </p>
       </div>
     </div>

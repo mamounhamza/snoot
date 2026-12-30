@@ -117,7 +117,7 @@ On your computer the database is a local folder. A live site needs a Postgres se
 
 Snoot is a portfolio project, not a finished business.
 
-- **Catalog.** 2,584 of 4,273 scents have a link to where their notes came from, mostly perfume databases and shops. The other 1,689 come from general knowledge, and their pages say the notes are unchecked. None were checked against a brand's own page. [DATA_REVIEW.md](DATA_REVIEW.md) lists what to check.
+- **Catalog.** 3,614 of 4,273 scents have a link to where their notes came from, mostly perfume databases and shops. Another 513 have notes from general knowledge, and their pages say so. 146 have no notes yet. 2,291 have a price, usually the middle one of several US shops in December 2026. [DATA_REVIEW.md](DATA_REVIEW.md) lists what to check.
 - **Bottles.** Not every drawing has been compared with the real bottle. The same file lists the guesses.
 - **Accounts.** Sign-in is by email and password only, without Google or Apple sign-in or two-step login. People can use the site before they confirm their address.
 - **Votes.** People say for themselves what they own, and one person could make several accounts.
