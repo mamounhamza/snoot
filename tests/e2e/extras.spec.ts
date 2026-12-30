@@ -76,7 +76,7 @@ test("main screens pass an accessibility scan", async ({ page }) => {
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(violations.map(({ id, nodes }) => `${path} ${id}: ${nodes[0].html}`)).toEqual([]);
   };
-  for (const path of ["/", "/try", "/sign-in", "/sign-up", "/privacy"]) await scan(path);
+  for (const path of ["/", "/welcome", "/try", "/sign-in", "/sign-up", "/privacy"]) await scan(path);
   await signUp(page);
   await scan("/collection");
   await addAndRank(page, "aventus", "Aventus");
@@ -103,7 +103,7 @@ test("pages don't jump while they load", async ({ page }) => {
   };
   await check(["/collection", "/collection/creed-aventus-edp", "/layers", "/add", "/wear", "/matchups", "/settings"]);
   await page.context().clearCookies();
-  await check(["/", "/try", "/find", "/ask", "/dupes", "/matchups", "/houses", "/fragrances", "/fragrances/versace-eros-edt"]);
+  await check(["/", "/welcome", "/try", "/find", "/ask", "/dupes", "/matchups", "/houses", "/fragrances", "/fragrances/versace-eros-edt"]);
 });
 
 test("a long name stays above its bottle", async ({ page }) => {

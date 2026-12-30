@@ -103,8 +103,8 @@ test.describe("asking Nez", () => {
   });
 });
 
-test("a vibe on the home page opens Nez with the words ready, but doesn't ask by itself", async ({ page }) => {
-  await page.goto("/");
+test("a vibe on the welcome page opens Nez with the words ready, but doesn't ask by itself", async ({ page }) => {
+  await page.goto("/welcome");
   await page.getByRole("link", { name: "Clean like fresh laundry, but not boring" }).click();
   await page.waitForURL("**/ask?say=*");
   await expect(page.getByRole("textbox")).toHaveValue("Clean like fresh laundry, but not boring");

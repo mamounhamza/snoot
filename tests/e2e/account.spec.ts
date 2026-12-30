@@ -51,7 +51,7 @@ test.describe("getting back in", () => {
     await signIn(page, email, PASSWORD);
     await expect(page.getByRole("alert").filter({ hasText: /invalid/i })).toBeVisible();
     await signIn(page, email, "a brand new password");
-    await page.waitForURL("**/collection");
+    await page.waitForURL("**/find");
 
     await page.goto(link);
     await page.getByLabel("New password").fill("yet another password");
@@ -86,7 +86,7 @@ test("other devices are listed and can be signed out", async ({ page, browser })
   const other = await browser.newContext({ baseURL: new URL(page.url()).origin });
   const elsewhere = await other.newPage();
   await signIn(elsewhere, email, PASSWORD);
-  await elsewhere.waitForURL("**/collection");
+  await elsewhere.waitForURL("**/find");
   await page.goto("/settings");
   const devices = page.getByRole("region", { name: "Signed in on" });
   await expect(devices.getByRole("listitem")).toHaveCount(2);

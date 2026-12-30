@@ -6,8 +6,8 @@ import { app } from "@/config/app";
 import { AccountIcon, AddIcon, FindIcon, FriendsIcon, ShelfIcon, VersusIcon, SnootMark, WearIcon } from "./icons";
 
 const LINKS = [
-  { href: "/collection", text: "Collection", Icon: ShelfIcon, also: ["/rank", "/share", "/taste", "/wishlist", "/lists", "/layers"] },
   { href: "/find", text: "Discover", Icon: FindIcon, also: ["/dupes", "/ask", "/fragrances", "/houses"] },
+  { href: "/collection", text: "Collection", Icon: ShelfIcon, also: ["/rank", "/share", "/taste", "/wishlist", "/lists", "/layers"] },
   { href: "/add", text: "Add", Icon: AddIcon, also: ["/submit"] },
   { href: "/friends", text: "Friends", Icon: FriendsIcon, also: ["/u"] },
   { href: "/wear", text: "Wear", Icon: WearIcon, also: [] },
@@ -24,7 +24,7 @@ export function Navigation({ signedIn }: { signedIn: boolean }) {
   return (
     <>
       <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-1 px-4 md:px-8">
-        <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-[2rem] leading-none">
+        <Link href="/find" className="flex min-h-11 items-center gap-2.5 font-display text-[2rem] leading-none">
           <span className={signedIn ? "" : "hidden min-[420px]:block"}><SnootMark size={34} /></span>{app.name}
         </Link>
         <nav aria-label="Main" className="flex items-center min-[360px]:gap-1">

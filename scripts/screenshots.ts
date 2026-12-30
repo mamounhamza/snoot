@@ -27,7 +27,7 @@ for (let tries = 0; tries < 60; tries++) {
   await new Promise((done) => setTimeout(done, 250));
 }
 
-const GUEST = { home: "/", try: "/try", "sign-up": "/sign-up", catalog: "/fragrances", find: "/find?love=vanilla,tobacco&avoid=rose", "find-empty": "/find", dupes: "/dupes", dupe: "/dupes/maison-francis-kurkdjian-baccarat-rouge-540-edp", fragrance: `/fragrances/${decided.a.slug}`, matchup: `/matchups/${matchupSlug(decided.a.slug, decided.b.slug)}`, missing: "/nowhere" };
+const GUEST = { home: "/welcome", try: "/try", "sign-up": "/sign-up", catalog: "/fragrances", find: "/find?love=vanilla,tobacco&avoid=rose", "find-empty": "/find", dupes: "/dupes", dupe: "/dupes/maison-francis-kurkdjian-baccarat-rouge-540-edp", fragrance: `/fragrances/${decided.a.slug}`, matchup: `/matchups/${matchupSlug(decided.a.slug, decided.b.slug)}`, missing: "/nowhere" };
 const MEMBER = {
   collection: "/collection", shelf: "/collection?view=shelf", item: "/collection/guerlain-shalimar-edp", add: "/add", choose: "/rank/kilian-angels-share-edp", duel: "/rank/tom-ford-oud-wood-edp",
   deck: "/matchups", picked: "/matchups/creed-aventus-edp-vs-guerlain-shalimar-edp", share: "/share", wear: "/wear", taste: "/taste", settings: "/settings", profile: "/u/mina",

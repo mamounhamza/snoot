@@ -12,6 +12,8 @@ test("a visitor tries it, signs up, builds a list, votes, shares, and comes back
 
   await test.step("try as a guest", async () => {
     await page.goto("/");
+    await expect(page).toHaveURL(/\/find$/);
+    await page.getByRole("link", { name: "See how Snoot works" }).click();
     await page.getByRole("link", { name: "Rank three now" }).click();
     for (const [search, name] of [["suavage", "Sauvage Dior, Eau de Toilette"], ["aventus", "Aventus"], ["khamrah", "Khamrah"]]) {
       await page.getByRole("searchbox").fill(search);
@@ -121,12 +123,14 @@ test("a visitor tries it, signs up, builds a list, votes, shares, and comes back
   await test.step("log out and back in", async () => {
     await page.goto("/settings");
     await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page.getByRole("heading", { name: "This one, or that one?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What do you want to smell like?" })).toBeVisible();
     await page.goto("/collection");
     await expect(page).toHaveURL(/sign-in$/);
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/find");
+    await page.getByRole("link", { name: "Collection" }).click();
     await expect(page.getByText("9 ranked, 9 in total")).toBeVisible();
   });
 });

@@ -25,7 +25,7 @@ export async function signUp(page: Page, name = "Robin") {
   const email = `${name.toLowerCase()}-${crypto.randomUUID().slice(0, 8)}@test.invalid`;
   await page.goto("/sign-up");
   await fillSignUp(page, name, email);
-  await page.waitForURL("**/collection");
+  await page.waitForURL("**/find");
   return email;
 }
 

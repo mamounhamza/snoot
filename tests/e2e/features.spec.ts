@@ -158,7 +158,7 @@ test.describe("deleting an account", () => {
     await expect(page.getByRole("alert").filter({ hasText: /password/i })).toBeVisible();
     await page.getByLabel("Enter your password").fill(PASSWORD);
     await page.getByRole("button", { name: "Delete everything" }).click();
-    await expect(page.getByRole("heading", { name: "This one, or that one?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What do you want to smell like?" })).toBeVisible();
     await page.goto("/sign-in");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill(PASSWORD);
@@ -213,6 +213,8 @@ test("layering: a scent on the shelf shows what goes with it, and why", async ({
 
   await page.goto("/rank/giorgio-armani-acqua-di-gio-edt");
   await page.getByRole("button", { name: "Full bottle" }).click();
+  // The next question shows once the bottle is saved.
+  await expect(page.getByRole("button", { name: "Loved it" })).toBeVisible();
   await page.goto("/collection/lattafa-khamrah-edp");
   await expect(panel).toContainText("Both have bergamot, so they blend. Spray Khamrah first.");
   await panel.getByRole("link", { name: "Acqua di Giò" }).click();
@@ -222,4 +224,16 @@ test("layering: a scent on the shelf shows what goes with it, and why", async ({
   await panel.getByRole("link", { name: "Best pairs on your shelf" }).click();
   await expect(page.getByRole("heading", { name: "Khamrah and Acqua di Giò" })).toBeVisible();
   await noSidewaysScroll(page);
+});
+
+test("home is Discover for members too, with their collection next to it", async ({ page }) => {
+  await signUp(page, "Homebody");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/find$/);
+  const tabs = page.getByRole("navigation", { name: "Tabs" });
+  await expect(tabs.getByRole("link")).toHaveText(["Discover", "Collection", "Add", "Friends", "Wear"]);
+  await expect(tabs.getByRole("link", { name: "Discover" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "See how Snoot works" })).toHaveCount(0);
+  await page.goto("/sign-in");
+  await expect(page).toHaveURL(/\/find$/);
 });

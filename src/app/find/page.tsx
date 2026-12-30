@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { FindView, type FindScent } from "@/components/find/FindView";
+import { app } from "@/config/app";
 import { getDb } from "@/db/client";
 import type { Label } from "@/domain/labels";
 import { allNotes } from "@/domain/notes";
@@ -37,5 +39,17 @@ export default async function FindPage() {
   });
   const labels: Record<string, Label> = Object.fromEntries(shelf.map((item) => [item.slug, item.label]));
 
-  return <FindView scents={scents} favorites={favoriteNotes(ranked, scents.map((scent) => scent.notes))} labels={user ? labels : null} />;
+  return (
+    <>
+      {!user && (
+        <aside aria-label="New here" className="bg-ink text-paper">
+          <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 py-1 md:px-8">
+            <span className="hidden sm:block">Find scents, then rank the ones you own.</span>
+            <Link href="/welcome" className="link flex min-h-11 items-center">New here? See how {app.name} works</Link>
+          </p>
+        </aside>
+      )}
+      <FindView scents={scents} favorites={favoriteNotes(ranked, scents.map((scent) => scent.notes))} labels={user ? labels : null} />
+    </>
+  );
 }

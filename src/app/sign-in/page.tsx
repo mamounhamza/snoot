@@ -7,7 +7,7 @@ import { currentUser } from "@/server/session";
 export const metadata: Metadata = { title: "Sign in" };
 
 export default async function SignInPage() {
-  if (await currentUser()) redirect("/collection");
+  if (await currentUser()) redirect("/find");
   return (
     <AuthPage title="Welcome back" line="Your bottles missed you. Probably." slug="tom-ford-black-orchid-edp">
       <AuthForm mode="sign-in" />

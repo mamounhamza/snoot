@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "./authClient";
+import { useGuest } from "./guestStore";
 import { ErrorNote } from "./Page";
 
 export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // A list started as a guest moves over on the collection page, so that comes first then.
+  const hasGuestList = Boolean(useGuest()?.done.length);
   const isNew = mode === "sign-up";
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -27,7 +30,7 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
       setBusy(false);
       return;
     }
-    router.push("/collection");
+    router.push(hasGuestList ? "/collection" : "/find");
     router.refresh();
   }
 

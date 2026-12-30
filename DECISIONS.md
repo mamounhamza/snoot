@@ -87,3 +87,4 @@ Choices made while building, with the reason and the tradeoff.
 - **Emails never contain the person's name.** Anyone can sign up with a stranger's address and an advert as the name, and the site would deliver it.
 - **Confirming an email isn't required to use the site.** It would stop people at the first step. A confirmed address changes only after both the old and the new inbox agree.
 - **Email goes through plain SMTP**, so any provider works. On a computer without one, messages are saved in `data/mail`.
+- **Home is Discover, for members and visitors.** It works without an account, so a shared link is useful right away. The page that explains the site is at `/welcome`.

@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: app.name,
     short_name: app.name,
     description: app.description,
-    start_url: "/collection",
+    start_url: "/find",
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#ffffff",
