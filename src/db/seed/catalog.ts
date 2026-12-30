@@ -4,6 +4,10 @@ import { slugify } from "@/domain/matchup";
 import { NO_NOTES, type NotePyramid } from "@/domain/notes";
 import additions from "./additions.json" with { type: "json" };
 import dupeRows from "./dupes.json" with { type: "json" };
+import flankersA from "./flankersA.json" with { type: "json" };
+import flankersB from "./flankersB.json" with { type: "json" };
+import flankersC from "./flankersC.json" with { type: "json" };
+import flankersD from "./flankersD.json" with { type: "json" };
 import noteRows from "./notes.json" with { type: "json" };
 import popularRows from "./popular.json" with { type: "json" };
 import privateRows from "./private.json" with { type: "json" };
@@ -296,7 +300,7 @@ const researched = new Map((noteRows as NoteRow[]).map((row) => [row.slug, row])
  * The hand-written list, plus what the dupe research added, each with its researched notes and price.
  * Then the popular scents from `popular.json`. Their notes are general knowledge that nobody has
  * checked against a listing, so they have no source link and no price, and the app says so.
- * Then the private lines from `private.json`. Those without a source are general knowledge too.
+ * Then the private lines from `private.json` and the flankers. Those without a source are general knowledge too.
  */
 export const catalog: SeedFragrance[] = [...[
   ...baseCatalog,
@@ -312,6 +316,6 @@ export const catalog: SeedFragrance[] = [...[
     sourceUrl: row?.source ?? null,
   };
 }), ...(popularRows as unknown as BaseAndNotes[]).map((entry) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: null })),
-...(privateRows as unknown as (BaseAndNotes & { source: string | null })[]).map(({ source, ...entry }) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: source }))];
+...([...privateRows, ...flankersA, ...flankersB, ...flankersC, ...flankersD] as unknown as (BaseAndNotes & { source: string | null })[]).map(({ source, ...entry }) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: source }))];
 
 export const seedDupes = dupeRows as SeedDupe[];

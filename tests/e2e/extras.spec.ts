@@ -81,7 +81,7 @@ test("main screens pass an accessibility scan", async ({ page }) => {
   await scan("/collection");
   await addAndRank(page, "aventus", "Aventus");
   await addAndRank(page, "khamrah", "Khamrah");
-  for (const path of ["/collection", "/collection?view=shelf", "/collection/creed-aventus-edp", "/rank/chanel-no-5-edp", "/add", "/submit", "/matchups", "/matchups/creed-aventus-edp-vs-lattafa-khamrah-edp", "/fragrances", "/fragrances/creed-aventus-edp", "/share", "/wear", "/taste", "/settings"]) await scan(path);
+  for (const path of ["/collection", "/collection?view=shelf", "/collection/creed-aventus-edp", "/layers", "/rank/chanel-no-5-edp", "/add", "/submit", "/matchups", "/matchups/creed-aventus-edp-vs-lattafa-khamrah-edp", "/fragrances", "/fragrances/creed-aventus-edp", "/share", "/wear", "/taste", "/settings"]) await scan(path);
 });
 
 test("pages don't jump while they load", async ({ page }) => {
@@ -101,7 +101,7 @@ test("pages don't jump while they load", async ({ page }) => {
       expect(await page.evaluate(() => (window as unknown as { jumped: number }).jumped), path).toBeLessThan(0.1);
     }
   };
-  await check(["/collection", "/collection/creed-aventus-edp", "/add", "/wear", "/matchups", "/settings"]);
+  await check(["/collection", "/collection/creed-aventus-edp", "/layers", "/add", "/wear", "/matchups", "/settings"]);
   await page.context().clearCookies();
   await check(["/", "/try", "/find", "/ask", "/dupes", "/matchups", "/houses", "/fragrances", "/fragrances/versace-eros-edt"]);
 });

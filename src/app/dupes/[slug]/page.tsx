@@ -11,10 +11,11 @@ import { PriceTag } from "@/components/dupes/PriceTag";
 import { YourVerdict } from "@/components/dupes/YourVerdict";
 import { NameBar } from "@/components/fragrance/NameBar";
 import { getDb } from "@/db/client";
+import { dupesInWords, isDupeHouse } from "@/domain/dupes";
 import { fieldOf } from "@/domain/palette";
 import { yourVerdict } from "@/domain/verdict";
 import { listCollection } from "@/server/collection";
-import { closestMiddleEastern, listDupes, type DupePair } from "@/server/dupes";
+import { closestFromDupeHouses, listDupes, type DupePair } from "@/server/dupes";
 import { findFragrance, type Fragrance } from "@/server/fragrances";
 import { currentUser } from "@/server/session";
 import { groupBy } from "@/domain/groupBy";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/dupes/[slug]">): 
   const title = isDupe ? `What ${scent.name} is a dupe of` : `${scent.name} dupes`;
   const description = dupes.length > 0 ? `People compare ${scent.brand} ${scent.name}${scent.concentration ? ` ${scent.concentration}` : ""} to ${names(dupes.map((pair) => pair.dupe))}. See prices, shared notes and how they differ.`
     : isDupe ? `People compare ${scent.brand} ${scent.name} to ${names(originals.map((pair) => pair.original))}. See prices, shared notes and how they differ.`
-    : `No known dupe of ${scent.brand} ${scent.name} yet. See which Middle Eastern scents list similar notes.`;
+    : `No known dupe of ${scent.brand} ${scent.name} yet. See which scents from dupe houses list similar notes.`;
   const url = `/dupes/${scent.slug}`;
   return {
     title, description, alternates: { canonical: url }, openGraph: { title, description, url },
@@ -53,7 +54,7 @@ const WIDTH = "mx-auto w-full max-w-6xl px-4 md:px-8";
 export default async function DupePage({ params }: PageProps<"/dupes/[slug]">) {
   const { scent, dupes, originals, strengths } = await loadDupes((await params).slug);
   const pairs = dupes.length > 0 ? dupes : originals;
-  if (pairs.length === 0) return <NoKnownDupe scent={scent} strengths={strengths} closest={await closestMiddleEastern(getDb(), scent)} />;
+  if (pairs.length === 0) return <NoKnownDupe scent={scent} strengths={strengths} closest={await closestFromDupeHouses(getDb(), scent)} />;
 
   const user = await currentUser();
   const shelf = new Map(user ? (await listCollection(getDb(), user.id)).map((entry) => [entry.slug, entry]) : []);
@@ -72,7 +73,7 @@ export default async function DupePage({ params }: PageProps<"/dupes/[slug]">) {
         <h1 className="mt-2 text-5xl md:text-8xl">{isOriginal ? `${scent.name} dupes` : `${scent.name} is the dupe`}</h1>
         <p className="mt-3 max-w-prose text-lg text-soft">
           {isOriginal
-            ? `${pairs.length === 1 ? "One Middle Eastern bottle" : `${pairs.length} Middle Eastern bottles`} people compare to ${scent.concentration ? `the ${scent.concentration}` : "it"}.`
+            ? `${pairs.length === 1 ? "One" : pairs.length} ${dupesInWords(pairs.map(({ dupe }) => dupe), ["bottle", "bottles"])} people compare to ${scent.concentration ? `the ${scent.concentration}` : "it"}.`
             : `People compare it to ${pairs.map(({ original }) => `${original.name} by ${original.brand}`).join(", and to ")}.`}
         </p>
         <Link href={`/fragrances/${scent.slug}`} className="link">About {scent.name}</Link>
@@ -117,9 +118,9 @@ function NoKnownDupe({ scent, closest, strengths }: { scent: Fragrance; closest:
             <Link href="/dupes" className="link">All dupes</Link>
             <h1 className="mt-2 text-5xl md:text-7xl lg:text-8xl">No known dupe of {scent.name}{strengths.length > 0 && scent.concentration ? ` ${scent.concentration}` : ""}</h1>
             <p className="mt-4 max-w-md text-lg">
-              {scent.segment === "middle_eastern"
+              {isDupeHouse(scent)
                 ? "It isn’t a known dupe of anything either. Some bottles are just themselves."
-                : `We haven’t found anyone comparing a Middle Eastern bottle to it.${(scent.priceUsd ?? 0) >= EXPENSIVE ? ` Good for ${scent.brand}, bad for your wallet.` : ""}`}
+                : `We haven’t found anyone naming a dupe of it.${(scent.priceUsd ?? 0) >= EXPENSIVE ? ` Good for ${scent.brand}, bad for your wallet.` : ""}`}
             </p>
             {strengths.map(({ slug, concentration, count }) => (
               <p key={slug} className="mt-3 text-lg">But the {concentration ?? "other strength"} has {count === 1 ? "one" : count}. <Link href={`/dupes/${slug}`} className="link">See {count === 1 ? "it" : "them"}</Link></p>

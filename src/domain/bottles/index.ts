@@ -5,6 +5,10 @@ import { alhambra } from "./alhambra";
 import { designerA } from "./designerA";
 import { designerB } from "./designerB";
 import { designerC } from "./designerC";
+import { flankersA } from "./flankersA";
+import { flankersB } from "./flankersB";
+import { flankersC } from "./flankersC";
+import { flankersD } from "./flankersD";
 import { gulfA } from "./gulfA";
 import { gulfB } from "./gulfB";
 import { gulfC } from "./gulfC";
@@ -27,7 +31,7 @@ import { velixir } from "./velixir";
 
 /** Every bottle that was drawn by hand to resemble the real one. */
 export const drawings: Drawings = {
-  ...alhambra, ...designerA, ...designerB, ...designerC, ...gulfA, ...gulfB, ...gulfC, ...iconsA, ...iconsB, ...iconsC, ...iconsD, ...iconsE, ...lattafa, ...nicheA, ...nicheB, ...nicheC, ...nicheD, ...privateA, ...privateB, ...privateC, ...privateD, ...sample, ...velixir,
+  ...alhambra, ...designerA, ...designerB, ...designerC, ...flankersA, ...flankersB, ...flankersC, ...flankersD, ...gulfA, ...gulfB, ...gulfC, ...iconsA, ...iconsB, ...iconsC, ...iconsD, ...iconsE, ...lattafa, ...nicheA, ...nicheB, ...nicheC, ...nicheD, ...privateA, ...privateB, ...privateC, ...privateD, ...sample, ...velixir,
 };
 
 const facts = factRows as Record<string, BottleFacts>;

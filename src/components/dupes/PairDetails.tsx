@@ -42,7 +42,12 @@ export function PairDetails({ pair, about, action }: { pair: DupePair; about: "o
 }
 
 function siteName(url: string): string {
-  return new URL(url).hostname.replace(/^www\./, "");
+  const { hostname, pathname } = new URL(url);
+  const site = hostname.replace(/^www\./, "");
+  if (site === "tiktok.com") return "TikTok";
+  if (site !== "reddit.com") return site;
+  const group = /^\/r\/(\w+)/.exec(pathname)?.[1];
+  return group ? `Reddit, r/${group}` : "Reddit";
 }
 
 /** Bars whose lengths are the prices per ml. Left out when a price is missing. */

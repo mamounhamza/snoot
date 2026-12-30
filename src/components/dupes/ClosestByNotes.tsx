@@ -14,8 +14,8 @@ export function ClosestByNotes({ target, closest }: { target: Fragrance; closest
       <h2 id="closest" className="text-5xl md:text-7xl">Closest by notes</h2>
       <p className="mb-8 mt-4 max-w-prose text-lg">
         {closest.length > 0
-          ? "These Middle Eastern scents list some of the same notes. That’s all we know. They are not known dupes of it, so treat them as a hunch."
-          : "We couldn’t find a Middle Eastern scent that lists enough of the same notes, so we won’t guess."}
+          ? "These come from houses known for dupes, and they list some of the same notes. That’s all we know. They are not known dupes of it, so treat them as a hunch."
+          : "We couldn’t find a scent from a dupe house that lists enough of the same notes, so we won’t guess."}
       </p>
       <ul className="grid grid-cols-1 gap-x-4 gap-y-8 md:grid-cols-3">
         {closest.map((scent) => (

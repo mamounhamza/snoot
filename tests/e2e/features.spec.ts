@@ -199,3 +199,27 @@ test("nothing scrolls sideways on the smallest phones", async ({ page }) => {
     await noSidewaysScroll(page);
   }
 });
+
+test("layering: a scent on the shelf shows what goes with it, and why", async ({ page }) => {
+  await page.goto("/layers");
+  await expect(page).toHaveURL(/\/sign-in/);
+  await signUp(page);
+  await addAndRank(page, "khamrah", "Khamrah");
+  await page.goto("/collection/lattafa-khamrah-edp");
+  const panel = page.getByRole("complementary", { name: "Layers well with" });
+  await expect(panel).toContainText("it’s the only bottle on your shelf");
+  await page.goto("/layers");
+  await expect(page.getByRole("heading", { name: "It takes two" })).toBeVisible();
+
+  await page.goto("/rank/giorgio-armani-acqua-di-gio-edt");
+  await page.getByRole("button", { name: "Full bottle" }).click();
+  await page.goto("/collection/lattafa-khamrah-edp");
+  await expect(panel).toContainText("Both have bergamot, so they blend. Spray Khamrah first.");
+  await panel.getByRole("link", { name: "Acqua di Giò" }).click();
+  // The other way round it still says to start with the heavier one.
+  await expect(page.getByRole("heading", { level: 1, name: "Acqua di Giò" })).toBeVisible();
+  await expect(panel).toContainText("Spray Khamrah first.");
+  await panel.getByRole("link", { name: "Best pairs on your shelf" }).click();
+  await expect(page.getByRole("heading", { name: "Khamrah and Acqua di Giò" })).toBeVisible();
+  await noSidewaysScroll(page);
+});

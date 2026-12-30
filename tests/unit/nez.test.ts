@@ -173,6 +173,16 @@ describe("what people really type to Nez", () => {
     expect(ask("something like 9pm").reply).toContain("9PM");
   });
 
+  it("offers known dupes of a scent without notes, and says so", () => {
+    const bare: NezScent = { ...scents.find(({ slug }) => slug === "creed-aventus-edp")!, notes: { top: [], heart: [], base: [] } };
+    const answer = basicAnswer({ said: "something like Aventus", before: [] }, scents.map((scent) => (scent.slug === bare.slug ? bare : scent)));
+    expect(answer.picks.length).toBeGreaterThan(0);
+    for (const { slug, why } of answer.picks) {
+      expect(bare.like.map((pair) => pair.slug)).toContain(slug);
+      expect(why).toContain("We don’t have the notes for Aventus yet.");
+    }
+  });
+
   it("always offers a known dupe, even when the listed notes differ", () => {
     expect(slugs("like Aventus but cheaper")).toContain("al-haramain-laventure-edp");
     const compared = new Set(seedDupes.map(({ original }) => original));

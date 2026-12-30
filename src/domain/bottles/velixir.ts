@@ -10,7 +10,7 @@ const CHAMPAGNE: Material = { base: "#dcae82", lit: "#ffeacf", shade: "#96683f" 
 const OUTLINE = [[27, -190, 1], [54, -164, 3], [58, -160, 2], [58, -30, 2], [50, -20, 2], [48, 0, 3]] as const;
 const STEPS = 6;
 
-function bottle(upper: string, lower: string, metal = GOLD): Portrait {
+export function bottle(upper: string, lower: string, metal = GOLD): Portrait {
   const tall = 190;
   const bands = Array.from({ length: STEPS }, (_, i) => rect(-60, -tall + (i * tall) / STEPS, 120, tall / STEPS + 1, mix(upper, lower, i / (STEPS - 1)))).join("");
   const cap = mirrored([[41, -262, 3], [41, -247, 2], [24, -222, 8], [21, -206, 2], [23, -204, 1], [23, -188, 1]]);

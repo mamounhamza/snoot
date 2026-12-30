@@ -247,7 +247,9 @@ function shortName(name: string): string {
   return short.length > 2 ? short : tidy(name);
 }
 /** What was said, with nicknames spelled out and "number 5" as "no 5". */
-const spoken = (text: string) => ` ${spellOut(plainText(text)).replace(/\b(?:number|no|n) ?(\d+)\b/g, "no $1")} `;
+const spoken = (text: string) => ` ${spellOut(plainText(text)).replace(/\b(?:number|no|n) ?(\d+)\b/g, "no $1")
+  // Here "LV" is part of the name, not short for the house.
+  .replace(/\blouis vuitton lovers\b/g, "lv lovers")} `;
 /** Perfumes named with words people say all the time. "A gift for her" is not about For Her. */
 const EVERYDAY = new Set(("her, for her, him, for him, the one, my way, another, first, black, happy, material, desire, perfect, beautiful, signature, cologne, eau de cologne, chance, knowing, golden, silver, " +
   "search, lovely, essential, anyway, curious, purpose, fantasy, escape, velvet, irresistible, guilty, fragile, legend, fierce, paris, new york, cloud, moonlight, blossom, fever, flash, opera, tuxedo, camel, miracle, " +

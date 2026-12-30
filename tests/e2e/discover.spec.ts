@@ -193,10 +193,10 @@ test.describe("dupes", () => {
     await found.click();
     await page.waitForURL("**/dupes/creed-aventus-edp");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aventus dupes");
-    await expect(page.getByText("2 Middle Eastern bottles people compare to")).toBeVisible();
+    await expect(page.getByText("5 Middle Eastern bottles people compare to")).toBeVisible();
 
     const pairs = page.getByRole("region", { name: /^Aventus and / });
-    await expect(pairs).toHaveCount(2);
+    await expect(pairs).toHaveCount(5);
     for (const pair of await pairs.all()) {
       await expect(pair.getByRole("heading", { name: "Where people compare them" })).toBeVisible();
       const sources = pair.locator('a[target="_blank"]');
@@ -204,7 +204,7 @@ test.describe("dupes", () => {
       for (const source of await sources.all()) {
         const href = (await source.getAttribute("href"))!;
         expect(href).toMatch(/^https:\/\//);
-        await expect(source).toHaveText(new URL(href).hostname.replace(/^www\./, ""));
+        await expect(source).toHaveText(/tiktok\.com/.test(href) ? "TikTok" : /reddit\.com/.test(href) ? /^Reddit/ : new URL(href).hostname.replace(/^www\./, ""));
         await expect(source).toHaveAttribute("rel", /nofollow/);
       }
     }

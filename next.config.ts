@@ -1,4 +1,14 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+
+/**
+ * Changes whenever a bottle is redrawn. It goes into every picture's address, because browsers keep
+ * pictures for a day and would go on showing the old ones.
+ */
+const artVersion = createHash("sha256")
+  .update(["src/domain/bottle.ts", ...readdirSync("src/domain/bottles").sort().map((file) => `src/domain/bottles/${file}`)].map((file) => readFileSync(file, "utf8")).join("\n"))
+  .digest("hex").slice(0, 8);
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -9,6 +19,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  env: { ART_VERSION: artVersion },
   // PGlite loads its own WebAssembly files, which bundling would break.
   serverExternalPackages: ["@electric-sql/pglite"],
   poweredByHeader: false,

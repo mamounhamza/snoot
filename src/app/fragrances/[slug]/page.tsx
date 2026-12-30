@@ -12,7 +12,7 @@ import { YoursAndTheirs } from "@/components/friends/YoursAndTheirs";
 import { MatchupRow } from "@/components/MatchupRow";
 import { affiliateLinksFor } from "@/config/affiliates";
 import { getDb } from "@/db/client";
-import { closestByNotes, sharedNotes } from "@/domain/dupes";
+import { closestByNotes, dupesInWords, isDupeHouse, sharedNotes } from "@/domain/dupes";
 import { capitalize, isOwned, LABEL_TEXT, SEGMENT_TEXT } from "@/domain/labels";
 import { allNotes } from "@/domain/notes";
 import { fieldRow } from "@/domain/palette";
@@ -159,11 +159,11 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
           <DupeStrip pairs={originals} viewing="dupe" />
         </section>
       )}
-      {(dupes.length > 0 || fragrance.segment !== "middle_eastern") && (
+      {(dupes.length > 0 || !isDupeHouse(fragrance)) && (
         <section aria-labelledby="dupes" className="mx-auto w-full max-w-6xl px-4 pt-16 md:px-8 md:pt-24">
           <h2 id="dupes" className="text-5xl md:text-7xl">{dupes.length > 0 ? "The dupes" : "No known dupe"}</h2>
           <p className="mb-6 mt-3 max-w-prose text-lg text-soft">
-            {dupes.length > 0 ? "Middle Eastern scents people compare to it." : "We haven’t found one people agree on. We can show you which Middle Eastern scents list the closest notes."}
+            {dupes.length > 0 ? `${dupes.length === 1 ? "The " : ""}${dupesInWords(dupes.map(({ dupe }) => dupe), ["scent", "scents"])} people compare to it.`.replace(/^s/, "S") : "We haven’t found one people agree on. We can show you which scents from dupe houses list the closest notes."}
           </p>
           <DupeStrip pairs={dupes} viewing="original" />
           <Link href={`/dupes/${fragrance.slug}`} className="btn btn-line mt-5">{dupes.length > 0 ? "Compare them side by side" : "See the closest by notes"}</Link>

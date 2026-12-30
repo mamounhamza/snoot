@@ -39,6 +39,7 @@ export default async function CollectionPage() {
         <div className="flex flex-wrap gap-x-5">
           <Link href="/wishlist" className="link">Wishlist</Link>
           <Link href="/lists" className="link">Lists</Link>
+          <Link href="/layers" className="link">Layer</Link>
           {ranked > 0 && <Link href="/share" className="link">Share top {Math.min(5, ranked)}</Link>}
           <Link href="/taste" className="link">Your taste</Link>
         </div>

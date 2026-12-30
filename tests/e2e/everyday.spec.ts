@@ -121,7 +121,7 @@ test("cost per wear appears after three wears and a price", async ({ page }) => 
 
 test("every bottle is a drawing, and it loads", async ({ page }) => {
   await page.goto("/fragrances/versace-eros-edt");
-  const image = page.locator('img[src="/bottles/versace-eros-edt.svg"]').first();
+  const image = page.locator('img[src^="/bottles/versace-eros-edt.svg?v="]').first();
   // A picture that can't be read has no natural size.
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   expect(await (await page.request.get("/bottles/versace-eros-edt.svg")).text()).not.toContain("<image");

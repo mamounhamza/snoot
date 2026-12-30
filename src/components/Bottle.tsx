@@ -10,7 +10,7 @@ export function Bottle({ slug, height, className = "", eager = false }: { slug: 
     // A small vector drawing gains nothing from the image optimizer.
     // Width and height keep its place free, so nothing jumps when a lazy one arrives.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/bottles/${slug}.svg`} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined}
+    <img src={`/bottles/${slug}.svg?v=${process.env.ART_VERSION}`} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined}
       width={Math.round(height * BOTTLE_ASPECT)} height={height} className={`max-w-none ${className}`} draggable={false} />
   );
 }

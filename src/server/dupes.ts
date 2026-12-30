@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { dupe, fragrance } from "@/db/schema";
-import { closestByNotes, savingPercent, sharedNotes, type Closeness } from "@/domain/dupes";
+import { closestByNotes, isDupeHouse, savingPercent, sharedNotes, type Closeness } from "@/domain/dupes";
 import type { Note } from "@/domain/notes";
 import { listFragrances, type Fragrance } from "./fragrances";
 import type { Db } from "./lists";
@@ -35,8 +35,8 @@ export async function listDupes(db: Db): Promise<DupePair[]> {
     .sort((a, b) => RANK[a.closeness] - RANK[b.closeness] || (b.saving ?? 0) - (a.saving ?? 0) || (a.dupe.slug < b.dupe.slug ? -1 : 1));
 }
 
-/** Middle Eastern scents with the most similar published notes. NOT known dupes, and pages must say so. */
-export async function closestMiddleEastern(db: Db, target: Fragrance): Promise<Fragrance[]> {
+/** Scents from dupe houses with the most similar published notes. NOT known dupes, and pages must say so. */
+export async function closestFromDupeHouses(db: Db, target: Fragrance): Promise<Fragrance[]> {
   const all = await listFragrances(db, null);
-  return closestByNotes(target.notes, all.filter((other) => other.segment === "middle_eastern" && other.id !== target.id), all.map((other) => other.notes));
+  return closestByNotes(target.notes, all.filter((other) => isDupeHouse(other) && other.id !== target.id), all.map((other) => other.notes));
 }

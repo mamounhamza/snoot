@@ -29,21 +29,21 @@ The people and scores in these pictures are made-up demo data. Every bottle is d
 - **Nez, a guide you can talk to.** It turns "cozy for a rainy day, under $50" into notes and rules. It can also use Claude, and then only scents that exist in the catalog are ever shown. ([`wish.ts`](src/domain/wish.ts), [`nez.ts`](src/domain/nez.ts))
 - **Friends, without a comment section.** Follow people to see what they rank, get a taste match (the share of pairs you would both order the same way), pass scents to each other, and guess which of two a friend ranked higher. ([`match.ts`](src/domain/match.ts))
 - **Votes need owners.** A matchup vote counts only while that person says they own both bottles, and results stay hidden under 20 votes.
-- **Over 2,400 bottles drawn in code**, in one cut-paper style. ([`bottles`](src/domain/bottles))
+- **Over 4,200 bottles drawn in code**, in one cut-paper style. ([`bottles`](src/domain/bottles))
 
 Built with Next.js, TypeScript, Postgres and Drizzle. Tested with Vitest and Playwright.
 
 ## How good are the matches?
 
-`npm run eval` checks whether listed notes alone can find a dupe that people already named. For each original, 205 Middle Eastern scents are ranked by how alike their notes are, using a weighted Jaccard index where rare notes count more.
+`npm run eval` checks whether listed notes alone can find a dupe that people already named. For each original, 408 Middle Eastern scents are ranked by how alike their notes are, using a weighted Jaccard index where rare notes count more.
 
 | Method | Known dupe in top 3 | In top 10 |
 |---|---|---|
-| Rare notes count more (used in the app) | 61% | 75% |
-| Every note counts the same | 60% | 71% |
-| Random | 1.5% | 5% |
+| Rare notes count more (used in the app) | 55% | 66% |
+| Every note counts the same | 54% | 64% |
+| Random | 0.7% | 2.5% |
 
-What this doesn't show: there are only 96 pairs, so the small gap between the first two rows could be chance. Some houses may also write a dupe's note list to look like the original's, which makes the task easier than smelling them.
+What this doesn't show: there are only 151 pairs with notes on both sides, so the small gap between the first two rows could be chance. Some houses may also write a dupe's note list to look like the original's, which makes the task easier than smelling them.
 
 ## Run it
 
@@ -113,7 +113,7 @@ On your computer the database is a local folder. A live site needs a Postgres se
 
 Snoot is a portfolio project, not a finished business.
 
-- **Catalog.** 1,064 of 2,472 scents were looked up through web searches. The other 1,408 come from general knowledge, and their pages say the notes are unchecked. None were checked against a brand's own page. [DATA_REVIEW.md](DATA_REVIEW.md) lists what to check.
+- **Catalog.** 2,584 of 4,273 scents have a link to where their notes came from, mostly perfume databases and shops. The other 1,689 come from general knowledge, and their pages say the notes are unchecked. None were checked against a brand's own page. [DATA_REVIEW.md](DATA_REVIEW.md) lists what to check.
 - **Bottles.** Not every drawing has been compared with the real bottle. The same file lists the guesses.
 - **Accounts.** There is no email verification or password reset yet, and the forms say so.
 - **Votes.** People say for themselves what they own, and one person could make several accounts.

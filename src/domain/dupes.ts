@@ -9,6 +9,18 @@ export const CLOSENESS_TEXT: Record<Closeness, string> = {
   "same idea": "Same idea",
 };
 
+/** Houses outside the Middle East that are also known for making their own version of famous scents. */
+const OTHER_DUPE_HOUSES: ReadonlySet<string> = new Set(["Velixir"]);
+
+export function isDupeHouse({ segment, brand }: { segment: string | null; brand: string }): boolean {
+  return segment === "middle_eastern" || OTHER_DUPE_HOUSES.has(brand);
+}
+
+/** "Middle Eastern bottles", or just "bottles" when one of them comes from somewhere else. */
+export function dupesInWords(dupes: readonly { segment: string | null }[], [one, many]: readonly [string, string]): string {
+  return `${dupes.every(({ segment }) => segment === "middle_eastern") ? "Middle Eastern " : ""}${dupes.length === 1 ? one : many}`;
+}
+
 export interface Priced { priceUsd: number | null; sizeMl: number | null }
 
 /** Bottles come in different sizes, so only the price per ml is a fair comparison. */

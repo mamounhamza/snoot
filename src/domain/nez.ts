@@ -152,7 +152,13 @@ export function basicAnswer({ said, before }: AskInput, everything: readonly Nez
     disliked.push(scent);
     return withoutName(words, scent);
   });
-  return answerTo(talk, mentioned, disliked, { said, before }, everything);
+  return answerTo(talk, mentioned && withKnownDupes(mentioned, everything), disliked, { said, before }, everything);
+}
+
+/** People rarely say which strength they mean, so one without known dupes borrows those of the others. */
+function withKnownDupes(scent: NezScent, everything: readonly NezScent[]): NezScent {
+  if (scent.like.length > 0) return scent;
+  return { ...scent, like: everything.filter((other) => bottleName(other) === bottleName(scent)).flatMap(({ like }) => like) };
 }
 
 function answerTo(talk: string[], mentioned: NezScent | null, disliked: NezScent[], { said, before }: AskInput, everything: readonly NezScent[]): Pick<NezAnswer, "reply" | "picks"> {
@@ -173,7 +179,9 @@ function answerTo(talk: string[], mentioned: NezScent | null, disliked: NezScent
   }
   const signature = named ? signatureNotes(named.notes, everything.map((scent) => scent.notes)).filter((note) => !wish.avoid.includes(note)) : [];
   const wanted = named ? { ...wish, love: [...new Set([...wish.love, ...signature])] } : wish;
-  if (isEmptyWish(wanted) && only.length === 0) {
+  // Without its notes there is nothing to match on, but people may still have named its dupes.
+  const onlyDupes = named !== null && named.like.length > 0 && isEmptyWish(wanted);
+  if (isEmptyWish(wanted) && only.length === 0 && !onlyDupes) {
     if (LASTING.test(said)) return { reply: "I can’t say how long a scent lasts, because our list doesn’t record it. Give me a note, a mood or a price and I’ll start there.", picks: [] };
     if (WHO_FOR.test(said)) return { reply: `${WHO_FOR_REPLY} Tell me a note, a mood or a scent they already love, and I’ll start there.`, picks: [] };
     if (disliked.length > 0) return { reply: `No ${disliked[disliked.length - 1].name}, got it. What do you want instead? A note, a mood or a price is enough.`, picks: [] };
@@ -186,7 +194,7 @@ function answerTo(talk: string[], mentioned: NezScent | null, disliked: NezScent
   const all = recommend(scents, wanted);
   // "Like Aventus, but smokier" has to bring some smoke, or the second half of the wish was ignored.
   const asked = named && wish.love.length > 0 ? all.filter(({ has }) => wish.love.some((note) => has.includes(note))) : [];
-  const matches = asked.length > 0 ? asked : all;
+  const matches = asked.length > 0 ? asked : onlyDupes ? [] : all;
   // What people already compare it to comes first, as long as it keeps to the rules and to what else was asked.
   const compared = named ? CLOSENESS.flatMap((closeness) => named.like.filter((pair) => pair.closeness === closeness).map(({ slug }) => slug)) : [];
   const closeness = new Map(named?.like.map((pair) => [pair.slug, pair.closeness]));
@@ -205,7 +213,7 @@ function answerTo(talk: string[], mentioned: NezScent | null, disliked: NezScent
   const seen = new Set(named ? [bottleName(named)] : []);
   for (const match of known) {
     const overlaps = all.some(({ slug }) => slug === match.slug);
-    reasons.set(match.slug, `${compare(match.slug)} ${overlaps ? explain(match, wanted, bySlug.get(match.slug)!.seasons) : "Their listed notes don’t overlap much, though."}`);
+    reasons.set(match.slug, `${compare(match.slug)} ${onlyDupes ? `We don’t have the notes for ${named!.name} yet.` : overlaps ? explain(match, wanted, bySlug.get(match.slug)!.seasons) : "Their listed notes don’t overlap much, though."}`);
   }
   const ordered = [...compared.filter((slug) => reasons.has(slug)), ...matches.map(({ slug }) => slug)];
   for (const slug of ordered) {
@@ -222,7 +230,7 @@ function answerTo(talk: string[], mentioned: NezScent | null, disliked: NezScent
     WHO_FOR.test(said) && WHO_FOR_REPLY,
     /[£€]/.test(said) && "My prices are in dollars.",
   ].filter(Boolean).map((line) => `${line} `).join("");
-  if (isEmptyWish(wanted)) return { reply: `${honest}Here’s a start from ${only.join(" and ")}. Add a note or a season and I’ll narrow it down.`, picks };
+  if (isEmptyWish(wanted) && !onlyDupes) return { reply: `${honest}Here’s a start from ${only.join(" and ")}. Add a note or a season and I’ll narrow it down.`, picks };
   if (!named) return { reply: `${honest}Going by their notes, start with these.`, picks };
   return { reply: honest + (reasons.has(picks[0].slug) ? `If you like ${named.name}, start with these.` : `These have the most in common with ${named.name}, going by their notes.`), picks };
 }

@@ -6,7 +6,7 @@ import { app } from "@/config/app";
 import { AccountIcon, AddIcon, FindIcon, FriendsIcon, ShelfIcon, VersusIcon, SnootMark, WearIcon } from "./icons";
 
 const LINKS = [
-  { href: "/collection", text: "Collection", Icon: ShelfIcon, also: ["/rank", "/share", "/taste", "/wishlist", "/lists"] },
+  { href: "/collection", text: "Collection", Icon: ShelfIcon, also: ["/rank", "/share", "/taste", "/wishlist", "/lists", "/layers"] },
   { href: "/find", text: "Discover", Icon: FindIcon, also: ["/dupes", "/ask", "/fragrances", "/houses"] },
   { href: "/add", text: "Add", Icon: AddIcon, also: ["/submit"] },
   { href: "/friends", text: "Friends", Icon: FriendsIcon, also: ["/u"] },

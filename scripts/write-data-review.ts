@@ -16,11 +16,11 @@ writeFileSync("DATA_REVIEW.md", `# Data to review
 
 The catalog has ${catalog.length} entries. None were copied from a site, and **none were checked against a brand's own page**.
 
-- **${catalog.length - unchecked.length} have notes or a price found through web searches**, each with a link to where. Those came from search result summaries, and prices are rough.
+- **${catalog.length - unchecked.length} have notes or a price found through web searches**, each with a link to where. Those came from search result summaries, perfume databases and shops, and prices are rough. Most flankers (\`flankersA.json\` to \`flankersC.json\`) rest on a single site.
 - **${unchecked.length} come from general knowledge only.** They have no price and no source link, and the app says their notes are unchecked.
 - **${noNotes.length} have no notes**, because nobody was sure enough to write them down.
 
-After checking an entry, fix it in \`src/db/seed/catalog.ts\`, \`popular.json\` or \`private.json\`, clear its review note, then run \`npm run data:colors\`, \`npm run data:review\` and \`npm run setup\`.
+After checking an entry, fix it in \`src/db/seed/catalog.ts\`, \`popular.json\`, \`private.json\` or the \`flankers\` files, clear its review note, then run \`npm run data:colors\`, \`npm run data:review\` and \`npm run setup\`.
 
 ## Needs review (${uncertain.length})
 

@@ -48,8 +48,8 @@ Choices made while building, with the reason and the tradeoff.
 
 ## Catalog and bottles
 
-- **2,472 scents, of which 1,064 were looked up.** The other 1,408 come from general knowledge. They have no price and no source link, their pages say the notes are unchecked, and 286 have no notes at all. The alternative was a much smaller catalog.
-- **Bottles are drawings that resemble the real ones.** 2,030 are drawn one by one in code and the rest are built from a short description. Guessed details are listed in `DATA_REVIEW.md`. Bottle shapes can be protected designs, so get advice before a public launch.
+- **4,273 scents, of which 2,584 were looked up.** The other 1,689 come from general knowledge. They have no price and no source link, their pages say the notes are unchecked, and 485 have no notes at all. The alternative was a much smaller catalog.
+- **Bottles are drawings that resemble the real ones.** 3,831 are drawn in code, flankers as their original's bottle in new colors, and the rest are built from a short description. Guessed details are listed in `DATA_REVIEW.md`. Bottle shapes can be protected designs, so get advice before a public launch.
 - **Private lines from designer houses are filed under the house** (Dior, Tom Ford, Armani). Most of their bottles follow written descriptions of the line, and `DATA_REVIEW.md` lists them as guesses.
 - **No shop or brand photos were copied.** Fragrantica and shop photos are copyrighted and their terms forbid scraping. The legal route to photos for most of the catalog is a retailer's affiliate feed, which needs an account.
 - **Every bottle is a drawing.** For a while 12 scents showed an openly licensed photo. Next to all the drawings they looked out of place, so they went, along with the credits page they needed.
@@ -81,3 +81,5 @@ Choices made while building, with the reason and the tradeoff.
 ## Known package warning
 
 - **`npm audit` lists 4 moderate warnings, all one old esbuild inside drizzle-kit.** The problem is in esbuild's own development server, which we never start. The offered fix goes back to a much older drizzle-kit, so we wait for a normal update.
+- **Layering advice follows rules, not opinions.** It pairs scents that differ, names a shared note as the link, starts with the heavier one, and never stacks two loud ones. It only knows the listed notes, so the page tells people to try one spray of each first.
+- **A bottle's picture has a version in its address.** Browsers keep pictures for a day, so without it a redrawn bottle would go on showing the old one.

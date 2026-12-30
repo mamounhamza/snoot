@@ -1,8 +1,12 @@
 import popular from "@/db/seed/popular.json" with { type: "json" };
+import flankersA from "@/db/seed/flankersA.json" with { type: "json" };
+import flankersB from "@/db/seed/flankersB.json" with { type: "json" };
+import flankersC from "@/db/seed/flankersC.json" with { type: "json" };
+import flankersD from "@/db/seed/flankersD.json" with { type: "json" };
 import privateLines from "@/db/seed/private.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { catalog, seedDupes } from "@/db/seed/catalog";
-import { savingPercent } from "@/domain/dupes";
+import { isDupeHouse, savingPercent } from "@/domain/dupes";
 import { allNotes, isNote } from "@/domain/notes";
 import { SCENT_GROUPS } from "@/domain/scentGroups.generated";
 
@@ -16,7 +20,7 @@ describe("the researched data", () => {
   });
 
   it("names a source for every price, and for all notes except the ones marked as general knowledge", () => {
-    const general = new Set([...popular, ...privateLines.filter(({ source }) => source === null)].map(({ slug }) => slug));
+    const general = new Set([...popular, ...[...privateLines, ...flankersA, ...flankersB, ...flankersC, ...flankersD].filter(({ source }) => source === null)].map(({ slug }) => slug));
     for (const entry of catalog) {
       const claims = entry.priceUsd !== null || (allNotes(entry.notes).length > 0 && !general.has(entry.slug));
       if (claims) expect(entry.sourceUrl, entry.slug).toMatch(/^https:\/\//);
@@ -32,10 +36,10 @@ describe("the researched data", () => {
 });
 
 describe("the dupes", () => {
-  it("point from a known original to a known Middle Eastern scent, with a source", () => {
+  it("point from a known original to a known scent from a dupe house, with a source", () => {
     for (const { original, dupe, sources } of seedDupes) {
       expect(bySlug.has(original), original).toBe(true);
-      expect(bySlug.get(dupe)?.segment, dupe).toBe("middle_eastern");
+      expect(isDupeHouse(bySlug.get(dupe)!), dupe).toBe(true);
       expect(sources.length, `${original} > ${dupe}`).toBeGreaterThan(0);
     }
   });

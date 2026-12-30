@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Bottle } from "@/components/Bottle";
+import { LayersWell } from "@/components/LayersWell";
 import { WearToday } from "@/components/WearToday";
 import { ItemEditor } from "@/components/ItemEditor";
 import { WearCost } from "@/components/WearCost";
@@ -11,6 +12,7 @@ import { fieldOf } from "@/domain/palette";
 import { formatScore, REACTION_TEXT } from "@/domain/ranking";
 import { findItem, listCollection } from "@/server/collection";
 import { findFragrance } from "@/server/fragrances";
+import { layersOnShelf } from "@/server/layers";
 import { requireUser } from "@/server/session";
 import { listWears } from "@/server/wears";
 
@@ -25,7 +27,8 @@ export default async function ItemPage({ params }: PageProps<"/collection/[slug]
   if (!item) redirect(`/rank/${slug}`);
   const entry = (await listCollection(getDb(), user.id)).find((candidate) => candidate.slug === slug)!;
 
-  const days = (await listWears(getDb(), user.id)).filter((wear) => wear.fragranceId === fragrance.id).map((wear) => wear.wornOn);
+  const [wears, layering] = await Promise.all([listWears(getDb(), user.id), layersOnShelf(getDb(), user.id, fragrance)]);
+  const days = wears.filter((wear) => wear.fragranceId === fragrance.id).map((wear) => wear.wornOn);
 
   return (
     <div className="pb-20">
@@ -50,7 +53,9 @@ export default async function ItemPage({ params }: PageProps<"/collection/[slug]
           <span className="rise pointer-events-none mt-2 block self-end md:mt-0 md:flex-none"><Bottle eager slug={slug} height={500} className="h-[340px] w-auto md:h-[clamp(360px,38vw,500px)]" /></span>
         </div>
       </header>
-      <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
+      <div className="mx-auto grid w-full max-w-6xl gap-x-12 px-4 md:px-8 lg:grid-cols-[1fr_23rem]">
+        <div className="mt-8 md:mt-14 lg:order-last"><LayersWell name={fragrance.name} {...layering} /></div>
+        <div className="min-w-0">
         {wasBought(item.label) && <WearCost pricePaidCents={item.pricePaidCents} wears={days.length} usedUp={item.label === "used_up"} />}
         <ItemEditor key={item.label} slug={slug} name={fragrance.name} label={item.label} ranked={entry.rank !== null}
           details={{
@@ -59,6 +64,7 @@ export default async function ItemPage({ params }: PageProps<"/collection/[slug]
             seasons: item.seasons,
             occasions: item.occasions,
           }} />
+        </div>
       </div>
     </div>
   );
