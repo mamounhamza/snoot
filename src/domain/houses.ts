@@ -1,5 +1,6 @@
 import { slugify } from "./matchup";
 import { GROUP_COLORS, groupsOf } from "./palette";
+import { groupBy } from "./groupBy";
 
 export interface House {
   slug: string;
@@ -13,10 +14,10 @@ const byName = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 /** Every house once, A to Z, with a color bar made from its own scents. */
 export function listHouses(scents: readonly { slug: string; brand: string }[]): House[] {
-  return [...Map.groupBy(scents, (scent) => slugify(scent.brand))]
+  return [...groupBy(scents, (scent) => slugify(scent.brand))]
     .map(([slug, own]) => ({
       slug, brand: own[0].brand, count: own.length,
-      colors: [...Map.groupBy(own, (scent) => groupsOf(scent.slug)[0])]
+      colors: [...groupBy(own, (scent) => groupsOf(scent.slug)[0])]
         .sort(([, a], [, b]) => b.length - a.length)
         .map(([group, members]) => ({ field: GROUP_COLORS[group].field, share: members.length / own.length })),
     }))

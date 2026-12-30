@@ -76,7 +76,7 @@ test("main screens pass an accessibility scan", async ({ page }) => {
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(violations.map(({ id, nodes }) => `${path} ${id}: ${nodes[0].html}`)).toEqual([]);
   };
-  for (const path of ["/", "/try", "/sign-in", "/sign-up"]) await scan(path);
+  for (const path of ["/", "/try", "/sign-in", "/sign-up", "/privacy"]) await scan(path);
   await signUp(page);
   await scan("/collection");
   await addAndRank(page, "aventus", "Aventus");
@@ -117,4 +117,54 @@ test("a long name stays above its bottle", async ({ page }) => {
       expect(name.y + name.height, `${slug} at ${width} by ${height}`).toBeLessThanOrEqual(bottle.y + bottle.height * 0.063);
     }
   }
+});
+
+test("the winner's score stays on one line at desktop sizes", async ({ page }) => {
+  await signUp(page, "Wide");
+  for (const [search, name] of [["Aventus", "Aventus"], ["Khamrah", "Khamrah"], ["Sauvage", "Sauvage"]]) await addAndRank(page, search, name);
+  await page.goto("/collection");
+  for (const width of [1024, 1280, 1440, 1680, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const first = page.locator("ol > li").first();
+    const score = first.getByText("Score 10.0", { exact: true }).first();
+    await expect(score).toBeVisible();
+    const [box, lineHeight] = [(await score.boundingBox())!, await score.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))];
+    // Broken over two lines, it would be about twice as tall as its letters.
+    expect(box.height, `at ${width}`).toBeLessThan(lineHeight * 1.4);
+    const bottle = (await first.locator("img").boundingBox())!;
+    // Every drawing has some empty room at its side.
+    expect(box.x + box.width, `at ${width}`).toBeLessThanOrEqual(bottle.x + bottle.width * 0.12);
+  }
+});
+
+test("on a phone, ranking starts at the top of the screen after the third pick", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/try");
+  for (let pick = 0; pick < 3; pick++) {
+    const next = page.getByRole("button", { name: /Pick$/ }).nth(3);
+    await next.scrollIntoViewIfNeeded();
+    await next.click();
+  }
+  await expect(page.getByText("What do you have?")).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("sharing uses the picture already on screen", async ({ page }) => {
+  // This browser can't share files, so stand in for a phone that can.
+  await page.addInitScript(() => {
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: async ({ files }: { files: File[] }) => { (window as unknown as { shared: string }).shared = `${files[0].name} ${files[0].type} ${files[0].size > 1000}`; },
+    });
+  });
+  let drawn = 0;
+  page.on("request", (request) => { if (request.url().includes("/api/share")) drawn += 1; });
+  await signUp(page, "Sharer");
+  await addAndRank(page, "Aventus", "Aventus");
+  await page.goto("/share");
+  await expect(page.getByRole("button", { name: "Share", exact: true })).toHaveCount(2);
+  const before = drawn;
+  await page.getByRole("button", { name: "Share", exact: true }).first().click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared?: string }).shared)).toBe("my-top-five-story.png image/png true");
+  expect(drawn).toBe(before);
 });

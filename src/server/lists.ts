@@ -31,13 +31,13 @@ export async function saveGroup(tx: Db, userId: string, reaction: Reaction, ids:
   const order = sql.join(ids.map((id, position) => sql`(${id}::text, ${position}::int)`), sql`, `);
   await tx.execute(sql`
     update collection_item as item
-    set reaction = ${reaction}, position = ordered.position
+    set reaction = ${reaction}, position = ordered.position, ranked_at = coalesce(item.ranked_at, now())
     from (values ${order}) as ordered(fragrance_id, position)
     where item.user_id = ${userId} and item.fragrance_id = ordered.fragrance_id`);
 }
 
 export async function clearPlace(tx: Db, userId: string, fragranceId: string) {
   await tx.update(collectionItem)
-    .set({ reaction: null, position: null })
+    .set({ reaction: null, position: null, rankedAt: null })
     .where(and(eq(collectionItem.userId, userId), eq(collectionItem.fragranceId, fragranceId)));
 }

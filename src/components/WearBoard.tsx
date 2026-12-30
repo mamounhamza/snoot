@@ -14,6 +14,7 @@ import { WearToday } from "./WearToday";
 import { DayPanel } from "./wear/DayPanel";
 import { TurnList } from "./wear/TurnList";
 import { YearQuilt } from "./wear/YearQuilt";
+import { groupBy } from "@/domain/groupBy";
 
 export function WearBoard({ entries, wears }: { entries: CollectionEntry[]; wears: WearLog[] }) {
   const today = useToday();
@@ -36,11 +37,22 @@ export function WearBoard({ entries, wears }: { entries: CollectionEntry[]; wear
   );
 }
 
+/** The last thing logged for a day, if any. */
+const wornOn = (wears: WearLog[], day: string) => wears.findLast((wear) => wear.wornOn === day)?.fragranceId ?? null;
+
 function Suggestion({ entries, wears, today }: { entries: CollectionEntry[]; wears: WearLog[]; today: string }) {
   const [season, setSeason] = useState<Season | null>(null);
   const [occasion, setOccasion] = useState<Occasion | null>(null);
   const [turn, setTurn] = useState(0);
-  const picks = suggestWear(entries, wears, { season, occasion, today });
+  // What was just logged stays on screen, so one tap doesn't swap the card under your finger.
+  const [logged, setLogged] = useState(wornOn(wears, today));
+  const worn = wornOn(wears, today);
+  if (worn !== logged) { setLogged(worn); setTurn(0); }
+  const filtered = season !== null || occasion !== null;
+  const suggested = suggestWear(entries, wears, { season, occasion, today });
+  const picks = worn && !filtered
+    ? [{ fragranceId: worn, reason: "Logged for today." }, ...suggested.filter((option) => option.fragranceId !== worn)]
+    : suggested;
   const pick = picks[turn % Math.max(1, picks.length)];
   const entry = pick && entries.find((candidate) => candidate.fragranceId === pick.fragranceId)!;
 
@@ -96,7 +108,7 @@ function Calendar({ known, wears, today }: { known: Map<string, CollectionEntry>
   const selected = picked ?? today;
   const first = new Date(Date.UTC(thisYear, thisMonth - 1 + offset, 1));
   const title = first.toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" });
-  const byDay = Map.groupBy(wears, (wear) => wear.wornOn);
+  const byDay = groupBy(wears, (wear) => wear.wornOn);
 
   return (
     <section aria-labelledby="calendar">

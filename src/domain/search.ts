@@ -77,7 +77,7 @@ function wordCost(query: string, word: string): number | null {
 const NICKNAMES = new Map(Object.entries({
   ysl: "yves saint laurent", jpg: "jean paul gaultier", mfk: "maison francis kurkdjian", pdm: "parfums de marly", tf: "tom ford", lv: "louis vuitton",
   ck: "calvin klein", "d g": "dolce gabbana", dg: "dolce gabbana", mmm: "maison margiela", jhag: "juliette has a gun", adp: "acqua di parma",
-  br540: "baccarat rouge 540", bdc: "bleu de chanel", adg: "acqua di gio", git: "green irish tweed", smw: "silver mountain water",
+  vlixer: "velixir", vlixir: "velixir", velixer: "velixir", "blu de": "bleu de", br540: "baccarat rouge 540", bdc: "bleu de chanel", adg: "acqua di gio", git: "green irish tweed", smw: "silver mountain water",
   cdnim: "club de nuit intense man", cdni: "club de nuit intense", cdn: "club de nuit", lveb: "la vie est belle", swy: "stronger with you", lnh: "la nuit de lhomme", lndl: "la nuit de lhomme",
   ofg: "oud for greatness", tdh: "terre dhermes", ck1: "ck one", "one million": "1 million", "paco rabanne": "rabanne",
 }));
@@ -114,6 +114,10 @@ export function searchFragrances<T extends Searchable>(items: readonly T[], quer
   }
   return [];
 }
+
+/** "Dupe for Aventus" and "smells like Aventus" typed into a box that already searches for dupes. */
+export const withoutDupeWords = (query: string) =>
+  normalize(query).replace(/\b(?:(?:dupes?|clones?|copy|alternatives?)(?: (?:for|of|to))?|(?:smells?|something|anything) like|similar to|cheap(?:er)?)\b/g, " ").replace(/\s+/g, " ").trim();
 
 function matching<T extends Searchable>(items: readonly T[], queryWords: readonly string[]): T[] {
 

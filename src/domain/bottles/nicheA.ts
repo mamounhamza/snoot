@@ -1,7 +1,5 @@
 import { BLACK, box, circle, clipped, type Corner, CRYSTAL, type Drawings, GOLD, INK, line, type Material, mirrored, mix, oval, PAPER, paint, place, polygon, type Portrait, print, rect, ribs, shape, solid, STEEL } from "./kit";
 
-const SILVER_PRINT = "#e4e8ef";
-
 /** Turns one drawn piece around a point, for sunbursts and crystal settings. */
 const around = (piece: string, x: number, y: number, count: number, start = 0) =>
   Array.from({ length: count }, (_, i) => place(piece, x, y, start + (360 / count) * i)).join("");
@@ -13,48 +11,66 @@ const gem = (x: number, y: number, r: number, color: string) =>
 
 // ---------------------------------------------------------------- Creed: the hip flask
 
-const FLASK: readonly Corner[] = [[23, -203, 2], [25, -184, 14], [65, -168, 26], [70, -20, 60], [66, 0, 12]];
-const FLASK_INNER: readonly Corner[] = [[15, -196, 2], [17, -178, 14], [56, -160, 22], [60, -30, 50], [56, -17, 9]];
+const FLASK: readonly Corner[] = [[17, -194, 2], [18, -178, 8], [63, -154, 16], [66, -14, 24], [72, -9, 3], [72, 0, 4]];
+const FLASK_INNER: readonly Corner[] = [[10, -188, 2], [11, -172, 8], [54, -147, 12], [57, -18, 8]];
 
-interface Flask { glass: string; cap: Material; ring: Material; raised: string; ink: string; liquid?: string; label?: string }
+/** `band` is the leather-like wrap around the lower half, `plate` the small metal label on it, `steps` the tint that deepens to the foot. */
+interface Flask {
+  glass: string; cap: Material; ring: Material; raised: string; ink: string; liquid?: string;
+  band?: string; plate?: string; plateX?: number; shield?: string; steps?: readonly string[];
+}
 
-export function creed({ glass, cap, ring, raised, ink, liquid, label }: Flask): Portrait {
-  const plate = box(37, -112, -36, 3);
+/** The tall cap: a wide, slightly domed top drawn in to a slim waist. */
+export const flaredCap = (metal: Material) =>
+  solid("M-30 -253Q0 -264 30 -253C29 -234 21 -222 21 -195Q0 -190 -21 -195C-21 -222 -29 -234 -30 -253Z", metal, 27)
+  + line("M-29 -249Q0 -258 29 -249", metal.lit, 1.5, 0.7);
+
+/** The arched raised letters, reduced to blocks, over two crossed flourishes. */
+const arch = (color: string) => [-2, -1, 0, 1, 2].map((i) => place(rect(-6, -7, 12, 14, color), i * 16, -133 + i * i * 1.6, i * 5)).join("")
+  + line("M-44 -106C-24 -120 14 -98 44 -102M44 -106C24 -120 -14 -98 -44 -102", color, 2.5);
+
+export function creed({ glass, cap, ring, raised, ink, liquid, band, plate, plateX = 0, shield, steps }: Flask): Portrait {
+  const step = steps ? 116 / steps.length : 0;
   return {
-    body: mirrored(FLASK), half: 70, top: -203, glass,
-    inner: liquid ? mirrored(FLASK_INNER) : undefined, liquid, fill: -158,
-    behind: solid(box(19, -214, -196, 2), ring, 19),
-    front: (liquid ? "" : line(mirrored([[55, -156, 20], [59, -20, 44], [56, -13, 8]]), raised, 2.5, 0.55))
-      // Raised letters across the shoulders, reduced to blocks.
-      + [-34, -17, 0, 17, 34].map((x) => rect(x - 5.5, -147, 11, 15, raised) + rect(x - 5.5, -134, 11, 2, INK, 0.25)).join("")
-      + (label
-        ? shape(plate, label) + line(box(33, -108, -40, 2), ink, 1.5) + shape(polygon([[-13, -99, 3], [13, -99, 3], [12, -80, 6], [0, -69, 3], [-12, -80, 6]]), ink)
-          + shape(polygon([[-7, -94, 2], [7, -94, 2], [6, -82, 4], [0, -76, 2], [-6, -82, 4]]), label) + print(-60, [24, 14], ink, 5, 5)
-        : print(-46, [34, 20, 10], ink, 5, 5)),
-    over: solid(mirrored([[27, -258, 7], [30, -211, 3]]), cap, 29)
-      + ribs(28, -248, -217, 9, cap.shade, 0.55) + rect(-29, -217, 58, 4, cap.lit, 0.6)
-      + line("M-23 -251H23", cap.lit, 2.5, 0.8),
-    shine: liquid ? undefined : "M-54 -146V-84",
+    body: mirrored(FLASK), half: 70, top: -194, glass,
+    inner: liquid ? mirrored(FLASK_INNER) : undefined, liquid, fill: -150,
+    behind: solid(box(19, -200, -186, 2), ring, 19),
+    front: (steps ?? []).map((tint, i) => rect(-72, -116 + i * step, 144, step + 1, tint)).join("")
+      + arch(raised)
+      + (band ? shape("M-74 -88Q0 -98 74 -88V-20H-74Z", band) : "")
+      + (plate ? rect(plateX - 29, -78, 58, 42, plate) + line(`M${plateX - 26} -75h52v36h-52Z`, ink, 1.2) + shape(polygon([[plateX, -72, 1], [plateX + 8, -66, 1], [plateX, -58, 1], [plateX - 8, -66, 1]]), ink) + print(-53, [18, 11], ink, 4, 4, plateX)
+        : shield ? shape("M-40 -84Q0 -98 40 -84V-34Q0 -20 -40 -34Z", shield) + shape(polygon([[0, -80, 1], [9, -71, 2], [0, -62, 1], [-9, -71, 2]]), ink) + print(-54, [25, 15], ink, 5, 5)
+        : print(-52, [32, 20, 10], ink, 5, 5))
+      + rect(-72, -11, 144, 2.5, liquid ? "#ffffff" : raised, 0.7),
+    over: flaredCap(cap),
+    shine: "M-52 -138V-108",
   };
 }
 
 // ---------------------------------------------------------------- Maison Francis Kurkdjian: the Paris block
 
-interface Block { glass: string; liquid: string; label: string; edge: string; ink: string; tinted?: boolean }
+interface Block { glass: string; liquid: string; label: string; edge: string; ink: string; tinted?: boolean; cap?: Material }
 
-export function kurkdjian({ glass, liquid, label, edge, ink, tinted }: Block): Portrait {
+/** Polished metal so dark that it reads as near black, with a gold gleam. */
+export const BRONZE: Material = { base: "#3b2a1a", lit: "#b08a48", shade: "#1a110b" };
+
+/** A tall block of glass, a square cap on a gold collar, and a label high on the front. The extrait is slimmer with an upright label. */
+export function kurkdjian({ glass, liquid, label, edge, ink, tinted, cap = BRONZE }: Block): Portrait {
+  const wide = tinted ? 53 : 57;
+  const block = tinted ? 38 : 31;
   return {
-    body: mirrored([[57, -184, 4], [62, -177, 4], [62, 0, 5]]), half: 62, top: -184,
-    inner: mirrored([[51, -171, 5], [51, -27, 9]]), glass, opacity: tinted ? 0.96 : 0.78, liquid, fill: tinted ? -175 : -160,
-    behind: solid(box(17, -200, -182, 1), GOLD, 17) + rect(-17, -190, 34, 2.5, GOLD.shade, 0.7),
-    front: rect(-62, -20, 124, 3, "#ffffff", 0.6) + shape(polygon([[-62, 0, 0], [-51, -19, 0], [51, -19, 0], [62, 0, 0]]), "#ffffff", tinted ? 0.16 : 0.34)
-      + rect(-32, -120, 64, 64, edge) + rect(-29, -117, 58, 58, label) + line("M-24 -112H24V-64H-24Z", ink, 1.5, 0.8)
-      + print(-103, [17, 11], ink, 5, 4) + rect(-6, -84, 12, 2, ink) + print(-77, [14], ink, 3),
-    // The cap is a bevelled block, like a roofline: a flat top over sloping sides.
-    over: solid(mirrored([[23, -248, 1], [31, -238, 1], [31, -201, 1], [27, -196, 1]]), GOLD, 31)
-      + shape(polygon([[-23, -248, 0], [23, -248, 0], [31, -238, 0], [-31, -238, 0]]), GOLD.lit)
-      + shape(polygon([[-31, -201, 0], [31, -201, 0], [27, -196, 0], [-27, -196, 0]]), GOLD.shade) + line("M-31 -238H31", GOLD.shade, 1.5, 0.6),
-    shine: "M-45 -156V-126",
+    body: mirrored([[wide - 5, -194, 3], [wide, -188, 3], [wide, -7, 3], [wide - 5, 0, 3]]), half: wide, top: -194,
+    inner: box(wide - 8, -184, tinted ? -14 : -22, 3), glass, opacity: tinted ? 0.96 : 0.78, liquid, fill: tinted ? -182 : -172,
+    behind: solid(box(22, -217, -192, 1), GOLD, 22),
+    front: rect(-wide, -15, 2 * wide, 2.5, "#ffffff", 0.5)
+      + (tinted
+        ? rect(-34, -168, 68, 148, edge) + rect(-32, -166, 64, 144, label) + rect(-32, -166, 64, 9, "#ffffff", 0.3)
+          // The name runs up the label.
+          + [[-22, -88, 58], [-13, -76, 46], [-4, -64, 34], [12, -152, 70], [22, -148, 40]].map(([x, y, tall]) => rect(x, y, 4, tall, ink)).join("")
+        : rect(-45, -174, 84, 78, edge) + rect(-43, -172, 80, 74, label)
+          + rect(-38, -166, 26, 3, ink) + rect(-38, -160, 34, 3, ink) + rect(-38, -154, 16, 3, ink) + rect(-10, -138, 40, 5, ink) + rect(2, -128, 28, 4, ink) + rect(-18, -107, 30, 2.5, ink)),
+    over: solid(box(block, tinted ? -258 : -252, -211, 2), cap, block) + rect(-block, tinted ? -258 : -252, 2 * block, 3, cap.lit, 0.7),
+    shine: tinted ? "M-46 -180V-100" : "M-47 -88V-40",
   };
 }
 
@@ -108,45 +124,47 @@ export const scattered = (y: number) => rect(-22, y - 5, 44, 16, PAPER) + [-17, 
 
 // ---------------------------------------------------------------- Parfums de Marly
 
-/** The men's flask: broad shoulders, a slow taper, a round relief and a crowned cap. */
+/** The men's flask: a matte rounded slab with two rearing horses and a shield in relief, and a smooth flared cap. */
 export function marlyMen(color: string, metal: Material): Portrait {
-  const light = mix(color, "#ffffff", 0.32);
+  const light = mix(color, "#ffffff", 0.26);
   const dark = mix(color, INK, 0.45);
-  // A pair of scrolling plumes, in place of the house's horses.
-  const plume = (tone: string) => line("M3 22C16 16 25 4 20 -8C17 -16 7 -14 8 -7C9 -2 15 -3 15 -7", tone, 4)
-    + shape("M4 14C2 4 3 -14 2 -26C8 -20 9 -14 7 -9C13 0 11 8 4 14Z", tone) + shape("M10 21C18 21 25 16 27 8C20 9 14 13 10 21Z", tone);
+  const horse = "M-9 -152L-17 -166L-24 -172L-25 -166C-37 -163 -43 -153 -41 -141C-49 -136 -52 -126 -46 -117L-51 -101H-44L-38 -114L-32 -103H-25L-29 -119C-22 -124 -20 -131 -21 -138L-10 -132L-6 -137L-20 -146L-22 -153L-12 -148Z";
+  const pair = (tone: string) => {
+    const one = shape(horse, tone) + line("M-46 -130C-55 -128 -55 -116 -58 -110", tone, 4) + shape(polygon([[-54, -98, 1], [-16, -92, 1], [-14, -82, 1], [-52, -87, 1], [-47, -93, 1]]), tone);
+    return one + `<g transform="scale(-1 1)">${one}</g>`;
+  };
+  const crest = (grow: number) => mirrored([[16 + grow, -136 - grow, 4], [17 + grow, -106, 12], [0, -78 + grow, 2]]);
   return {
-    body: mirrored([[24, -192, 3], [28, -182, 10], [78, -168, 34], [66, 0, 13]]), half: 76, top: -192, glass: color,
-    behind: solid(box(20, -204, -186, 2), metal, 20),
-    front: line(mirrored([[64, -158, 26], [55, -12, 9]]), light, 2.5, 0.65)
-      + shape(circle(0, -104, 40), dark) + shape(circle(0, -104, 36.5), metal.base) + shape(circle(0, -104, 33), color)
-      + place(plume(metal.base) + `<g transform="scale(-1 1)">${plume(metal.lit)}</g>`, 0, -103)
-      + print(-49, [36, 23], metal.lit, 6, 5) + print(-26, [13], metal.base, 3),
-    over: solid(mirrored([[13, -254, 6], [27, -247, 9], [30, -214, 3], [33, -210, 2], [33, -199, 2]]), metal, 32)
-      + ribs(28, -240, -215, 8, metal.shade, 0.55) + line("M-31 -211H31", metal.shade, 2) + shape(oval(0, -255, 9, 5), metal.lit),
-    shine: "M-59 -140V-88",
+    body: mirrored([[22, -196, 2], [66, -188, 27], [66, 0, 20]]), half: 66, top: -196, glass: color,
+    behind: solid(box(23, -204, -190, 2), metal, 23),
+    front: place(pair(dark), 1.8, 2) + pair(light) + shape(crest(3), dark) + shape(crest(1), light) + shape(crest(-2.5), color)
+      + rect(-8, -118, 16, 4, light) + print(-48, [44], light, 5) + print(-36, [14], light, 3),
+    over: solid("M-33 -256Q0 -263 33 -256C32 -236 28 -222 28 -198H-28C-28 -222 -32 -236 -33 -256Z", metal, 31) + line("M-32 -253Q0 -259 32 -253", metal.lit, 1.5, 0.8),
+    shine: "M-56 -166V-146",
   };
 }
 
-/** The women's flacon: a curved urn, a baroque frame, a jewelled lid and a tassel. */
+/** The women's flacon: a soft waisted body, a silver ball on a ring, and a pair of tassels on a cord. */
 export function marlyWomen(color: string, tassel: string, frame: string, ink: string): Portrait {
   const strand = paint(tassel);
+  const relief = mix(color, INK, 0.16);
+  const fringe = (x: number, y: number, long: number) => shape(circle(x, y - 5, 4.5), strand.shade) + rect(x - 6, y - 1, 12, 4, STEEL.base)
+    + shape(polygon([[x - 6, y + 3, 0], [x + 6, y + 3, 0], [x + 9, y + long, 2], [x - 9, y + long, 2]]), strand.base)
+    + shape(polygon([[x + 2, y + 3, 0], [x + 6, y + 3, 0], [x + 9, y + long, 2], [x + 3, y + long, 0]]), strand.shade) + line(`M${x - 3} ${y + 4}L${x - 5} ${y + long}`, strand.shade, 1.3);
+  const side = "M-54 -168C-46 -140 -40 -112 -40 -82C-40 -56 -48 -40 -52 -20";
   return {
-    body: "M-23 -184H23C27 -170 74 -168 75 -128C76 -92 54 -60 54 -22C54 -14 60 -10 60 -5Q60 0 54 0H-54Q-60 0 -60 -5C-60 -10 -54 -14 -54 -22C-54 -60 -76 -92 -75 -128C-74 -168 -27 -170 -23 -184Z",
-    half: 74, top: -184, glass: color,
-    behind: solid(box(19, -199, -178, 2), STEEL, 19),
-    front: line("M-54 -22H54", mix(color, INK, 0.3), 2.5, 0.6)
-      + shape(oval(0, -92, 35, 43), mix(color, INK, 0.2)) + shape(oval(0, -92, 32, 40), frame) + shape(oval(0, -92, 28, 36), color)
-      + [[0, -134], [0, -50], [-34, -92], [34, -92]].map(([x, y]) => shape(circle(x, y, 6), frame) + shape(circle(x, y, 2.5), mix(color, INK, 0.25))).join("")
-      + print(-104, [20, 14], ink, 6, 6) + print(-79, [9], ink, 3),
-    over: line("M-25 -181Q0 -171 25 -181", strand.shade, 6) + line("M-25 -182Q0 -173 25 -182", strand.base, 3)
-      + line("M20 -179C31 -170 49 -166 53 -150", strand.shade, 3.5)
-      + place(shape(circle(49, -146, 7), strand.shade) + shape(circle(48, -147, 5), strand.lit) + rect(42, -140, 14, 4, STEEL.lit) + rect(42, -136, 14, 2, STEEL.shade)
-      + shape(polygon([[42, -134, 0], [56, -134, 0], [62, -82, 2], [36, -82, 2]]), strand.base)
-      + shape(polygon([[51, -134, 0], [56, -134, 0], [62, -82, 2], [53, -82, 0]]), strand.shade) + line("M45 -132L41 -83M49 -132L47.5 -83", strand.shade, 1.5), 4, 0)
-      + solid(mirrored([[18, -236, 10], [31, -224, 10], [29, -199, 2], [32, -195, 1], [32, -187, 2]]), STEEL, 31)
-      + line("M-30 -198H30", STEEL.shade, 2) + ribs(28, -221, -200, 7, STEEL.shade, 0.45) + gem(0, -243, 12, "#dcecf6"),
-    shine: "M-59 -142V-112",
+    body: "M-20 -194H20C44 -194 66 -190 66 -168C66 -138 51 -112 51 -82C51 -54 65 -40 66 -16C66 -5 60 0 50 0H-50C-60 0 -66 -5 -66 -16C-65 -40 -51 -54 -51 -82C-51 -112 -66 -138 -66 -168C-66 -190 -44 -194 -20 -194Z",
+    half: 64, top: -194, glass: color,
+    behind: solid(box(19, -208, -190, 2), STEEL, 19),
+    // A scrolled frame pressed into the glass, with a small crest at the top.
+    front: line(side, relief, 2.5) + `<g transform="scale(-1 1)">${line(side, relief, 2.5)}</g>` + line("M-54 -168Q-28 -182 -14 -172Q0 -162 14 -172Q28 -182 54 -168M-52 -20Q-26 -34 -12 -24Q0 -16 12 -24Q26 -34 52 -20", relief, 2.5)
+      + shape(mirrored([[11, -152, 3], [11, -136, 8], [0, -122, 2]]), relief) + shape(mirrored([[8, -149, 2], [8, -137, 6], [0, -127, 1]]), frame)
+      + print(-96, [24, 14], ink, 5, 6),
+    over: line("M18 -200C32 -194 36 -178 37 -150M18 -200C40 -194 46 -160 47 -122", strand.shade, 2.5) + fringe(37, -142, 50) + fringe(48, -114, 50)
+      + clipped(circle(0, -234, 30), rect(-31, -266, 62, 64, STEEL.base) + shape("M10 -264C28 -248 28 -218 6 -204H32V-264Z", STEEL.shade) + shape("M-22 -236C-21 -249 -13 -256 -4 -258C-11 -250 -14 -243 -14 -234Z", "#ffffff")
+        + shape(mirrored([[7, -242, 2], [7, -231, 5], [0, -223, 2]]), STEEL.shade, 0.7) + line("M-19 -234L-10 -238M10 -238L19 -234M-17 -227L-10 -231M10 -231L17 -227", STEEL.shade, 1.8, 0.7))
+      + solid(box(25, -209, -200, 3), STEEL, 25) + ribs(25, -207, -201, 11, STEEL.shade, 0.6),
+    shine: "M-57 -170V-152",
   };
 }
 
@@ -169,20 +187,20 @@ export function vuitton(p: Pick<Portrait, "glass" | "liquid" | "opacity">, ink: 
 const lapping = (y: number) => line(`M-44 ${y}q5.5 -5 11 0t11 0t11 0t11 0t11 0t11 0t11 0t11 0`, INK, 2);
 
 export const nicheA: Drawings = {
-  "creed-aventus-edp": { sure: true, note: "Clear flask, black cap and rider label are confirmed; a plain shield stands in for the emblem.",
-    draw: () => creed({ glass: "#ffffff", cap: BLACK, ring: STEEL, raised: "#f4f7fb", ink: SILVER_PRINT, liquid: "#efdc9c", label: "#1c1a20" }) },
-  "creed-green-irish-tweed-edp": { sure: true,
-    draw: () => creed({ glass: "#17352b", cap: paint("#14241f"), ring: STEEL, raised: "#3c6654", ink: SILVER_PRINT }) },
-  "creed-silver-mountain-water-edp": { sure: true, note: "Most listings give a silver cap; some photo captions call it dark.",
-    draw: () => creed({ glass: "#f7f8fa", cap: STEEL, ring: STEEL, raised: "#c6ccd8", ink: "#6d768c" }) },
+  "creed-aventus-edp": { sure: true, note: "A plain diamond stands in for the rider on the silver label.",
+    draw: () => creed({ glass: "#ffffff", cap: BLACK, ring: STEEL, raised: "#4a4650", ink: "#2a2630", liquid: "#f3ecc9", band: "#26232a", plate: "#d3d7df" }) },
+  "creed-green-irish-tweed-edp": { sure: true, note: "The bottle is matte charcoal, not green.",
+    draw: () => creed({ glass: "#36353a", cap: paint("#36363c"), ring: BLACK, raised: "#5f5e66", ink: "#77767e" }) },
+  "creed-silver-mountain-water-edp": { sure: true,
+    draw: () => creed({ glass: "#fbfbfd", cap: paint("#4c4d56"), ring: STEEL, raised: "#d3d6df", ink: "#a4aabb" }) },
   "creed-millesime-imperial-edp": { sure: true,
-    draw: () => creed({ glass: "#dcaa45", cap: GOLD, ring: GOLD, raised: "#f8dc94", ink: "#7d4d10" }) },
+    draw: () => creed({ glass: "#d9a93f", cap: GOLD, ring: GOLD, raised: "#f8dc94", ink: "#f8dc94" }) },
   "maison-francis-kurkdjian-baccarat-rouge-540-edp": { sure: true,
-    draw: () => kurkdjian({ glass: "#ffffff", liquid: "#f2b98a", label: "#b3142c", edge: GOLD.base, ink: "#ffe5a0" }) },
-  "maison-francis-kurkdjian-baccarat-rouge-540-extrait": { sure: true, note: "The red glass is confirmed; the gold label is from memory.",
-    draw: () => kurkdjian({ glass: "#c3122d", liquid: "#a30a22", label: "#e9bd5c", edge: GOLD.shade, ink: "#7a0f1c", tinted: true }) },
+    draw: () => kurkdjian({ glass: "#ffffff", liquid: "#f6e3c0", label: "#9c1f35", edge: GOLD.base, ink: "#f3c9a0" }) },
+  "maison-francis-kurkdjian-baccarat-rouge-540-extrait": { sure: true, note: "Red glass with an upright gold label.",
+    draw: () => kurkdjian({ glass: "#cf1d22", liquid: "#b3141c", label: "#c9a552", edge: GOLD.shade, ink: "#6e1220", tinted: true }) },
   "maison-francis-kurkdjian-grand-soir-edp": { sure: false, note: "House bottle and amber juice are known; the label color is a guess.",
-    draw: () => kurkdjian({ glass: "#ffffff", liquid: "#d9822b", label: "#e9bd5c", edge: GOLD.shade, ink: "#4a2a12" }) },
+    draw: () => kurkdjian({ glass: "#ffffff", liquid: "#d9822b", label: "#d9b04e", edge: GOLD.shade, ink: "#4a2a12" }) },
   "le-labo-santal-33-edp": { sure: false, note: "Clear lab bottle, typed label and silver accents are known; the exact cap could not be confirmed.",
     draw: () => leLabo("#ecc983", [43, 15], [40, 32]) },
   "le-labo-another-13-edp": { sure: false, note: "As Santal 33: the exact cap could not be confirmed.",
@@ -208,11 +226,11 @@ export const nicheA: Drawings = {
     draw: () => diptyque("#f3ead0", shape("M0 -146L6 -134C14 -131 23 -130 30 -132C27 -126 23 -124 18 -124H-18C-23 -124 -27 -126 -30 -132C-23 -130 -14 -131 -6 -134Z", INK)
       + [-17, -6, 6, 17].map((x) => rect(x - 1.5, -125, 3, 20, INK)).join("") + rect(-24, -108, 48, 3.5, INK) + scattered(-93)
       + lapping(-74) + lapping(-65) + lapping(-56) + shape("M-16 -66C-8 -60 10 -60 18 -68L12 -57H-10Z", INK) + line("M2 -62V-77", INK, 2) + rect(-44, -50, 88, 14, INK)) },
-  "parfums-de-marly-layton-edp": { sure: true, note: "Two plain crests stand in for the house's horses.", draw: () => marlyMen("#1b3a7c", STEEL) },
-  "parfums-de-marly-delina-edp": { sure: true, draw: () => marlyWomen("#f3a9bd", "#d9527f", "#fbd9e2", "#a83e62") },
-  "parfums-de-marly-herod-edp": { sure: false, note: "The house bottle is right; the brown color is from memory.", draw: () => marlyMen("#5a2d20", GOLD) },
-  "parfums-de-marly-percival-edp": { sure: false, note: "The house calls it royal blue; the exact shade is a guess.", draw: () => marlyMen("#4c86d6", STEEL) },
-  "parfums-de-marly-valaya-edp": { sure: true, draw: () => marlyWomen("#f8f3ec", "#d3bfa6", "#ffffff", "#8b7f86") },
+  "parfums-de-marly-layton-edp": { sure: true, draw: () => marlyMen("#22365a", STEEL) },
+  "parfums-de-marly-delina-edp": { sure: false, note: "Drawn in the shape seen on Valaya. The pink and the tassels are from memory.", draw: () => marlyWomen("#f3a9bd", "#d9527f", "#fbd9e2", "#a83e62") },
+  "parfums-de-marly-herod-edp": { sure: true, draw: () => marlyMen("#4d413c", paint("#5a4b45")) },
+  "parfums-de-marly-percival-edp": { sure: true, draw: () => marlyMen("#27468f", STEEL) },
+  "parfums-de-marly-valaya-edp": { sure: true, draw: () => marlyWomen("#f6f7f6", "#e9eaec", "#ffffff", "#c3c7cd") },
   "initio-oud-for-greatness-edp": { sure: false, note: "The black block and gold emblem are confirmed; the cap is a guess.",
     draw: () => ({
       body: mirrored([[62, -188, 5], [62, 0, 5]]), half: 62, top: -188, glass: "#1b1620",

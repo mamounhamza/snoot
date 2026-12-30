@@ -36,7 +36,7 @@ export function Podium({ entries, base, children }: { entries: readonly PodiumEn
           <Link href={`${base}/${first.slug}`} prefetch={false}
             className="tile flex flex-col px-4 pt-6 focus-visible:-outline-offset-4 md:px-8 lg:flex-row lg:items-end lg:justify-between lg:gap-4 lg:pl-[max(2rem,calc(50vw-34rem))] lg:pr-4">
             <span className="block min-w-0 lg:pb-10">
-              <Score score={first.score} rank={1} size="text-[clamp(7.5rem,38vw,10rem)] lg:text-[clamp(5.5rem,11.5vw,11rem)]" />
+              <Score score={first.score} rank={1} size="text-[clamp(7.5rem,38vw,10rem)] lg:text-[clamp(5.5rem,9.5vw,10rem)]" />
               <span className="mt-3 block"><ScentName scent={first} size="font-display text-4xl lg:text-5xl" onColor /></span>
             </span>
             <span className="stage rise -mt-6 block self-end lg:mt-0 lg:flex-none">
@@ -69,7 +69,7 @@ function Score({ score, rank, size }: { score: number; rank: number; size: strin
   return (
     <>
       <span className="block font-semibold">Number {rank}</span>
-      <span className={`block font-display leading-[0.9] ${size}`}><span className="sr-only">Score </span>{formatScore(score)}</span>
+      <span className={`block whitespace-nowrap font-display leading-[0.9] ${size}`}><span className="sr-only">Score </span>{formatScore(score)}</span>
     </>
   );
 }

@@ -3,7 +3,7 @@ import { CLOSENESS, type Closeness, type Priced } from "./dupes";
 import type { Concentration, Family, Segment } from "./labels";
 import { allNotes, type NotePyramid } from "./notes";
 import { explain, isEmptyWish, recommend, signatureNotes, type Candidate } from "./recommend";
-import { comparesTo, namedScent, readWish, withoutName, housesIn, type Houses } from "./wish";
+import { comparesTo, namedScent, readWish, withoutName, housesIn, type Houses, refusesScent } from "./wish";
 
 /**
  * Nez is the guide you can talk to. With a Claude key the words go to Claude; without one,
@@ -118,6 +118,9 @@ const bottleName = ({ brand, name }: { brand: string; name: string }) => `${bran
 const HELLO = /^(?:hi|hiya|hello|hey|yo|good (?:morning|afternoon|evening))(?: there| nez)?$/;
 const THANKS = /^(?:ok |okay |cool |perfect |great |amazing |awesome )?(?:thanks|thank you|thx|ty)(?: so much| a lot| nez)?$/;
 const WHO_FOR = /\bfor (?:a )?(?:men|women|man|woman|guys?|girls?|males?|females?|him|her)\b/i;
+const GIFT = /\bfor (?:my |a |the )?(?:mom|mum|mother|dad|father|wife|husband|girlfriend|boyfriend|gf|bf|partner|fianc[eé]e?|sister|brother|daughter|son|friend|best friend|boss|someone)\b/i;
+const SURPRISE = /\b(?:surprise me|(?:the )?best (?:perfumes?|fragrances?|scents?|colognes?)|anything|whatever|you (?:pick|choose|decide))\b/i;
+const ALLERGY = /\ballerg/i;
 const WHO_FOR_REPLY = "We don’t sort scents by men’s or women’s.";
 
 /** What was said about houses so far. The last word on a house counts, and the house of a perfume they compare to isn't a wish. */
@@ -136,11 +139,24 @@ export function basicAnswer({ said, before }: AskInput, everything: readonly Nez
   const plain = said.toLowerCase().replace(/[^a-z]+/g, " ").trim();
   if (HELLO.test(plain)) return { reply: "Hi. Give me a note, a mood or a budget, and I’ll find you a bottle.", picks: [] };
   if (THANKS.test(plain)) return { reply: "Anytime. If one isn’t quite right, tell me what to change.", picks: [] };
-  const suggested = new Set(before.flatMap((turn) => turn.picks));
   // A follow-up like "cheaper" only makes sense together with what came before it.
-  const talk = [...before.map((turn) => turn.said), said];
+  const everyWord = [...before.map((turn) => turn.said), said];
   // The last name said counts, so "less sweet" after "like Baccarat Rouge" is still about Baccarat Rouge.
-  const mentioned = talk.reduce<NezScent | null>((last, words) => namedScent(words, everything) ?? last, null);
+  let mentioned: NezScent | null = null;
+  const disliked: NezScent[] = [];
+  const talk = everyWord.map((words) => {
+    const scent = namedScent(words, everything);
+    if (!scent) return words;
+    if (!refusesScent(words, scent)) { mentioned = scent; return words; }
+    if (mentioned && bottleName(mentioned) === bottleName(scent)) mentioned = null;
+    disliked.push(scent);
+    return withoutName(words, scent);
+  });
+  return answerTo(talk, mentioned, disliked, { said, before }, everything);
+}
+
+function answerTo(talk: string[], mentioned: NezScent | null, disliked: NezScent[], { said, before }: AskInput, everything: readonly NezScent[]): Pick<NezAnswer, "reply" | "picks"> {
+  const suggested = new Set(before.flatMap((turn) => turn.picks));
   const rest = mentioned && readWish(talk.map((words) => withoutName(words, mentioned)).join(". "));
   // Words about notes are clearer than a name: "coffee in Paris" isn't about the perfume called Paris.
   const named = mentioned && (rest!.love.length === 0 || talk.some((words) => comparesTo(words, mentioned))) ? mentioned : null;
@@ -149,7 +165,8 @@ export function basicAnswer({ said, before }: AskInput, everything: readonly Nez
   const { only, never } = housesSaid(talk, named, everything);
   const scents = only.length + never.length === 0 ? everything : everything.filter(({ brand }) => (only.length === 0 || only.includes(brand)) && !never.includes(brand));
 
-  if (/\bcheaper\b(?! than \$?\d)/i.test(said)) {
+  const cheaper = /\bcheaper\b(?! than \$?\d)/i.test(said);
+  if (cheaper) {
     const shown = everything.flatMap(({ slug, priceUsd }) => (suggested.has(slug) && priceUsd !== null ? [priceUsd] : []));
     if (shown.length > 0) wish.maxPrice = Math.min(...shown) - 1;
     else if (named?.priceUsd && !/\d/.test(withoutName(said, named))) wish.maxPrice = named.priceUsd - 1;
@@ -159,7 +176,10 @@ export function basicAnswer({ said, before }: AskInput, everything: readonly Nez
   if (isEmptyWish(wanted) && only.length === 0) {
     if (LASTING.test(said)) return { reply: "I can’t say how long a scent lasts, because our list doesn’t record it. Give me a note, a mood or a price and I’ll start there.", picks: [] };
     if (WHO_FOR.test(said)) return { reply: `${WHO_FOR_REPLY} Tell me a note, a mood or a scent they already love, and I’ll start there.`, picks: [] };
-    return { reply: "I didn’t catch a note, a mood, a season or a price in that. Try something like “smoky vanilla for winter, under $60”.", picks: [] };
+    if (disliked.length > 0) return { reply: `No ${disliked[disliked.length - 1].name}, got it. What do you want instead? A note, a mood or a price is enough.`, picks: [] };
+    if (GIFT.test(said)) return { reply: "Tell me one thing they like: a note, a mood or a scent they already wear.", picks: [] };
+    if (SURPRISE.test(said)) return { reply: "Happy to. Sweet, fresh, woody or smoky?", picks: [] };
+    return { reply: "I didn’t get that one. Give me a note, a mood, a season or a price, like “smoky vanilla for winter, under $60”.", picks: [] };
   }
 
   const bySlug = new Map(scents.map((scent) => [scent.slug, scent]));
@@ -170,7 +190,9 @@ export function basicAnswer({ said, before }: AskInput, everything: readonly Nez
   // What people already compare it to comes first, as long as it keeps to the rules and to what else was asked.
   const compared = named ? CLOSENESS.flatMap((closeness) => named.like.filter((pair) => pair.closeness === closeness).map(({ slug }) => slug)) : [];
   const closeness = new Map(named?.like.map((pair) => [pair.slug, pair.closeness]));
-  const known = compared.flatMap((slug) => matches.filter((match) => match.slug === slug));
+  // Known dupes stay even when their listed notes differ. Someone has smelled both, and a note list can't.
+  const allowed = compared.length === 0 ? [] : recommend(scents, { ...wanted, love: wish.love, season: null });
+  const known = compared.flatMap((slug) => matches.find((match) => match.slug === slug) ?? allowed.find((match) => match.slug === slug) ?? []);
 
   const compare = (slug: string) => `${COMPARED[closeness.get(slug)!]} ${named!.name}.`;
   // Some known dupes have no notes on file. They still fit when nothing was asked that only notes could answer.
@@ -181,7 +203,10 @@ export function basicAnswer({ said, before }: AskInput, everything: readonly Nez
   const picks: NezPick[] = [];
   // One strength of a perfume is enough, and never another strength of the one they named.
   const seen = new Set(named ? [bottleName(named)] : []);
-  for (const match of known) reasons.set(match.slug, `${compare(match.slug)} ${explain(match, wanted, bySlug.get(match.slug)!.seasons)}`);
+  for (const match of known) {
+    const overlaps = all.some(({ slug }) => slug === match.slug);
+    reasons.set(match.slug, `${compare(match.slug)} ${overlaps ? explain(match, wanted, bySlug.get(match.slug)!.seasons) : "Their listed notes don’t overlap much, though."}`);
+  }
   const ordered = [...compared.filter((slug) => reasons.has(slug)), ...matches.map(({ slug }) => slug)];
   for (const slug of ordered) {
     const scent = bySlug.get(slug)!;
@@ -190,11 +215,16 @@ export function basicAnswer({ said, before }: AskInput, everything: readonly Nez
     seen.add(bottleName(scent));
     picks.push(toPick(scent, reasons.get(slug) ?? explain(matches.find((match) => match.slug === slug)!, wanted, scent.seasons)));
   }
+  if (picks.length === 0 && cheaper) return { reply: "Those are already about the cheapest I have a price for. Want a different note instead?", picks };
   if (picks.length === 0) return { reply: "Nothing in here fits all of that. Give up one thing and ask me again.", picks };
-  const honest = WHO_FOR.test(said) ? `${WHO_FOR_REPLY} ` : "";
+  const honest = [
+    ALLERGY.test(said) && "I only know the listed notes, so check the ingredients on the box first.",
+    WHO_FOR.test(said) && WHO_FOR_REPLY,
+    /[£€]/.test(said) && "My prices are in dollars.",
+  ].filter(Boolean).map((line) => `${line} `).join("");
   if (isEmptyWish(wanted)) return { reply: `${honest}Here’s a start from ${only.join(" and ")}. Add a note or a season and I’ll narrow it down.`, picks };
   if (!named) return { reply: `${honest}Going by their notes, start with these.`, picks };
-  return { reply: honest + (reasons.has(picks[0].slug) ? `If you like ${named.name}, start with these.` : `These share the most telling notes of ${named.name}.`), picks };
+  return { reply: honest + (reasons.has(picks[0].slug) ? `If you like ${named.name}, start with these.` : `These have the most in common with ${named.name}, going by their notes.`), picks };
 }
 
 export const hasNotes = (scent: { notes: NotePyramid }) => allNotes(scent.notes).length > 0;

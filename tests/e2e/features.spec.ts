@@ -37,11 +37,11 @@ test("undo, resume after closing, ties and re-ranking", async ({ page }) => {
   await expect(page.getByTestId("new-score")).toHaveText("6.9");
 });
 
-test("details, want to try, and removal", async ({ page }) => {
+test("details, wishlist, and removal", async ({ page }) => {
   await signUp(page);
   await page.goto("/rank/creed-aventus-edp");
-  await page.getByRole("button", { name: "Want to try" }).click();
-  await expect(page).toHaveURL(/show=want/);
+  await page.getByRole("button", { name: "Wishlist" }).click();
+  await expect(page).toHaveURL(/\/wishlist$/);
   await page.getByRole("link", { name: "I tried Aventus" }).click();
   await page.getByRole("button", { name: "Decant" }).click();
   await page.getByRole("button", { name: "Loved it" }).click();

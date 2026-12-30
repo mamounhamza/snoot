@@ -269,10 +269,10 @@ function Finished({ done: { added, missing }, heading }: { done: Done; heading: 
       <div className="overflow-hidden bg-[#8fd6a4]">
         <div className={`${inside} pt-10 md:pt-16`}>
           <h1 ref={heading} tabIndex={-1} className="text-6xl outline-none md:text-8xl">{added.length === 0 ? "You had them all" : `${added.length} added`}</h1>
-          <p className="mt-4 text-lg">{first ? "On your shelf, not ranked yet. Start with the first one." : added.length > 0 ? "Waiting on your want list." : "Nothing changed."}</p>
+          <p className="mt-4 text-lg">{first ? "On your shelf, not ranked yet. Start with the first one." : added.length > 0 ? "Waiting on your wishlist." : "Nothing changed."}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {first && <Link href={`/rank/${first.slug}`} className="btn btn-main">Rank the first one</Link>}
-            <Link href={!first && added.length > 0 ? "/collection?show=want" : "/collection"} className="btn btn-line">See my collection</Link>
+            <Link href={!first && added.length > 0 ? "/wishlist" : "/collection"} className="btn btn-line">See my collection</Link>
           </div>
           <div aria-hidden="true" className="mt-10 flex h-40 items-end gap-4 md:h-56">
             {added.slice(0, 10).map(({ scent }) => <Bottle key={scent.slug} slug={scent.slug} height={220} className="h-full w-auto flex-none" />)}

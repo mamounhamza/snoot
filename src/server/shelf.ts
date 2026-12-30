@@ -9,7 +9,7 @@ import { listFragrances } from "./fragrances";
 import type { Db } from "./lists";
 import { listWears } from "./wears";
 
-/** The owner's own collection page: every entry with its notes and last wear, and the facts for the want list. */
+/** The owner's own collection page: every entry with its notes and last wear, and the facts for the wishlist. */
 export async function loadShelf(db: Db, userId: string): Promise<{ entries: ShelfEntry[]; wants: WantRow[] }> {
   const [collection, wears, catalog] = await Promise.all([listCollection(db, userId), listWears(db, userId), listFragrances(db, userId)]);
   const scents = new Map(catalog.map((scent) => [scent.slug, scent]));

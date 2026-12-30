@@ -11,6 +11,7 @@ import { PRICES_CHECKED } from "@/domain/price";
 import { listDupes, type DupePair } from "@/server/dupes";
 import { listFragrances, type Fragrance } from "@/server/fragrances";
 import { toScent } from "@/server/scent";
+import { groupBy } from "@/domain/groupBy";
 
 const title = "Fragrance dupes";
 const description = "Type an expensive fragrance and see the Middle Eastern bottles people compare it to, with prices and shared notes.";
@@ -30,7 +31,7 @@ const toPosterScent = ({ slug, name, brand, priceUsd, sizeMl }: Fragrance): Post
 
 /** One poster per original. The pairs arrive closest first, but one with both prices says more. */
 function toPosters(pairs: DupePair[]): Poster[] {
-  const byOriginal = Map.groupBy(pairs, (pair) => pair.original.slug);
+  const byOriginal = groupBy(pairs, (pair) => pair.original.slug);
   const place = (slug: string) => (START_WITH.includes(slug) ? START_WITH.indexOf(slug) : START_WITH.length);
   return [...byOriginal.values()]
     .map((known) => {
@@ -49,8 +50,12 @@ export default async function DupesPage() {
 
   const originals = new Set(pairs.map((pair) => pair.original.slug));
   const copies = new Set(pairs.map((pair) => pair.dupe.slug));
-  const answerFor = (slug: string) => (originals.has(slug) ? "Has a dupe" : copies.has(slug) ? "Is a dupe" : "No known dupe");
-  const scents = all.map((scent) => ({ ...toScent(scent), answer: answerFor(scent.slug) }));
+  const namesWithDupe = new Set(pairs.map(({ original }) => `${original.brand} ${original.name}`));
+  const answerFor = ({ slug, brand, name }: Fragrance) => (originals.has(slug) ? "Has a dupe" : copies.has(slug) ? "Is a dupe"
+    : namesWithDupe.has(`${brand} ${name}`) ? "Dupe for another strength" : "No known dupe");
+  // Among equal matches the search keeps this order, and people here want the ones with a dupe.
+  const scents = [...all].sort((a, b) => Number(originals.has(b.slug)) - Number(originals.has(a.slug)))
+    .map((scent) => ({ ...toScent(scent), answer: answerFor(scent) }));
   const fields = hero ? fieldPair(hero.original.slug, hero.dupe.slug) : [undefined, undefined];
 
   return (

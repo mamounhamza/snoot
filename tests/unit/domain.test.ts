@@ -6,7 +6,7 @@ import { compareLists, type PublicEntry } from "@/domain/compareLists";
 import { toCsv } from "@/domain/csv";
 import { buildDeck, matchupResult, matchupSlug, parseMatchupSlug, slugify, sortPair } from "@/domain/matchup";
 import { scoreAt } from "@/domain/ranking";
-import { editDistance, searchFragrances } from "@/domain/search";
+import { editDistance, searchFragrances, withoutDupeWords } from "@/domain/search";
 import { TASTE_MINIMUM, tasteNotes, tasteProfile } from "@/domain/taste";
 import type { Note } from "@/domain/notes";
 import { monthGrid, mostWorn, suggestWear } from "@/domain/wear";
@@ -146,13 +146,36 @@ describe("csv", () => {
   });
 });
 
+describe("finding a house or a dupe by what people type", () => {
+  const first = (query: string) => searchFragrances(catalog, query)[0];
+  it("knows Velixir by its usual misspellings", () => {
+    for (const typed of ["velixir", "vlixer", "Vlixir", "velixer"]) expect(first(typed)?.brand, typed).toBe("Velixir");
+    expect(first("vlixer icarus")?.slug).toBe("velixir-icarus-edp");
+  });
+  it("reads blu de chanel", () => expect(first("blu de chanel")?.name).toContain("Bleu de Chanel"));
+  it("drops the words around a dupe question", () => {
+    for (const typed of ["dupe for aventus", "aventus dupe", "smells like Aventus", "cheap alternative to aventus"]) expect(withoutDupeWords(typed), typed).toBe("aventus");
+  });
+});
+
+describe("matchup deck", () => {
+  it("doesn't ask about a pair whose reactions already settle it", () => {
+    const loved = entry("a", { rank: 1, reaction: "loved" });
+    const fine = entry("b", { rank: 2, reaction: "fine" });
+    const lovedToo = entry("c", { rank: 3, reaction: "loved" });
+    expect(buildDeck([loved, fine, lovedToo], new Set()).map((pair) => pair.map(({ fragranceId }) => fragranceId))).toEqual([["a", "c"]]);
+  });
+});
+
 describe("bottles", () => {
   it("draws the same bottle every time and different ones across the catalog", () => {
     expect(bottleSvg("dior-sauvage-edt")).toBe(bottleSvg("dior-sauvage-edt"));
     const drawings = new Set(catalog.map((item) => bottleSvg(item.slug)));
     expect(drawings.size).toBe(catalog.length);
-    // The encoded bytes of a photo can spell "NaN" by chance. Everything around them is still checked.
-    for (const drawing of drawings) expect(drawing.replace(/data:image\/webp;base64,[A-Za-z0-9+/=]+/, "")).not.toMatch(/NaN|undefined/);
+    for (const drawing of drawings) expect(drawing).not.toMatch(/NaN|undefined/);
+  });
+  it("are all drawings, with no photo anywhere", () => {
+    for (const { slug } of catalog) expect(bottleSvg(slug), slug).not.toMatch(/<image|data:image|href=/);
   });
 });
 

@@ -7,6 +7,8 @@ import { rmSync } from "node:fs";
 import { DEMO_ID_PREFIX } from "@/config/demo";
 
 process.env.DATABASE_DIR = "data/demo";
+// Always the local folder, even when a database server is set up.
+process.env.DATABASE_URL = "";
 rmSync("data/demo", { recursive: true, force: true });
 
 const { closeDb, getClient, getDb } = await import("@/db/client");
@@ -34,5 +36,7 @@ for (let person = 0; person < 26; person++) {
     await voteOnMatchup(db, id, first, second);
   }
 }
+const { addDemoFriends } = await import("./demo-friends");
+await addDemoFriends(db);
 await closeDb();
-console.log("Made-up demo data is ready in data/demo.");
+console.log("Made-up demo data is ready in data/demo. Follow demo-robin, demo-noor or demo-theo to see the friends pages.");

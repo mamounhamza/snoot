@@ -10,7 +10,7 @@ export function Footer({ aboveTabs }: { aboveTabs: boolean }) {
         <div>
           <p className="font-display text-5xl leading-none">{app.name}</p>
           <p className="mt-4 max-w-md text-sm text-line">
-            Prices were looked up in {PRICES_CHECKED}. Many note lists haven’t been checked against a listing yet, and each scent’s page says which. Check before you buy.
+            Prices are from {PRICES_CHECKED}. Notes can be wrong, so check before you buy. The bottles are our own drawings.
             {" "}{app.name} isn’t connected to any brand shown here.
           </p>
         </div>
@@ -21,7 +21,7 @@ export function Footer({ aboveTabs }: { aboveTabs: boolean }) {
           <Link href="/fragrances" className="link">All fragrances</Link>
           <Link href="/houses" className="link">Houses</Link>
           <Link href="/matchups" className="link">Matchups</Link>
-          <Link href="/credits" className="link">Photo credits</Link>
+          <Link href="/privacy" className="link">Privacy</Link>
         </nav>
       </div>
     </footer>

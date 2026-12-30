@@ -5,6 +5,7 @@ import { setLabel } from "@/server/collection";
 import { publishProfile } from "@/server/profiles";
 import { answerRanking, startRanking } from "@/server/ranking";
 import { logWear } from "@/server/wears";
+import { befriendDemoPeople } from "./demo-friends";
 
 export const DEMO_LOGIN = { email: "looker@demo.invalid", password: "a long demo password" };
 
@@ -29,4 +30,5 @@ export async function addDemoShelf() {
   const day = (ago: number) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
   for (const [ago, slug] of [[0, 1], [1, 0], [2, 3], [4, 1], [5, 5], [8, 2], [9, 1], [12, 4]]) await logWear(db, user.id, shelf[slug][0], day(ago), day(ago));
   await publishProfile(db, user.id, "mina");
+  await befriendDemoPeople(db, user.id, "mina", "guerlain-shalimar-edp");
 }

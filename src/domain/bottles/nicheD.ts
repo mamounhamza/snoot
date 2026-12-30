@@ -1,9 +1,9 @@
 import {
   BLACK, box, circle, type Drawings, GOLD, INK, line, type Material, mirrored, mix, oval, paint, PAPER, place,
-  polygon, type Portrait, print, rect, ribs, shape, solid, STEEL,
+  polygon, type Portrait, print, rect, shape, solid, STEEL,
 } from "./kit";
 import { kurkdjian, leLabo, marlyMen, marlyWomen, nicheA, vuitton } from "./nicheA";
-import { nicheB } from "./nicheB";
+import { mancera, nicheB, xerjoff } from "./nicheB";
 
 /** Scents that share one house bottle. With a note, the whole group is marked as partly guessed. */
 const family = <Facts>(house: string, note: string | null, draw: (facts: Facts) => Portrait, scents: Record<string, Facts>): Drawings =>
@@ -24,7 +24,7 @@ const both = (piece: string) => piece + `<g transform="scale(-1 1)">${piece}</g>
 interface Kurkdjian { juice: string; silver?: boolean; label?: string; ink?: string }
 
 function paris({ juice, silver, label = silver ? "#d5d8dd" : "#e9bd5c", ink = silver ? "#4d5362" : "#4a2a12" }: Kurkdjian): Portrait {
-  const drawn = kurkdjian({ glass: "#ffffff", liquid: juice, label, edge: silver ? STEEL.shade : GOLD.shade, ink });
+  const drawn = kurkdjian({ glass: "#ffffff", liquid: juice, label, edge: silver ? STEEL.shade : GOLD.shade, ink, cap: silver ? GOLD : undefined });
   return silver ? recolor(drawn, metalSwap(GOLD, STEEL)) : drawn;
 }
 
@@ -145,23 +145,24 @@ function roja(steps: readonly string[]): Portrait {
   return steps.length > 1 ? drawn : { ...drawn, front: recolor(drawn, { [GOLD.base]: GOLD.shade, [GOLD.lit]: "#5e360a" }).front };
 }
 
-const mancera = (color: string) => recolor(nicheB["mancera-cedrat-boise-edp"].draw(), {
-  "#b98a3e": color, [mix("#b98a3e", INK, 0.28)]: mix(color, INK, 0.35), "#3a230a": parseInt(color.slice(3, 5), 16) > 130 ? "#3a230a" : "#f0cd7c",
-});
+/** The house cylinder in colored lacquer, printed straight on. */
+const lacquered = (color: string) => mancera({ glass: color, label: color, ink: parseInt(color.slice(3, 5), 16) > 130 ? "#3a230a" : "#f0cd7c" });
 
-/** The Casamorati flacon: cut shoulders, a gilt oval label and a fluted round stopper. */
-function casamorati(color: string): Portrait {
+/** The Casamorati flacon: puffed shoulders like a sleeve, a tapering body on a foot, a slanted gold cap, a crest and a tassel. */
+function casamorati(color: string, crest: string, tassel = color): Portrait {
   const { lit, shade } = paint(color);
+  const silk = paint(tassel);
+  const shield = (g: number) => polygon([[-29 + g, -86 + g, 3], [-14, -84 + g, 4], [0, -92 + g, 3], [14, -84 + g, 4], [29 - g, -86 + g, 3], [27 - g, -42, 14], [0, -22 - g, 5], [-27 + g, -42, 14]]);
   return {
-    body: mirrored([[25, -182, 3], [28, -172, 5], [60, -150, 5], [66, -128, 5], [58, -10, 5], [62, 0, 4]]), half: 65, top: -182, glass: color,
-    behind: solid(box(20, -196, -177, 1), GOLD, 20),
-    front: both(shape(polygon([[28, -172, 0], [66, -148, 0], [66, -128, 0], [42, -142, 0]]), lit, 0.6) + line("M42 -142L38 -12", shade, 2.5, 0.6)
-        + shape(polygon([[44, -20, 0], [58, -34, 0], [58, -12, 0], [44, -12, 0]]), lit, 0.35)) + line("M-42 -142H42", lit, 2.5, 0.8)
-      + shape(oval(0, -84, 34, 45), GOLD.shade) + shape(oval(-1, -85, 32, 43), GOLD.base) + shape(oval(-1, -85, 26, 37), PAPER)
-      + shape(polygon([[-1, -114, 1], [7, -105, 1], [-1, -96, 1], [-9, -105, 1]]), GOLD.base) + print(-89, [19, 13, 16], INK, 5, 5, -1) + rect(-62, -8, 124, 3, GOLD.base),
-    over: solid(circle(0, -225, 30), GOLD, 30) + [-18, -9, 0, 9, 18].map((x) => line(`M${x * 0.45} -253Q${x * 1.6} -225 ${x * 0.45} -197`, GOLD.shade, 2, 0.7)).join("")
-      + shape(oval(0, -254, 9, 5), GOLD.lit) + solid(box(27, -203, -191, 3), GOLD, 27) + ribs(27, -201, -193, 10, GOLD.shade, 0.6),
-    shine: "M-52 -122V-84",
+    body: "M-19 -184H19L24 -174C40 -176 54 -178 64 -172C78 -164 76 -142 60 -140L56 -132L43 -20L52 -10V-4Q52 0 48 0H-48Q-52 0 -52 -4V-10L-43 -20L-56 -132L-60 -140C-76 -142 -78 -164 -64 -172C-54 -178 -40 -176 -24 -174Z",
+    half: 68, top: -184, glass: color,
+    behind: solid(box(18, -196, -180, 1), GOLD, 18),
+    front: line("M-60 -141Q0 -128 60 -141", shade, 3) + line("M-58 -137Q0 -124 58 -137", lit, 1.5, 0.7) + line("M-50 -20H50", shade, 2.5) + [-40, -24, -8, 8, 24, 40].map((x) => place(rect(-5, -4, 10, 8, lit, 0.75), x, -154 + x * x * 0.003, x * 0.3)).join("")
+      + line(circle(0, -112, 14), lit, 1.8, 0.7) + shape(shield(0), "#e9e4dc") + shape(shield(3), crest) + shape("M-22 -70C-8 -84 10 -80 22 -72C16 -58 2 -66 -6 -54C-14 -52 -20 -58 -22 -70Z", GOLD.base) + print(-44, [15, 9], GOLD.lit, 4, 4),
+    over: solid(polygon([[-15, -264, 2], [23, -236, 3], [17, -190, 1], [-17, -190, 1], [-23, -236, 3]]), GOLD, 22) + line("M-22 -236H23", GOLD.shade, 1.5, 0.7) + solid(box(21, -193, -183, 3), GOLD, 21)
+      + line("M-18 -186C-34 -186 -44 -170 -45 -136", silk.shade, 4) + rect(-52, -138, 14, 5, GOLD.base) + shape(polygon([[-52, -133, 0], [-38, -133, 0], [-34, -52, 3], [-57, -52, 3]]), silk.shade)
+      + shape(polygon([[-52, -133, 0], [-44, -133, 0], [-44, -52, 1], [-57, -52, 3]]), silk.base) + line("M-48 -130L-51 -54", silk.lit, 1.3, 0.7),
+    shine: false,
   };
 }
 
@@ -218,11 +219,11 @@ export const nicheD: Drawings = {
   }),
 
   ...family("parfums-de-marly", MARLY, ([color, metal]: readonly [string, Material]) => marlyMen(color, metal), {
-    "althair-edp": ["#a98a6a", STEEL], "carlisle-edp": ["#43202c", GOLD], "castley-edp": ["#1f5a66", STEEL], "galloway-edp": ["#dfe3ea", STEEL],
-    "greenley-edp": ["#2f6b4a", STEEL], "kalan-edp": ["#b8352a", STEEL], "layton-exclusif-edp": ["#16203f", GOLD], "pegasus-edp": ["#f1ece2", STEEL],
-    "perseus-edp": ["#c98a4a", STEEL], "sedley-edp": ["#a9cfd6", STEEL],
+    "althair-edp": ["#a98a6a", STEEL], "carlisle-edp": ["#43202c", GOLD], "castley-edp": ["#1f5a66", STEEL], "galloway-edp": ["#e6e4de", STEEL],
+    "greenley-edp": ["#2f6b4a", STEEL], "kalan-edp": ["#b8352a", STEEL], "perseus-edp": ["#c98a4a", STEEL], "sedley-edp": ["#a9cfd6", STEEL],
   }),
-  ...family("parfums-de-marly", null, ([color, tassel, frame, ink]: readonly [string, string, string, string]) => marlyWomen(color, tassel, frame, ink), {
+  ...family("parfums-de-marly", null, ([color, metal]: readonly [string, Material]) => marlyMen(color, metal), { "pegasus-edp": ["#c9cacc", STEEL], "layton-exclusif-edp": ["#263a63", STEEL] }),
+  ...family("parfums-de-marly", "Drawn in the shape seen on Valaya. The colors are from memory.", ([color, tassel, frame, ink]: readonly [string, string, string, string]) => marlyWomen(color, tassel, frame, ink), {
     "delina-exclusif-edp": ["#dc7f9b", "#a92f5c", "#f6c3d1", "#6f1f3e"], "delina-la-rosee-edp": ["#f8d9df", "#eaa3b6", "#ffffff", "#b0607a"],
   }),
   ...family("parfums-de-marly", MARLY, ([color, tassel]: readonly [string, string]) => marlyWomen(color, tassel, mix(color, "#ffffff", 0.6), mix(tassel, INK, 0.4)), {
@@ -259,16 +260,14 @@ export const nicheD: Drawings = {
     "enigma-pour-homme-parfum": ["#a5673a", "#8a4d29", "#6d381d", "#512614", "#38180d"], "amber-aoud-parfum": ["#e6ad55"], "oligarch-parfum": ["#6b7fa0", "#4f6286", "#384a6e", "#253556", "#182440"],
   }),
 
-  ...family("mancera", "The tall house bottle is right; the exact shade is from memory.", mancera, { "black-gold-edp": "#241f22", "red-tobacco-edp": "#9c1f25", "roses-vanille-edp": "#eab3c0" }),
+  ...family("mancera", "The tall house bottle is right; the exact shade is from memory.", lacquered, { "black-gold-edp": "#241f22", "red-tobacco-edp": "#9c1f25", "roses-vanille-edp": "#eab3c0" }),
 
-  ...family("xerjoff", "A vintage flacon with a gilt label is right; its color and the stopper are from memory.", casamorati, {
-    "casamorati-bouquet-ideale-edp": "#7c2a34", "casamorati-dama-bianca-edp": "#f3eee4", "casamorati-dolce-amalfi-edp": "#5fb3a8",
-    "casamorati-la-tosca-edp": "#d98a9c", "casamorati-lira-edp": "#d9803c", "casamorati-mefisto-edp": "#2f4f8f",
+  "xerjoff-casamorati-mefisto-edp": { sure: true, note: "Deep blue glass, blue tassel and a many-colored crest.", draw: () => casamorati("#1f35b0", "#c23a2c", "#23528c") },
+  ...family("xerjoff", "The Casamorati bottle is right; its color is from memory.", (color: string) => casamorati(color, "#fbf6ea"), {
+    "casamorati-bouquet-ideale-edp": "#7c2a34", "casamorati-dama-bianca-edp": "#f3eee4", "casamorati-dolce-amalfi-edp": "#5fb3a8", "casamorati-la-tosca-edp": "#d98a9c", "casamorati-lira-edp": "#d9803c",
   }),
-  ...family("xerjoff", "A velvet covered bottle in the same line as Erba Pura; its color is from memory.", (velvet: string) => recolor(nicheB["xerjoff-erba-pura-edp"].draw(), { "#f4e8d4": velvet, "#ffffff": mix(velvet, "#ffffff", 0.4) }), {
-    "accento-edp": "#5b3590", "erba-gold-edp": "#d2a84e",
-  }),
-  "xerjoff-renaissance-edp": { sure: false, note: "The same line as Naxos; the blue is from memory.", draw: () => recolor(nicheB["xerjoff-naxos-edp"].draw(), { "#fbf6ea": "#2f6fa5" }) },
+  ...family("xerjoff", "The same bottle as Erba Pura; its color is from memory.", (velvet: string) => xerjoff({ glass: velvet }), { "accento-edp": "#5b3590", "erba-gold-edp": "#d2a84e" }),
+  "xerjoff-renaissance-edp": { sure: false, note: "The same bottle as Naxos; the pale green juice is from memory.", draw: () => xerjoff({ glass: "#fbfdf8", liquid: "#e4ebb4", ink: "#5f7a3a" }) },
 
   ...family("marc-antoine-barrois", "The cube of glass with metallic print is confirmed; the cap and the pattern are guesses.", barrois, {
     "b683-edp": { juice: "#d9a765", tint: GOLD }, "ganymede-edp": { juice: "#efe0ae", tint: STEEL },

@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getDb } from "@/db/client";
-import { parseMatchupSlug } from "@/domain/matchup";
+import { matchupSlug, parseMatchupSlug } from "@/domain/matchup";
 import { findFragrance } from "@/server/fragrances";
 import { PREVIEW_SIZE, previewImage } from "@/server/images";
 
@@ -10,7 +10,10 @@ export const alt = "Two fragrances side by side";
 
 /** No result in the picture, because apps keep old copies long after the votes change. */
 export default async function Image({ params }: { params: Promise<{ pair: string }> }) {
-  const slugs = parseMatchupSlug((await params).pair) ?? notFound();
+  const { pair } = await params;
+  const slugs = parseMatchupSlug(pair) ?? notFound();
+  // One picture per pair, whichever way round it was typed.
+  if (matchupSlug(...slugs) !== pair) permanentRedirect(`/matchups/${matchupSlug(...slugs)}/opengraph-image`);
   const [a, b] = await Promise.all(slugs.map((slug) => findFragrance(getDb(), slug, null)));
   if (!a || !b) notFound();
   return previewImage({ title: `${a.name} or ${b.name}?`, note: "Which do you like more?", bottles: [a.slug, b.slug] });

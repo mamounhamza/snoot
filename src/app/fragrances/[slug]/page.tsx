@@ -8,7 +8,7 @@ import { NoteBands } from "@/components/fragrance/NoteBands";
 import { OnYourShelf } from "@/components/fragrance/OnYourShelf";
 import { ScentTile } from "@/components/fragrance/ScentTile";
 import { hasUncheckedNotes, joinWords } from "@/components/fragrance/words";
-import { PhotoCredit } from "@/components/PhotoCredit";
+import { YoursAndTheirs } from "@/components/friends/YoursAndTheirs";
 import { MatchupRow } from "@/components/MatchupRow";
 import { affiliateLinksFor } from "@/config/affiliates";
 import { getDb } from "@/db/client";
@@ -21,6 +21,8 @@ import { closestOnShelf } from "@/domain/shelf";
 import { listCollection } from "@/server/collection";
 import { listDupes } from "@/server/dupes";
 import { findFragrance, listFragrances } from "@/server/fragrances";
+import { friendScores, listFriends } from "@/server/friends";
+import { listOwnLists } from "@/server/scentLists";
 import { toScent } from "@/server/scent";
 import { currentUser } from "@/server/session";
 import { decidedMatchups } from "@/server/votes";
@@ -47,6 +49,9 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
     listFragrances(getDb(), null),
     listDupes(getDb()),
   ]);
+  const [scores, friends, lists] = user
+    ? await Promise.all([friendScores(getDb(), user.id, fragrance.id), listFriends(getDb(), user.id), listOwnLists(getDb(), user.id)])
+    : [[], [], []];
   const decidedSlugs = new Set(decided.flatMap(({ a, b }) => [a.slug, b.slug]));
   const shops = affiliateLinksFor(fragrance.slug);
 
@@ -88,6 +93,12 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
           ? <Link href={`/collection/${fragrance.slug}`} className="btn btn-main">{LABEL_TEXT[item.label]}, open in your collection</Link>
           : <Link href={user ? `/rank/${fragrance.slug}` : "/try"} className="btn btn-main">{user ? "Add to my collection" : "Start ranking"}</Link>}
       </FragranceHero>
+
+      {user && (
+        <YoursAndTheirs slug={fragrance.slug} name={fragrance.name} scores={scores} friends={friends}
+          wishlist={!item || item.label === "want" ? { wanted: item?.label === "want" } : null}
+          lists={lists.map(({ id, title, scents }) => ({ id, title, on: scents.some(({ slug }) => slug === fragrance.slug) }))} />
+      )}
 
       {showShelf && <OnYourShelf notes={fragrance.notes} {...onShelf} />}
 
@@ -137,7 +148,6 @@ export default async function FragrancePage({ params }: PageProps<"/fragrances/[
               <div key={term} className="flex justify-between gap-6 border-b border-line py-4"><dt className="text-soft">{term}</dt><dd className="text-right font-semibold">{value}</dd></div>
             ))}
           </dl>
-          <PhotoCredit slug={fragrance.slug} />
           {fragrance.needsReview && <p className="mt-3 text-sm text-soft">We’re still checking some of these details.</p>}
         </div>
       </section>

@@ -1,136 +1,174 @@
 import {
-  BLACK, box, circle, clipped, CRYSTAL, type Drawings, GOLD, line, type Material, mirrored, mix, paint, polygon, type Portrait, print, rect, ribs, shape, solid, STEEL, WOOD,
+  BLACK, box, circle, clipped, type Drawings, GOLD, INK, line, type Material, mirrored, mix, n, oval, paint, place, polygon, type Portrait, print, rect, ribs, shape, solid, STEEL,
 } from "./kit";
 
 const NICKEL: Material = { base: "#aeb4c4", lit: "#f4f6fb", shade: "#666c82" };
-const ONYX: Material = { base: "#2c2633", lit: "#7d7488", shade: "#120d17" };
-const BRASS: Material = { base: "#c9973a", lit: "#f8dc94", shade: "#7e5214" };
+export const ONYX: Material = { base: "#2c2633", lit: "#7d7488", shade: "#120d17" };
+export const CHAMPAGNE: Material = { base: "#e3c48c", lit: "#fff0cc", shade: "#a07c42" };
+const CORAL_GOLD: Material = { base: "#e6c19a", lit: "#fff0dc", shade: "#a87c54" };
+
+export const steps = (count: number) => Array.from({ length: count }, (_, i) => i);
 
 /** Flat straight-edged shape from x, y pairs. */
-const cut = (...points: number[]) => points.reduce((path, value, i) => path + (i % 2 ? ` ${value}` : `${i ? "L" : "M"}${value}`), "") + "Z";
+export const cut = (...points: number[]) => points.reduce((path, value, i) => path + (i % 2 ? ` ${value}` : `${i ? "L" : "M"}${value}`), "") + "Z";
 
-/** A small faceted stone. */
-const gem = (x: number, y: number, r: number, stone: Material = CRYSTAL) =>
-  shape(cut(x, y - r, x + r, y, x, y + r, x - r, y), stone.base)
-  + shape(cut(x, y - r, x, y, x - r, y), stone.lit) + shape(cut(x + r, y, x, y + r, x, y), stone.shade);
+/** Flat bands that step from one color to another, for glass that fades. */
+export const fade = (half: number, top: number, bottom: number, from: string, to: string, count = 6) =>
+  steps(count).map((i) => rect(-half, top + ((bottom - top) * i) / count, 2 * half, (bottom - top) / count + 1, mix(from, to, i / (count - 1)))).join("");
 
-/** A round metal plate with a raised rim and a plain shield in place of the house crest. */
-function medal(y: number, r: number, metal: Material, face: string): string {
-  return shape(circle(1.5, y + 3, r), "#120d17", 0.35) + shape(circle(0, y, r), metal.shade) + shape(circle(-1, y - 1, r - 1.5), metal.base)
-    + line(`M${-r * 0.78} ${y + r * 0.2}A${r * 0.82} ${r * 0.82} 0 0 1 ${r * 0.2} ${y - r * 0.78}`, metal.lit, 3)
-    + shape(circle(0, y, r * 0.68), face) + shape(polygon([[-r * 0.34, y - r * 0.38, 1], [r * 0.34, y - r * 0.38, 1], [r * 0.3, y + r * 0.12, 5], [0, y + r * 0.44, 2], [-r * 0.3, y + r * 0.12, 5]]), metal.base)
-    + shape(cut(0, y - r * 0.38, r * 0.32, y - r * 0.38, r * 0.28, y + r * 0.14, 0, y + r * 0.42), metal.shade);
+/** Flowing strokes that suggest script without spelling anything. */
+export const script = (y: number, half: number, color: string, width = 3) =>
+  line(`M${-half} ${y}q${n(half * 0.2)} 9 ${n(half * 0.45)} 0t${n(half * 0.4)} -3q${n(half * 0.1)} 12 ${n(half * 0.45)} 4t${n(half * 0.6)} -9M${n(-half * 0.3)} ${y - 9}h${n(half * 0.25)}`, color, width);
+
+// Armaf Club de Nuit: a flat square slab, a block of a cap with two set studs, and a round medal on one chain.
+interface Club {
+  glass: string; cap: Material; medal: Material; ink: string;
+  /** Juice seen through clear glass. */
+  liquid?: string;
+  /** Drawn on the slab under the medal. */
+  decor?: string;
+  /** Color showing through the gap around a medal hung in a ring. */
+  ring?: string;
+  /** Drawn on the medal, such as a lion. */
+  relief?: string;
+  /** Drawn on the cap. */
+  capFront?: string;
 }
-
-// Armaf Club de Nuit: a mirrored slab cut like shattered glass, a studded cube cap, and a medallion on a chain.
-interface Club { glass: string; shards: readonly string[]; seam: string; cap: Material; stud: Material; metal: Material; face: string; ink: string; clear?: string }
 export function club(c: Club): Portrait {
-  const facets = [
-    cut(-72, -168, -14, -168, -30, -118), cut(-14, -168, 44, -168, 22, -112, -30, -118), cut(44, -168, 72, -168, 72, -104, 22, -112),
-    cut(-72, -168, -30, -118, -72, -78), cut(-72, -78, -30, -118, -18, -66), cut(72, -104, 22, -112, 26, -62), cut(72, -104, 26, -62, 72, -34),
-    cut(-72, -78, -18, -66, -48, 0, -72, 0), cut(-18, -66, 26, -62, 12, 0, -48, 0), cut(26, -62, 72, -34, 72, 0, 12, 0), cut(-30, -118, 22, -112, 26, -62, -18, -66),
-  ];
-  const cap = mirrored([[27, -240, 2], [35, -230, 2], [35, -190, 2], [28, -181, 2]]);
+  const stud = (x: number, y: number) => shape(circle(x + 0.7, y + 0.9, 4.6), INK, 0.35) + shape(circle(x, y, 4.2), "#c3c8d6") + shape(circle(x - 1, y - 1, 2), "#ffffff");
+  const links = steps(7).map((i) => line(oval(0, -186 + i * 10, i % 2 ? 1.4 : 3, 5), i % 2 ? c.medal.shade : c.medal.lit, 1.8)).join("");
   return {
-    body: box(70, -168, 0, 5, 7), half: 70, top: -168, glass: c.glass,
-    ...(c.clear ? { inner: box(61, -159, -16, 3), liquid: c.clear, fill: -146, opacity: 0.92 } : {}),
-    behind: solid(box(19, -184, -164, 1), c.metal, 19) + shape(cap, c.cap.base)
-      + shape(cut(-27, -240, 27, -240, 20, -230, -20, -230), c.cap.lit) + shape(cut(-35, -230, -27, -240, -20, -230, -27, -223, -27, -197, -35, -190), mix(c.cap.base, c.cap.lit, 0.5))
-      + shape(cut(35, -230, 27, -240, 20, -230, 27, -223, 27, -197, 35, -190), c.cap.shade) + shape(cut(-28, -181, 28, -181, 20, -190, -20, -190), c.cap.shade)
-      + [[-19, -222], [19, -222], [-19, -198], [19, -198], [0, -225], [0, -195], [-22, -210], [22, -210]].map(([x, y]) => gem(x, y, 4, c.stud)).join("") + gem(0, -210, 11, CRYSTAL),
-    front: facets.map((path, i) => shape(path, c.shards[i % c.shards.length], c.clear ? 0.5 : 1) + line(path, c.seam, 1.5, 0.7)).join("")
-      + rect(-70, -9, 140, 9, mix(c.glass, "#120d17", 0.35), 0.7) + rect(-66, -10, 132, 2, "#ffffff", 0.5) + print(-40, [36, 22], c.ink, 5, 5),
-    over: line("M-17 -170L-12 -128L0 -114L12 -128L17 -170", c.metal.shade, 3.5) + line("M-17 -171L-12 -129L0 -115L12 -129L17 -171", c.metal.lit, 2)
-      + shape(circle(0, -115, 4), c.metal.base) + medal(-87, 27, c.metal, c.face),
-    shine: "M-58 -154V-96",
+    body: box(70, -178, 0, 4, 5), half: 70, top: -178, glass: c.glass,
+    ...(c.liquid ? { inner: box(59, -168, -17, 9), liquid: c.liquid, fill: -160, opacity: 0.9 } : {}),
+    behind: solid(box(22, -196, -174, 1), c.cap, 22) + rect(-22, -188, 44, 2.5, c.cap.shade) + solid(box(39, -254, -194, 2, 2), c.cap, 39) + (c.capFront ?? "")
+      + rect(-39, -254, 78, 2.5, c.cap.lit, 0.8) + stud(-29, -204) + stud(29, -244),
+    front: (c.decor ?? "") + rect(-70, -178, 140, 3, "#ffffff", 0.35) + print(-38, [40, 24], c.ink, 6, 5),
+    over: (c.ring ? shape(circle(0, -92, 34), c.medal.shade) + shape(circle(-0.7, -93, 32.5), c.medal.lit) + shape(circle(0, -92, 30), c.ring) : "")
+      + links + shape(circle(1.5, -89, c.ring ? 26 : 30), INK, 0.35) + shape(circle(0, -92, c.ring ? 26 : 30), c.medal.shade) + shape(circle(-0.8, -93, c.ring ? 24.5 : 28.5), c.medal.base)
+      + (c.relief ?? line(`M-20 -87A21 21 0 0 1 4 -113`, c.medal.lit, 3) + print(-95, [15], c.medal.shade, 5) + stud(12, -77)),
+    shine: "M-60 -164V-118",
   };
 }
-export const tones = (base: string, light = "#ffffff", dark = "#120d17") =>
-  [mix(base, light, 0.4), mix(base, light, 0.12), mix(base, dark, 0.22), base, mix(base, dark, 0.3), mix(base, light, 0.26), mix(base, dark, 0.12), mix(base, light, 0.08), mix(base, dark, 0.3), mix(base, light, 0.18), mix(base, dark, 0.08)];
 
-// Afnan Supremacy: a heavy block, a round badge, and a drum cap with an upright ring on top.
-interface Supreme { glass: string; bands: readonly string[]; cap: Material; ring: Material; badge: Material; face: string; ink: string }
-export const supremacy = (s: Supreme): Portrait => ({
-  body: box(66, -160, 0, 6, 8), half: 66, top: -160, glass: s.glass,
-  behind: line("M-19 -231A19 19 0 1 1 19 -231A19 19 0 1 1 -19 -231Z", s.ring.shade, 10) + line("M-19 -232A19 19 0 1 1 19 -232A19 19 0 1 1 -19 -232Z", s.ring.base, 7)
-    + line("M-18 -238A19 19 0 0 1 -4 -250", s.ring.lit, 3.5)
-    + solid(box(18, -174, -156, 1), s.badge, 18) + solid(box(31, -211, -170, 4, 2), s.cap, 31) + solid(box(31, -183, -176, 1), s.ring, 31) + solid(box(9, -218, -208, 2), s.ring, 9),
-  front: s.bands.map((color, i) => rect(-66, -78 + i * 18, 132, 80, color)).join("")
-    + shape(cut(-66, -160, -56, -150, -56, -14, -66, 0), "#ffffff", 0.16) + shape(cut(66, -160, 56, -150, 56, -14, 66, 0), "#0d0912", 0.3)
-    + shape(cut(-66, 0, -56, -14, 56, -14, 66, 0), "#0d0912", 0.35) + line("M-56 -150H56V-14H-56Z", s.badge.lit, 1.5, 0.55)
-    + medal(-98, 30, s.badge, s.face) + print(-52, [38, 24, 14], s.ink, 5, 5),
-  shine: "M-47 -142V-108",
+/** Straight cracks over the whole slab, as on Sillage. */
+const shatter = (ink: string) => ["M-70 -150L-22 -178M-70 -128L70 -160M-46 -141L-70 -96M-46 -141L-8 -96L70 -128M20 -150L70 -96M-8 -96L-70 -70M-70 -52L4 -58L70 -70M-8 -96L4 -58L-32 0M4 -58L46 0M40 -114L48 -66L70 -38M-40 -84L-46 -54L-70 -24M-46 -54L-16 -28M48 -66L28 -24M0 -178L-14 -142M44 -178L20 -150"]
+  .map((path) => line(path, ink, 3)).join("");
+
+/** Fine curves sweeping from one lower corner, as on Iconic. */
+const sweeps = (ink: string) => steps(8).map((i) => line(`M${70 - i * 9} 0Q${40 - i * 12} -70 ${70 - i * 4} ${-104 - i * 9}`, ink, 1.6, 0.85)).join("")
+  + steps(4).map((i) => line(`M-70 ${-160 + i * 16}L${-10 + i * 12} -178`, ink, 1.4, 0.6)).join("");
+
+// Afnan 9PM: a tall slab under a metal ball, with one huge narrow numeral down the front.
+interface Nine { panel: string; mark: string; ball: Material; glass?: string; decor?: string }
+export const nine = ({ panel, mark, ball, glass = "#eef1f5", decor = "" }: Nine): Portrait => ({
+  body: box(55, -190, 0, 13, 9), half: 55, top: -190, glass,
+  behind: solid(box(14, -212, -186, 1), ball, 14) + rect(-14, -200, 28, 2.5, ball.shade) + shape(circle(0, -237, 28), ball.shade)
+    + shape(circle(-2, -239, 25.5), ball.base) + shape("M-24 -229A26 26 0 0 0 20 -221A40 40 0 0 1 -24 -229Z", ball.shade, 0.8) + shape(oval(-10, -249, 7, 5), "#ffffff", 0.9),
+  front: shape(box(47, -181, -12, 7), panel) + clipped(box(47, -181, -12, 7), decor + shape(cut(-47, -181, 10, -181, -47, -96), "#ffffff", 0.1))
+    + line("M-13 -146A13 13 0 0 1 13 -146V-121A13 13 0 0 1 -13 -121Z", mark, 9) + line("M13 -146V-68A13 13 0 0 1 -13 -68V-73", mark, 9) + rect(-21, -99, 26, 4, mark) + rect(-21, -92, 18, 4, mark)
+    + print(-38, [17], mark, 4) + print(-28, [24], mark, 2),
+  shine: "M-40 -168V-134",
 });
 
-// Al Haramain Amber Oud: a metal-look block pressed with wood grain, with a flat name plate.
-export function amberOud(metal: Material, grain: string, panel?: string): Portrait {
-  const face = panel ?? metal.base;
-  const veins = [-46, -35, -23, 23, 35, 46].map((x, i) => {
-    const bow = (i % 2 ? 7 : -6);
-    return line(`M${x} -186C${x + bow} -150 ${x - bow} -128 ${x} -96S${x + bow} -36 ${x} 0`, i % 2 ? mix(face, "#ffffff", 0.35) : grain, i % 3 ? 2 : 3, 0.85);
-  }).join("");
-  const knot = [20, 13, 6].map((r, i) => line(`M0 ${-152 - r}C${r * 0.8} ${-152 - r * 0.6} ${r * 0.8} ${-152 + r * 0.6} 0 ${-152 + r}C${-r * 0.8} ${-152 + r * 0.6} ${-r * 0.8} ${-152 - r * 0.6} 0 ${-152 - r}Z`, i % 2 ? mix(face, "#ffffff", 0.35) : grain, 2, 0.85)).join("");
+// Afnan Supremacy: a flat flask, a slim post for a neck with a big open ring around it, and a small crest set to one side.
+interface Supreme { glass: string; metal: Material; crest: Material; ink: string; decor?: string }
+export const supremacy = (s: Supreme): Portrait => ({
+  body: mirrored([[62, -166, 12], [67, -110, 60], [64, 0, 6]]), half: 66, top: -166, glass: s.glass,
+  behind: line(circle(0, -226, 33), s.metal.shade, 9) + line(circle(-0.6, -227, 33), s.metal.base, 6.5) + line("M-32 -236A33 33 0 0 1 -6 -259", s.metal.lit, 3)
+    + solid(box(15, -227, -162, 2, 1), s.metal, 15) + rect(-15, -177, 30, 2.5, s.metal.shade),
+  front: (s.decor ?? "") + rect(-67, -166, 14, 166, "#ffffff", 0.25)
+    + shape(circle(30, -113, 22), s.crest.shade) + steps(14).map((i) => shape(circle(29 + Math.cos(i * 0.449) * 19, -114 + Math.sin(i * 0.449) * 19, 3.2), i > 4 && i < 11 ? s.crest.lit : s.crest.base)).join("")
+    + shape(circle(29, -114, 16), s.crest.base) + shape(polygon([[21, -123, 1], [37, -123, 1], [36, -111, 5], [29, -103, 1], [22, -111, 5]]), s.crest.lit) + shape(cut(29, -123, 37, -123, 36, -111, 29, -103), s.crest.shade)
+    + print(-54, [38, 18], s.ink, 5, 6) + print(-26, [15], s.ink, 3),
+  shine: "M-49 -148V-104",
+});
+
+// Al Haramain Amber Oud: a brushed metal plate over a glass block, with a corner arc and one groove low down.
+interface Amber { plate: Material; side: string; ink: string; cap?: Material; front?: string }
+export const amberOud = ({ plate, side, ink, cap = plate, front = "" }: Amber): Portrait => ({
+  body: box(66, -194, 0, 3, 3), half: 66, top: -194, glass: side,
+  behind: solid(box(26, -208, -190, 1), cap, 26) + solid(box(33, -262, -204, 3, 2), cap, 33) + rect(-33, -224, 66, 3, cap.shade) + rect(-33, -221, 66, 2.5, cap.lit),
+  front: rect(-66, -194, 132, 5, "#ffffff", 0.55) + rect(-55, -188, 121, 188, plate.base) + steps(15).map((i) => rect(-51 + i * 8, -188, i % 3 ? 1.2 : 2.4, 188, i % 2 ? plate.shade : plate.lit, 0.22)).join("") + front
+    + shape("M-55 -188H-31A24 24 0 0 1 -55 -164Z", side) + line("M-31 -188A24 24 0 0 1 -55 -164", plate.shade, 2) + line("M-28 -188A27 27 0 0 1 -55 -161", plate.lit, 1.5)
+    + rect(-55, -52, 121, 4, plate.shade) + rect(-55, -48, 121, 7, plate.lit) + rect(-55, -41, 121, 2, plate.shade, 0.6)
+    + rect(2, -108, 54, 7, ink) + rect(14, -96, 42, 6, ink, 0.8) + rect(26, -85, 30, 6, ink, 0.8) + print(-22, [20], ink, 3, 5, 5),
+  shine: "M-60 -180V-120",
+});
+
+// Al Haramain L'Aventure: a metal cube with a dark six-sided window at the left, and a stepped square cap.
+export const laventure = (metal: Material, cap: Material, lid: string, glass = "#2b2830"): Portrait => ({
+  body: box(76, -152, 0, 3, 4), half: 76, top: -152, glass: metal.base,
+  behind: solid(box(50, -164, -148, 1), metal, 50) + solid(box(38, -178, -160, 1), metal, 38) + rect(-38, -170, 76, 2.5, metal.shade) + solid(box(46, -232, -176, 2), cap, 46)
+    + shape(cut(-46, -231, -36, -245, 36, -245, 46, -231), cap.lit) + shape(cut(-33, -234, -27, -242, 27, -242, 33, -234), lid),
+  front: rect(-76, -152, 152, 5, metal.lit) + rect(52, -152, 24, 152, metal.shade, 0.35) + line("M12 -80H76", metal.shade, 3) + line("M12 -77.500H76", metal.lit, 1.5)
+    + shape(cut(-76, -112, -4, -112, 16, -79, -4, -46, -76, -46), metal.shade) + shape(cut(-76, -108, -6, -108, 11, -79, -6, -50, -76, -50), glass) + shape(cut(-76, -108, -30, -108, -62, -50, -76, -50), "#ffffff", 0.16)
+    + rect(22, -66, 44, 5, mix(metal.shade, INK, 0.4)) + print(-24, [34], mix(metal.shade, INK, 0.4), 4),
+  shine: "M-62 -140V-120",
+});
+
+// Rasasi Hawas: a flat cushion of glass with bowed sides, under a neck wound with a braided snake.
+interface HawasLook { top: string; bottom?: string; cap: Material; ink: string; clear?: boolean }
+export function hawas({ top, bottom = top, cap, ink, clear = false }: HawasLook): Portrait {
+  const outline = (inset: number, foot: number) => mirrored([[58 - inset, -196 + inset, 18 - inset / 2], [70 - inset, -130, 70], [69 - inset, -60, 60], [55 - inset, foot, 20]]);
+  const coil = (y: number, half: number) => solid(box(half, y, y + 9, 4.5), cap, half) + steps(9).map((i) => line(`M${n(-half + 5 + i * (half / 4.6))} ${y + 8}l4 -7`, cap.shade, 1.6, 0.8)).join("");
   return {
-    body: box(64, -186, 0, 5, 6), half: 64, top: -186, glass: metal.base,
-    behind: solid(box(20, -200, -182, 1), metal, 20) + solid(box(35, -250, -197, 4, 2), metal, 35) + ribs(35, -240, -207, 8, grain, 0.45) + rect(-35, -206, 70, 3, metal.shade) + rect(-35, -243, 70, 2, metal.lit),
-    front: rect(-54, -176, 108, 164, face) + clipped(box(54, -176, -12, 2), veins + knot + line("M-8 0C-14 -20 -4 -36 0 -50C6 -36 12 -20 8 0", grain, 2, 0.85))
-      + line("M-54 -176H54V-12H-54Z", metal.shade, 2) + line("M-52 -14V-174H52", metal.lit, 1.5)
-      + rect(-36, -112, 74, 56, metal.shade) + rect(-38, -115, 74, 56, metal.base) + line("M-34 -111H32V-63H-34Z", metal.lit, 1.5)
-      + shape(cut(-1, -107, 5, -100, -1, -93, -7, -100), metal.shade) + print(-86, [26, 18], mix(metal.shade, "#120d17", 0.35), 5, 5, -1),
-    shine: "M-42 -164V-126",
+    body: outline(0, 0), half: 67, top: -196, glass: clear ? "#f1f5f8" : mix(top, "#ffffff", 0.12), opacity: clear ? 0.95 : 1,
+    behind: solid(mirrored([[28, -238, 1], [21, -192, 1]]), cap, 25) + coil(-262, 28) + coil(-253, 32) + coil(-244, 31) + line("M-18 -234C-4 -224 14 -238 16 -229S2 -222 6 -216", cap.lit, 4) + line("M-18 -233C-4 -223 14 -237 16 -228", cap.shade, 1.5),
+    front: clipped(clear ? outline(8, -20) : outline(4, -5), fade(72, -196, clear ? -20 : 0, top, bottom)) + line(outline(clear ? 8 : 6, clear ? -20 : -8), "#ffffff", 1.6, clear ? 0.7 : 0.22)
+      + script(-132, 28, ink) + print(-112, [27], ink, 6) + print(-99, [9], ink, 2.5) + print(-84, [18], ink, 4) + print(-30, [14], ink, 4),
+    shine: "M-55 -160Q-61 -130 -60 -104",
   };
 }
 
-const scales = (half: number, top: number, bottom: number, color: string) => {
-  const rows: string[] = [];
-  for (let y = top, row = 0; y < bottom + 8; y += 8, row++)
-    for (let x = -half + (row % 2 ? 6 : 0); x <= half; x += 12) rows.push(`M${x - 5} ${y}L${x} ${y - 6}L${x + 5} ${y}L${x} ${y + 6}Z`);
-  return shape(rows.join(""), color);
-};
-
-const RAINBOW = ["#f7b9d3", "#c9b6f2", "#9fd6ee", "#fbe0a6", "#f59fbb", "#a9e6d4", "#b3a5ee", "#f9c9a4", "#94c9ee", "#ee9fcf", "#fdeccb"];
+// Rasasi La Yuqawam: a tall straight block, a broad leather cap and a maple leaf climbing one corner.
+export const yuqawam = (glass: string, leather: Material, leaf: string, ink = "#f1e6d4"): Portrait => ({
+  body: box(56, -180, 0, 5, 4), half: 56, top: -180, glass,
+  behind: solid(box(25, -202, -176, 1), STEEL, 25) + solid(box(39, -262, -198, 3, 3), leather, 39),
+  front: rect(-56, -180, 112, 4, "#ffffff", 0.18) + rect(42, -180, 14, 180, INK, 0.3) + print(-143, [40, 20], ink, 6, 6)
+    + place(shape("M0 0L-5 -20L-27 -14L-22 -25L-46 -42L-37 -47L-42 -64L-25 -58L-20 -67L-11 -49L-8 -92L4 -80L12 -106L22 -82L34 -90L29 -48L42 -62L46 -52L62 -54L55 -38L62 -31L36 -17L40 -8L10 -17L6 0Z", leaf)
+      + line("M2 0L12 -92M5 -22L48 -44M4 -22L-30 -48", mix(leaf, INK, 0.45), 2), 8, -8, 8),
+  shine: "M-46 -164V-126",
+});
 
 export const gulfA: Drawings = {
   "armaf-club-de-nuit-intense-man-edt": {
     sure: true,
-    draw: () => club({ glass: "#2a2430", shards: tones("#2f2937", "#a9a2b6"), seam: "#8d8799", cap: ONYX, stud: STEEL, metal: STEEL, face: "#2a2430", ink: "#d5d8e2" }),
+    draw: () => club({ glass: "#2b2930", cap: BLACK, medal: paint("#3a373f"), ink: "#c9ccd6" }),
   },
   "armaf-club-de-nuit-milestone-edp": {
     sure: true,
-    draw: () => club({ glass: "#d9a441", shards: tones("#dca944", "#fff3c4", "#7a4a0c"), seam: "#fff0bd", cap: GOLD, stud: paint("#b9801f"), metal: BRASS, face: "#f6dc97", ink: "#6b410c" }),
+    draw: () => club({ glass: "#efd2ae", cap: CORAL_GOLD, medal: CORAL_GOLD, ring: "#f8f3df", ink: "#6e4a2c" }),
   },
   "armaf-club-de-nuit-iconic-edp": {
-    sure: true, note: "Blue metallic glass, gold accents and the charm are described; which cap parts are gold is not.",
-    draw: () => club({ glass: "#1d3f8f", shards: tones("#2350ad", "#a5c4ff", "#0a1440"), seam: "#8fb0f2", cap: paint("#1f469b"), stud: GOLD, metal: GOLD, face: "#173577", ink: "#f0c869" }),
+    sure: true,
+    draw: () => club({ glass: "#1f4fc4", cap: STEEL, medal: STEEL, ink: "#aebfe8", decor: rect(-70, -178, 22, 178, "#5b8bf0", 0.6) + sweeps("#c5d3ee") }),
   },
   "armaf-club-de-nuit-sillage-edp": {
     sure: true,
-    draw: () => club({ glass: "#c4cad8", shards: tones("#cbd1de", "#ffffff", "#4c546e"), seam: "#ffffff", cap: STEEL, stud: NICKEL, metal: NICKEL, face: "#eef1f7", ink: "#59607a" }),
+    draw: () => club({ glass: "#edf1f5", cap: STEEL, medal: paint("#eef0f4"), ink: "#39424f", decor: rect(24, -178, 46, 178, "#c9d3de", 0.6) + shatter("#33506b") }),
   },
   "armaf-club-de-nuit-untold-edp": {
-    sure: true, note: "One seller calls it smoky grey; the rainbow finish with gold accents is the usual description.",
-    draw: () => club({ glass: "#e8c4e4", shards: RAINBOW, seam: "#ffffff", cap: { base: "#e9c9ea", lit: "#fdf0c9", shade: "#8d86cf" }, stud: GOLD, metal: GOLD, face: "#fbe6f0", ink: "#7d4a86" }),
+    sure: false, note: "The slab, cap and medal were checked on sister bottles; the rainbow finish with gold accents is only described.",
+    draw: () => club({ glass: "#f0cfe0", cap: GOLD, medal: GOLD, ink: "#7d4a86",
+      decor: ["#fbe0a6", "#f9c0c9", "#e9b3e2", "#c3b1f0", "#a9d3f0", "#bfeadb"].map((color, i) => shape(cut(-70, -178 + i * 40, 70, -238 + i * 40, 70, -196 + i * 40, -70, -136 + i * 40), color)).join("") }),
   },
   "armaf-club-de-nuit-urban-man-elixir-edp": {
-    sure: false, note: "Dark faceted glass with metal accents is described; the exact dark shade is a guess.",
-    draw: () => club({ glass: "#46505f", shards: tones("#4b5767", "#c3d0dd", "#0f141d"), seam: "#a9b7c6", cap: paint("#3a4351"), stud: { base: "#c98a5c", lit: "#f3c9a4", shade: "#7d4826" }, metal: { base: "#c98a5c", lit: "#f6d2b2", shade: "#7d4826" }, face: "#333c49", ink: "#f0bd94" }),
+    sure: true,
+    draw: () => club({ glass: "#dfe3e2", liquid: "#b9beaf", cap: BLACK, medal: BLACK, ink: "#26222c" }),
   },
   "armaf-club-de-nuit-woman-edp": {
     sure: true,
-    draw: () => club({ glass: "#f3a9b8", shards: ["#ffdfe4", "#f9bcc8", "#ee95a9", "#fbcdd5", "#f0a0b1"], seam: "#fff1f3", cap: GOLD, stud: CRYSTAL, metal: GOLD, face: "#fbd5db", ink: "#93491f", clear: "#f08f9c" }),
+    draw: () => club({ glass: "#fbf3ee", liquid: "#f6dfd0", cap: CHAMPAGNE, medal: CHAMPAGNE, ink: "#b08a4e" }),
   },
   "armaf-tres-nuit-edt": {
-    sure: false, note: "Near-black blue glass, leather trim and a heavy cap are described; the outline and trim layout are guesses.",
+    sure: true,
     draw: () => ({
-      body: mirrored([[56, -176, 12], [66, -160, 8], [66, 0, 9]]), half: 66, top: -176, glass: "#121d47",
-      behind: solid(box(20, -192, -170, 2), NICKEL, 20) + solid(box(34, -244, -188, 5, 2), paint("#16234f"), 34) + solid(box(34, -199, -190, 1), NICKEL, 34) + solid(box(29, -248, -242, 2), NICKEL, 29),
-      front: shape(mirrored([[48, -166, 8], [56, -154, 6], [56, -16, 5]]), "#1b2d69") + shape(cut(-56, -16, -56, -70, 18, -16), "#28418c") + shape(cut(-56, -118, -56, -166, 30, -166, -14, -118), "#28418c")
-        + rect(-66, -14, 132, 14, "#33509f") + rect(-66, -14, 132, 2, "#8aa3e6")
-        + rect(-66, -118, 132, 58, "#6e3a1d") + rect(-66, -116, 132, 54, "#a65a2c") + rect(-66, -116, 26, 54, "#c4753f") + rect(44, -116, 22, 54, "#7f421f")
-        + line("M-66 -110.500H66M-66 -67.500H66", "#f3c595", 2).replace(/\/>$/, ' stroke-dasharray="6 4"/>')
-        + rect(-35, -107, 72, 38, "#4a2511") + rect(-36, -109, 72, 38, NICKEL.base) + rect(-36, -109, 72, 3, NICKEL.lit) + rect(26, -106, 10, 35, NICKEL.shade, 0.5)
-        + print(-99, [25, 16, 10], "#22305f", 5, 4),
-      shine: "M-46 -156V-126",
+      body: polygon([[-14, -176, 14], [18, -176, 16], [92, -14, 18], [84, 0, 12], [-84, 0, 12], [-92, -14, 18]]), half: 88, top: -176, glass: "#2a2a5c",
+      behind: solid(box(16, -206, -170, 1), paint("#dfe4ec"), 16, 2) + place(solid(box(30, -256, -202, 2), STEEL, 30), 2, 0) + rect(-28, -256, 60, 3, "#ffffff"),
+      front: shape(cut(-18, -180, 0, -180, -76, 0, -100, 0), "#4a2a24") + shape(cut(0, -180, 6, -180, -70, 0, -76, 0), "#24160f") + shape(cut(20, -176, 96, -8, 80, -8, 8, -168), "#4b4b86", 0.6)
+        + place(rect(-38, -11, 76, 22, STEEL.shade) + rect(-39, -12, 76, 21, "#e7e9ee") + rect(-26, -4, 46, 5, "#5d4a48"), -51, -76, -66)
+        + line("M-36 -44C-24 -72 -20 -20 -8 -46S6 -30 14 -46S28 -28 40 -48S48 -32 62 -44", "#ffffff", 3.5) + print(-24, [17], "#c9cbe6", 3, 4, 40),
+      shine: false,
     }),
   },
   "armaf-ventana-pour-homme-edp": {
@@ -139,92 +177,59 @@ export const gulfA: Drawings = {
       body: box(62, -172, 0, 14), half: 62, top: -172, glass: NICKEL.base,
       behind: solid(box(30, -186, -166, 2), ONYX, 30) + solid(box(46, -250, -182, 8, 3), STEEL, 46) + ribs(46, -236, -196, 12, NICKEL.shade, 0.65) + rect(-46, -238, 92, 2, NICKEL.shade) + rect(-46, -196, 92, 3, NICKEL.shade),
       front: shape(box(60, -170, -2, 12), STEEL.lit) + shape(box(58, -168, -3, 11), NICKEL.shade) + shape(box(53, -162, -10, 8), "#1f1b26")
-        + clipped(box(53, -162, -10, 8), Array.from({ length: 11 }, (_, i) => rect(-49 + i * 9, -162, 3.5, 152, i < 5 ? "#6d6b7a" : "#474454")).join("") + shape(cut(-53, -162, -4, -162, -53, -70), "#ffffff", 0.14))
+        + clipped(box(53, -162, -10, 8), steps(11).map((i) => rect(-49 + i * 9, -162, 3.5, 152, i < 5 ? "#6d6b7a" : "#474454")).join("") + shape(cut(-53, -162, -4, -162, -53, -70), "#ffffff", 0.14))
         + rect(-40, -112, 82, 56, "#0f0b14") + rect(-41, -114, 82, 56, NICKEL.base) + rect(-41, -114, 82, 3, "#ffffff") + rect(-41, -61, 82, 3, NICKEL.shade) + print(-101, [31, 20, 12], "#26212e", 7, 5),
       shine: false,
     }),
   },
   "afnan-9pm-edp": {
-    sure: true, note: "Tall black slab with a heavy metal ball cap; cap color is reported as black.",
-    draw: () => ({
-      body: box(57, -188, 0, 7, 9), half: 57, top: -188, glass: "#1e1925",
-      behind: solid(box(17, -204, -182, 1), NICKEL, 17) + shape(circle(0, -230, 32), "#150f1a") + shape(circle(-3, -232, 28), "#352e3e")
-        + shape("M-28 -218A31 31 0 0 0 28 -216A42 42 0 0 1 -28 -218Z", "#0b0810") + shape(circle(-12, -243, 7), "#ffffff", 0.85) + line("M-26 -229A26 26 0 0 0 -13 -208", "#85798f", 3) + solid(box(21, -204, -197, 1), STEEL, 21),
-      front: shape(cut(-57, -188, -48, -178, -48, -12, -57, 0), "#6c6278") + shape(cut(-57, -188, 57, -188, 48, -178, -48, -178), "#4d4458") + shape(cut(57, -188, 48, -178, 48, -12, 57, 0), "#0c0911") + shape(cut(-57, 0, -48, -12, 48, -12, 57, 0), "#3a3245")
-        + shape(cut(-48, -178, 24, -178, -48, -62), "#302938") + line("M-48 -178H48V-12H-48Z", "#8c8398", 1.5)
-        + shape(cut(47, -13, 47, -84, -10, -13), "#120d18") + rect(-34, -120, 68, 13, STEEL.base) + rect(-34, -120, 68, 3, STEEL.lit) + rect(-34, -101, 68, 13, STEEL.base) + rect(-34, -101, 68, 3, STEEL.lit) + rect(-34, -80, 68, 2, "#8c8398") + print(-48, [32, 20], "#8c8398", 4, 5),
-      shine: "M-38 -166V-132",
-    }),
+    sure: true,
+    draw: () => nine({ panel: "#17141b", mark: "#f3f4f7", ball: { base: "#8d919c", lit: "#ffffff", shade: "#3f424c" } }),
   },
   "afnan-supremacy-in-oud-edp": {
-    sure: true,
-    draw: () => supremacy({ glass: "#241c22", bands: ["#2d2226", "#3b2a27", "#4d3527"], cap: GOLD, ring: GOLD, badge: GOLD, face: "#2a1f22", ink: "#e9bd5c" }),
+    sure: false, note: "The flask, ring and crest were checked on sister bottles; the dark glass and gold metal are only described.",
+    draw: () => supremacy({ glass: "#2d2226", metal: GOLD, crest: GOLD, ink: "#e9bd5c" }),
   },
   "afnan-supremacy-incense-edp": {
-    sure: false, note: "Sellers disagree: some say blue, some say matte black. Drawn as a dark metallic blue.",
-    draw: () => supremacy({ glass: "#16224a", bands: ["#1c2f66", "#244187", "#3158a8"], cap: paint("#1c2c5c"), ring: STEEL, badge: STEEL, face: "#1a2a5c", ink: "#ccd6ee" }),
+    sure: false, note: "The flask, ring and crest were checked on sister bottles. Sellers disagree on the color: some say blue, some say matte black.",
+    draw: () => supremacy({ glass: "#1c2f66", metal: STEEL, crest: STEEL, ink: "#ccd6ee" }),
   },
   "afnan-supremacy-not-only-intense-edp": {
-    sure: true, note: "Black fading to grey, with black cap, ring and badge.",
-    draw: () => supremacy({ glass: "#1f1a24", bands: ["#46414e", "#77727f", "#a9a5b0"], cap: ONYX, ring: BLACK, badge: { base: "#3a3342", lit: "#a49bb0", shade: "#0f0a13" }, face: "#17121c", ink: "#1f1a24" }),
+    sure: true,
+    draw: () => supremacy({ glass: "#9b9591", metal: STEEL, crest: paint("#b9b5b1"), ink: "#f3f1ee", decor: fade(67, -166, 0, "#a9a39e", "#7f7a78") }),
   },
   "rasasi-hawas-for-him-edp": {
-    sure: false, note: "Pale lavender-grey glass and a silver snakeskin cap are described; the outline is from memory.",
-    draw: () => ({
-      body: mirrored([[50, -168, 14], [68, -146, 18], [64, 0, 13]]), half: 68, top: -168,
-      inner: mirrored([[42, -158, 10], [57, -140, 14], [54, -20, 9]]), glass: "#c3c4e6", opacity: 0.92, liquid: "#a3b9e8", fill: -140,
-      behind: solid(box(28, -180, -162, 1), NICKEL, 28) + solid(mirrored([[38, -244, 7], [43, -178, 3]]), STEEL, 42)
-        + clipped(mirrored([[38, -236, 0], [42, -188, 0]]), scales(44, -234, -190, NICKEL.shade) + rect(-30, -240, 8, 56, "#ffffff", 0.5)) + rect(-39, -237, 78, 3, "#ffffff") + rect(-42, -189, 84, 3, NICKEL.shade),
-      front: shape(cut(-54, -20, -54, -90, -20, -20), "#ffffff", 0.3) + shape(cut(57, -140, 54, -20, 34, -20), "#6f83c6", 0.4) + rect(-60, -16, 120, 4, "#ffffff", 0.7)
-        + rect(-1.5, -158, 3, 128, "#ffffff", 0.6) + rect(-36, -106, 72, 46, NICKEL.shade) + rect(-37, -108, 73, 46, STEEL.base) + line("M-33 -104H32V-66H-33Z", "#ffffff", 1.5) + print(-96, [26, 17, 10], "#4c4f7d", 6, 4),
-      shine: "M-46 -132V-92",
-    }),
+    sure: true,
+    draw: () => hawas({ top: "#7189c4", bottom: "#6379b8", cap: paint("#5c5d63"), ink: "#ffffff", clear: true }),
   },
   "rasasi-la-yuqawam-edp": {
-    sure: false, note: "Burnished gold leaf and a wooden cap are described; the flat rectangular outline is a guess.",
-    draw: () => ({
-      body: box(60, -178, 0, 5, 7), half: 60, top: -178, glass: "#b07a2c",
-      behind: solid(box(18, -194, -172, 1), BRASS, 18) + solid(box(32, -246, -190, 4, 2), WOOD, 32)
-        + clipped(box(32, -246, -190, 4, 2), line("M-14 -246C-8 -228 -18 -212 -12 -190M-2 -246C6 -226 -6 -210 2 -190M16 -246C10 -224 22 -212 16 -190M26 -246C22 -228 30 -208 25 -190", WOOD.shade, 2, 0.75)) + solid(box(32, -196, -189, 1), BRASS, 32),
-      front: [
-        [-60, -178, -22, -178, -28, -150, -44, -140, -60, -146], [-18, -178, 26, -178, 18, -158, -4, -146, -24, -154], [30, -178, 60, -178, 60, -136, 40, -144, 24, -156],
-        [-60, -140, -42, -134, -26, -144, -30, -118, -60, -108], [-22, -146, 14, -152, 34, -138, 22, -122, -24, -120], [40, -138, 60, -130, 60, -98, 38, -106, 28, -122],
-        [-60, -50, -34, -56, -26, -34, -42, -20, -60, -26], [-28, -54, 16, -56, 22, -36, -4, -22, -20, -32], [22, -56, 60, -60, 60, -28, 36, -20, 28, -36],
-        [-60, -20, -40, -14, -18, -26, -8, 0, -60, 0], [0, -20, 26, -32, 38, -14, 60, -22, 60, 0, -2, 0],
-      ].map((leaf, i) => shape(cut(...leaf), ["#d9aa4a", "#c79338", "#e9c670", "#bc872f"][i % 4])).join("")
-        + line("M-60 -178H60V0H-60Z", "#7a4c14", 5) + rect(-42, -114, 86, 58, "#5a3510") + rect(-43, -116, 86, 58, "#2c1a14") + line("M-39 -112H39V-62H-39Z", "#e8bd5e", 1.5) + print(-101, [28, 19, 11], "#f3d384", 6, 5),
-      shine: "M-48 -164V-126",
-    }),
+    sure: false, note: "Drawn on the Tobacco Blaze bottle, which was checked; the gold leaf and wood-brown cap are only described.",
+    draw: () => yuqawam("#4a3020", paint("#8a5a36"), "#dba53a"),
   },
   "al-haramain-amber-oud-gold-edition-edp": {
-    sure: true, note: "Gold block pressed with wood grain is described; the cap (only called solid) and name plate are guesses.",
-    draw: () => amberOud({ base: "#dfae48", lit: "#ffeab0", shade: "#94601a" }, "#a87322"),
+    sure: true,
+    draw: () => amberOud({ plate: { base: "#dca552", lit: "#ffe0a0", shade: "#96652a" }, side: "#f3e6c4", ink: "#a06d2c" }),
   },
   "al-haramain-laventure-edp": {
-    sure: false, note: "A square metal and dark glass bottle is described; cap and layout are guesses.",
-    draw: () => ({
-      body: box(74, -164, 0, 6, 8), half: 74, top: -164, glass: NICKEL.base,
-      behind: solid(box(22, -180, -158, 1), ONYX, 22) + solid(box(38, -236, -176, 4, 2), STEEL, 38) + rect(-38, -218, 76, 24, ONYX.base) + rect(-26, -218, 8, 24, ONYX.lit) + rect(-38, -220, 76, 2, NICKEL.shade) + rect(-38, -194, 76, 2, NICKEL.shade),
-      front: shape(cut(-74, -164, 74, -164, 62, -152, -62, -152), "#eef1f7") + shape(cut(74, -164, 74, 0, 62, -12, 62, -152), NICKEL.shade) + shape(cut(-74, 0, 74, 0, 62, -12, -62, -12), "#868da2")
-        + rect(-62, -152, 124, 140, "#262029") + shape(cut(-62, -152, 14, -152, -62, -40), "#3d3545") + shape(cut(62, -12, 62, -70, 4, -12), "#17121b")
-        + rect(-62, -114, 124, 62, "#120d17") + rect(-62, -112, 124, 58, STEEL.base) + rect(-62, -112, 124, 3, "#ffffff") + rect(-62, -57, 124, 3, NICKEL.shade)
-        + [[-54, -104], [54, -104], [-54, -62], [54, -62]].map(([x, y]) => shape(circle(x, y, 3), NICKEL.shade)).join("") + print(-98, [40, 26, 15], "#2c2633", 7, 5),
-      shine: "M-50 -142V-122",
-    }),
+    sure: true, note: "Compared with the tall 200 ml size; drawn as the square 100 ml one, which shares every detail.",
+    draw: () => laventure(STEEL, BLACK, "#3a3440"),
   },
   "al-haramain-amber-oud-rouge-edp": {
-    sure: true, note: "Metallic gold block with a red front panel is described; the cap (only called solid) and name plate are guesses.",
-    draw: () => amberOud({ base: "#dfae48", lit: "#ffeab0", shade: "#94601a" }, "#7a1020", "#b81e33"),
+    sure: false, note: "The block was checked on sister bottles; the red plate with gold is only described.",
+    draw: () => amberOud({ plate: { base: "#a51c30", lit: "#e0697a", shade: "#5c0a18" }, side: "#f1ddb0", ink: "#f3cf7a", cap: GOLD }),
   },
   "al-haramain-detour-noir-edp": {
-    sure: false, note: "Only known to be unconventional, with a silver cap that fits one way round. The slanted shape is a guess.",
-    draw: () => ({
-      body: polygon([[-60, -152, 10], [62, -190, 12], [62, 0, 10], [-60, 0, 10]]), half: 62, top: -190, glass: "#27212e",
-      behind: shape(cut(-18, -186, 22, -199, 22, -168, -18, -156), NICKEL.shade)
-        + shape(polygon([[-30, -226, 4], [32, -250, 5], [34, -192, 2], [-30, -172, 3]]), STEEL.base) + shape(cut(14, -241, 32, -248, 34, -192, 14, -186), NICKEL.shade) + shape(cut(-22, -227, -13, -230, -13, -179, -22, -176), "#ffffff"),
-      front: shape(cut(-62, -152, 60, -192, 60, -178, -62, -138), "#6f667c") + shape(cut(-62, -138, 60, -178, -62, -46), "#3a3344") + shape(cut(66, -110, 66, 0, -40, 0), "#17121b")
-        + line("M-62 -46L66 -122", "#c3c8d6", 3) + line("M-62 -38L66 -114", "#7b8196", 1.5) + print(-44, [30, 18], STEEL.base, 6, 5, 20),
-      shine: "M-46 -132V-92",
-    }),
+    sure: true,
+    draw: () => {
+      const flask = "M-34 -224Q-30 -190 -40 -160C-58 -124 -92 -92 -92 -44Q-92 0 -62 0H62Q92 0 92 -44C92 -92 58 -124 40 -160Q30 -190 34 -224Z";
+      return {
+        body: flask, half: 90, top: -224, glass: "#f3efc9", opacity: 0.97, shine: "M-72 -72Q-70 -84 -62 -96",
+        // The collar runs down one side and wraps the neck like a cloak.
+        front: shape("M-92 -30Q0 -4 92 -30V0H-92Z", "#ffffff", 0.5) + shape("M-60 -230H60V-150L96 -66C52 -74 -14 -96 -60 -140Z", STEEL.base) + shape("M-60 -230H-14C-20 -190 -22 -160 -34 -121L-70 -140Z", STEEL.lit, 0.9)
+          + shape("M10 -230H50V-160L100 -62C72 -66 52 -74 38 -84C40 -130 20 -170 10 -230Z", ONYX.base) + shape("M-40 -204C-14 -192 14 -176 26 -150C10 -166 -20 -176 -40 -178Z", ONYX.base)
+          + line("M-50 -132C-14 -96 52 -74 92 -67", STEEL.shade, 2.5) + print(-58, [28, 36], INK, 6, 5) + line("M4 -36q10 -12 14 0t14 -2t14 0", INK, 2.5),
+        over: shape(oval(0, -224, 34, 7), STEEL.lit) + shape(oval(0, -223, 27, 4.5), ONYX.base),
+      };
+    },
   },
 };

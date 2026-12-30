@@ -32,7 +32,7 @@ export function FindView({ scents, favorites, labels }: {
   // A new key gives the text box a fresh start, words included.
   const [round, setRound] = useState(0);
 
-  // No use recommending what is already on the shelf. The want list stays: it isn't theirs yet.
+  // No use recommending what is already on the shelf. The wishlist stays: it isn't theirs yet.
   const fresh = useMemo(() => scents.filter(({ slug }) => !labels?.[slug] || labels[slug] === "want"), [scents, labels]);
   const matches = useMemo(() => (isEmptyWish(wish) ? [] : recommend(fresh, wish)), [fresh, wish]);
 

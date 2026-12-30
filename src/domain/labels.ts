@@ -10,7 +10,7 @@ export const LABEL_TEXT: Record<Label, string> = {
   sample: "Sample",
   used_up: "Used up",
   tried: "Tried it",
-  want: "Want to try",
+  want: "Wishlist",
 };
 
 export function isOwned(label: Label): boolean {

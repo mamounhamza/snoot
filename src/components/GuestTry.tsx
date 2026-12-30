@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GUEST_LIMIT } from "@/config/app";
 import type { Label } from "@/domain/labels";
 import { guestGroups, NO_PROGRESS, settle, stepBack, type GuestProgress } from "@/domain/guest";
@@ -84,6 +84,9 @@ function PickedSlots({ picks }: { picks: string[] }) {
 
 function RankPicks({ progress, bySlug }: { progress: GuestProgress; bySlug: Map<string, Scent> }) {
   const scent = bySlug.get(progress.picks[progress.done.length])!;
+  // The list before this is much longer, and the page would otherwise stay scrolled down to where it was.
+  // In braces, because newer browsers return a promise here and React would take it for a cleanup.
+  useEffect(() => { window.scrollTo(0, 0); }, [scent.slug]);
   const { label, reaction, choices } = progress.current;
   const update = (change: Partial<GuestProgress["current"]>) => saveGuest(settle({ ...progress, current: { ...progress.current, ...change } }));
   const goBack = () => saveGuest(stepBack(progress));
@@ -124,7 +127,7 @@ function RankPicks({ progress, bySlug }: { progress: GuestProgress; bySlug: Map<
 
 /** How much of the screen each place gets. */
 const PLACE_SIZE = [
-  { panel: "min-h-[21rem] md:min-h-0 md:flex-[1.9]", bottle: "h-64 md:h-[min(50dvh,26rem)]", score: "text-[6.5rem] md:text-[8.5rem]", name: "min(4.5rem, 10dvh)" },
+  { panel: "min-h-[21rem] md:min-h-0 md:flex-[1.9]", bottle: "h-64 md:h-[min(50dvh,26rem)]", score: "text-[5.5rem] min-[360px]:text-[6.5rem] md:text-[8.5rem]", name: "min(4.5rem, 10dvh)" },
   { panel: "min-h-44 md:min-h-0 md:flex-[1.15] md:mt-20", bottle: "h-36 md:h-[min(36dvh,18rem)]", score: "text-6xl md:text-8xl", name: "2.6rem" },
   { panel: "min-h-36 md:min-h-0 md:flex-1 md:mt-36", bottle: "h-28 md:h-[min(28dvh,14rem)]", score: "text-5xl md:text-7xl", name: "2.1rem" },
 ];

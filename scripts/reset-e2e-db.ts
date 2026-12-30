@@ -2,6 +2,8 @@
 import { rmSync } from "node:fs";
 
 process.env.DATABASE_DIR = "data/e2e";
+// Always the local folder, even when a database server is set up.
+process.env.DATABASE_URL = "";
 rmSync("data/e2e", { recursive: true, force: true });
 
 const { closeDb, getClient, getDb } = await import("@/db/client");

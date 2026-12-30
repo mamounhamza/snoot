@@ -1,34 +1,28 @@
-import { alhambra, privateSlab, royal } from "./alhambra";
-import { amberOud, club, gulfA, supremacy, tones } from "./gulfA";
-import { gulfB } from "./gulfB";
+import { royal } from "./alhambra";
+import { amberOud, CHAMPAGNE, club, cut, fade, hawas, laventure, nine, ONYX, script, steps, supremacy, yuqawam } from "./gulfA";
+import { gulfB, shaghaf } from "./gulfB";
 import {
   BLACK, box, circle, clipped, type Drawing, type Drawings, GOLD, INK, IVORY, line, type Material, mirrored, mix, n, oval, paint, place, polygon, type Portrait,
   print, rect, ribs, ROSE_GOLD, shape, solid, STEEL,
 } from "./kit";
-import { fakharRound, lattafa } from "./lattafa";
 import { amouageMan, epicWoman } from "./nicheB";
 
 /** Gulf houses, second round: mostly sister scents that share a bottle and differ in color. */
 
 type Swaps = Record<string, string>;
-const steps = (count: number) => Array.from({ length: count }, (_, i) => i);
-const flat = (...points: number[]) => points.reduce((path, value, i) => path + (i % 2 ? ` ${value}` : `${i ? "L" : "M"}${value}`), "") + "Z";
-const BRONZE = paint("#9a6236");
+const flat = cut;
+const GUNMETAL: Material = { base: "#6b686c", lit: "#d9d6da", shade: "#322f36" };
 
 /** The same bottle in other colors: every color named in `swaps` is replaced. */
 const recolor = (portrait: Portrait, swaps: Swaps): Portrait =>
   JSON.parse(JSON.stringify(portrait).replace(/#[0-9a-f]{6}/g, (color) => swaps[color] ?? color)) as Portrait;
 
-/** Swaps one material for another, light and shadow included. */
-const trade = (from: Material, to: Material): Swaps => ({ [from.base]: to.base, [from.lit]: to.lit, [from.shade]: to.shade });
-
 /** Shades of one color: above zero is lighter, below zero is darker. */
 const shades = (color: string, amounts: Record<string, number>): Swaps =>
   Object.fromEntries(Object.entries(amounts).map(([from, amount]) => [from, amount < 0 ? mix(color, INK, -amount) : mix(color, "#ffffff", amount)]));
 
-/** A sister of a bottle that is already drawn. */
-const sister = (family: Drawings, slug: string, swaps: Swaps) => () => recolor(family[slug].draw(), swaps);
 const known = (draw: Drawing["draw"], note?: string): Drawing => ({ sure: true, note, draw });
+const seen = (draw: Drawing["draw"]): Drawing => ({ sure: true, draw });
 const guess = (note: string, draw: Drawing["draw"]): Drawing => ({ sure: false, note, draw });
 
 /* Amouage */
@@ -53,28 +47,6 @@ const opus = (glass: string, jewel: string): Drawing => guess("A matte, slightly
 
 /* Lattafa */
 
-const khamrah = (glass: string, juice: string, stone: string) => sister(lattafa, "lattafa-khamrah-edp", {
-  ...trade(paint("#cf7a30"), paint(stone)), ...trade(paint("#d08a45"), paint(mix(stone, "#ffffff", 0.12))), ...trade(paint("#a85a24"), paint(mix(stone, INK, 0.25))),
-  ...shades(stone, { "#b5652a": -0.1, "#ffdcae": 0.6, "#74391b": -0.5, "#f0bd80": 0.35, "#f6cf9d": 0.5, "#ffe9c9": 0.75 }), "#f1e6d8": glass, "#b8601f": juice,
-});
-const yara = (glass: string, cap = glass) => sister(lattafa, "lattafa-yara-edp", { "#f5b3c8": glass, "#f9c9d8": mix(glass, "#ffffff", 0.4), ...trade(paint("#f2a3bd"), paint(cap)) });
-const asad = (color: string) => sister(lattafa, "lattafa-asad-edp", { ...shades(color, { "#29222b": 0, "#5b515f": 0.28, "#120d15": -0.45 }), ...trade(BLACK, paint(mix(color, INK, 0.15))) });
-const badee = (color: string) => sister(lattafa, "lattafa-badee-al-oud-oud-for-glory-edp", { "#251a20": color, ...trade(BLACK, paint(color)) });
-
-/** A snake winding up a post, front turns only. */
-const snake = (half: number, top: number, turns: number, step: number, metal: Material) => steps(turns).map((i) => {
-  const y = top + i * step, coil = `M${-half} ${y + step * 0.75}Q0 ${y + step * 0.95} ${half} ${y}`;
-  return line(coil, metal.shade, 10) + line(coil, metal.base, 7) + line(`M${-half} ${y + step * 0.75 - 2}Q0 ${y + step * 0.95 - 2} ${half * 0.3} ${n(y + step * 0.45)}`, metal.lit, 2);
-}).join("") + line(`M${half - 2} ${top + 1}Q${half + 7} ${top - 13} ${half - 12} ${top - 13}`, metal.shade, 10) + line(`M${half - 2} ${top + 1}Q${half + 7} ${top - 13} ${half - 12} ${top - 13}`, metal.base, 7)
-  + shape(polygon([[half - 8, top - 8, 4], [half - 2, top - 16, 5], [half - 24, top - 20, 5], [half - 30, top - 13, 4], [half - 24, top - 7, 4]]), metal.base) + shape(circle(half - 20, top - 14, 1.8), INK);
-
-const teriaq = (): Portrait => ({
-  body: mirrored([[58, -156, 16], [66, -136, 14], [66, 0, 9]]), half: 66, top: -156, inner: mirrored([[50, -146, 12], [56, -132, 10], [56, -20, 6]]), glass: "#f6dcae", opacity: 0.9, liquid: "#dc8f35", fill: -130,
-  behind: solid(box(24, -170, -152, 1), GOLD, 24) + solid(box(36, -244, -168, 5, 2), BLACK, 36) + rect(-36, -175, 72, 7, GOLD.base) + rect(-36, -175, 22, 7, GOLD.lit),
-  front: rect(-66, -12, 132, 3, "#ffffff", 0.7) + shape(box(35, -106, -50, 3), BLACK.base) + line("M-31 -102H31V-54H-31Z", GOLD.base, 2) + print(-91, [22, 14, 18], GOLD.base, 6, 5),
-  over: snake(37, -222, 2, 20, GOLD),
-});
-
 /** A table radio: speaker cloth on the left, dial and two knobs on the right, a handle on top. */
 const radio = (): Portrait => ({
   body: box(88, -146, 0, 16, 10), half: 88, top: -146, glass: "#9a5a30",
@@ -86,37 +58,53 @@ const radio = (): Portrait => ({
   shine: false,
 });
 
-/** Pale glass with icing running down from the shoulders. */
-const eclaire = (): Portrait => {
-  const icing = "M-70 -170H70V-104Q63 -92 56 -104V-122Q49 -132 42 -122V-84Q33 -70 24 -84V-116Q16 -126 8 -116V-100Q0 -88 -8 -100V-124Q-15 -132 -22 -124V-76Q-31 -62 -40 -76V-112Q-47 -122 -54 -112V-96Q-62 -86 -70 -96Z";
+/* Armaf */
+
+/** Précieux: a slim tall slab, a silver block of a cap on a ribbed collar, and a bar hung on a chain. */
+const precieux = (): Portrait => ({
+  body: box(54, -192, 0, 2, 3), half: 54, top: -192, glass: "#211e24",
+  behind: solid(box(23, -210, -188, 1), STEEL, 23) + ribs(23, -206, -194, 8, STEEL.shade, 0.8) + solid(box(23, -262, -210, 2, 1), STEEL, 23) + rect(-23, -213, 46, 3, STEEL.shade),
+  front: rect(-54, -192, 7, 192, "#ffffff", 0.16) + rect(-54, -192, 108, 2.5, "#ffffff", 0.3) + print(-54, [30, 17], "#c3c8d6", 5, 5) + rect(-1.5, -27, 3, 10, "#c3c8d6"),
+  over: steps(5).map((i) => line(oval(0, -188 + i * 9, i % 2 ? 1.2 : 2.6, 4.6), STEEL.base, 1.6)).join("") + rect(-5, -146, 11, 48, STEEL.shade) + rect(-6, -147, 10, 48, "#eceff4") + steps(5).map((i) => rect(-3, -141 + i * 8, 4, 5, "#5d6270")).join(""),
+  shine: "M-41 -176V-136",
+});
+
+interface Mug { body: string; cap: Material; ink: string; decor?: string; /** A colored strap with the bottle showing through a slot in the sleeve. */ strap?: string; foot?: Material }
+
+/** Odyssey: a steel travel mug, with a stepped screw cap and a square handle on the right. */
+const mug = ({ body, cap, ink, decor = "", strap, foot }: Mug): Portrait => {
+  const handle = "M34 -246H70Q78 -246 78 -238V-206Q78 -198 70 -198H50";
   return {
-    body: box(64, -164, 0, 16, 10), half: 64, top: -164, glass: "#f3cdbf",
-    behind: solid(box(22, -180, -160, 1), GOLD, 22) + solid(box(36, -240, -176, 9, 3), paint("#e9b3a4"), 36) + rect(-36, -186, 72, 5, GOLD.base) + rect(-36, -186, 22, 5, GOLD.lit),
-    front: shape(icing, "#a9614c", 0.45) + place(shape(icing, "#fbe9df"), 0, -4) + line("M-56 -152H20", "#ffffff", 5, 0.9) + print(-48, [32, 20], "#9a5b3f", 6, 6),
-    shine: false,
+    body: box(62, -176, 0, 9, 13), half: 62, top: -176, glass: body,
+    behind: line(handle, cap.shade, 11) + place(line(handle, cap.base, 7.5), -0.7, -0.7) + line("M44 -249H68", cap.lit, 2) + solid(box(53, -202, -170, 6, 2), cap, 53) + solid(box(44, -258, -200, 6, 3), cap, 44) + rect(-44, -212, 88, 3, cap.shade, 0.8) + rect(-53, -184, 106, 2.5, cap.shade, 0.7),
+    front: decor + rect(-62, -176, 13, 176, "#ffffff", 0.22) + rect(36, -176, 26, 176, INK, 0.13)
+      + (strap ? place(shape(box(12, -180, -56, 12), INK, 0.25), -21, 1) + place(shape(box(12, -180, -58, 12), cap.base) + rect(-7, -170, 4, 90, cap.lit), -23, 0) + rect(-62, -141, 124, 21, INK, 0.25) + rect(-62, -144, 124, 21, strap) + shape(circle(-52, -133.5, 4.5), ink) + rect(-34, -137, 38, 7, ink) + rect(12, -137, 36, 7, ink) : print(-112, [30, 24, 18], ink, 6, 7))
+      + (foot ? rect(-62, -17, 124, 17, foot.base) + rect(-62, -17, 124, 3, foot.lit) + rect(24, -14, 38, 14, foot.shade) : ""),
+    shine: "M-50 -164V-150",
   };
 };
 
-/* Armaf */
+/** A stitched leather sleeve with a small loop at the top. */
+const leather = (color: string) => rect(-62, -164, 124, 2, mix(color, INK, 0.35)) + steps(14).map((i) => rect(-60 + i * 9, -170, 5, 2, mix(color, INK, 0.45))).join("") + steps(14).map((i) => rect(-60 + i * 9, -10, 5, 2, mix(color, INK, 0.45))).join("")
+  + rect(-62, -138, 124, 2, mix(color, INK, 0.3)) + rect(-62, -126, 124, 2, mix(color, INK, 0.3)) + shape(box(9, -148, -120, 2), mix(color, INK, 0.3)) + shape(box(8, -149, -122, 2), mix(color, "#ffffff", 0.2));
+const leaves = (color: string) => steps(16).map((i) => place(shape("M0 -13Q9 0 0 13Q-9 0 0 -13Z", color) + line("M0 -11V11", "#e6f07a", 1.2), -52 + (i % 4) * 34 + (Math.floor(i / 4) % 2) * 10, -158 + Math.floor(i / 4) * 44, i % 2 ? 32 : -28)).join("");
+const stripes = (color: string) => steps(5).map((i) => rect(-56 + i * 26, -176, 12, 176, color)).join("");
+const camo = (color: string) => ["M-62 -150Q-30 -170 -20 -146T10 -140T-8 -120T-44 -124Z", "M20 -160Q50 -170 62 -150V-120Q46 -112 40 -130T20 -160Z", "M-62 -96Q-40 -110 -30 -90T4 -84T-10 -56T-62 -62Z", "M14 -110Q40 -106 62 -92V-60Q36 -52 30 -74T14 -110Z", "M-40 -40Q-10 -54 10 -36T46 -40T30 -18H-36Z"].map((path) => shape(path, color)).join("");
+const runs = (color: string) => steps(11).map((i) => {
+  const x = -59 + i * 12, top = (Math.abs(i - 5) < 4 ? -82 : -160) + ((i * 37) % 24);
+  return line(`M${x} ${top}V${top + 20 + ((i * 23) % 18)}`, color, 6).replace("/>", ' stroke-linecap="round"/>') + shape(circle(x, -42 + ((i * 17) % 18), 3.5), color);
+}).join("");
+const CLUB = "Drawn on the Club de Nuit slab, which was checked; this edition's own colors were not seen.";
+const SLEEVE = "The mug shape was checked on ten sister bottles; this one's own colors are from memory.";
 
-/** A Club de Nuit with everything worked out from two colors. */
-const night = (color: string, metal: Material, ink = metal.lit) => () =>
-  club({ glass: color, shards: tones(color), seam: mix(color, "#ffffff", 0.5), cap: paint(color), stud: metal, metal, face: mix(color, INK, 0.2), ink });
-
-/** Odyssey: a rounded metallic bottle in a stitched leather sleeve, with a tall drum cap. */
-const odyssey = (body: string, sleeve: string, metal: Material = STEEL): Drawing => guess("A rounded metallic bottle with a leather-look sleeve is described for the line; the cap and this one's exact colors are guesses.", () => {
-  const leather = paint(sleeve);
-  return {
-    body: box(60, -176, 0, 22, 14), half: 60, top: -176, glass: body,
-    behind: solid(box(24, -190, -170, 1), metal, 24) + solid(box(33, -248, -186, 6, 2), paint(body), 33) + rect(-33, -196, 66, 7, metal.base) + rect(-33, -196, 20, 7, metal.lit) + rect(-33, -238, 66, 2.5, metal.base),
-    front: rect(-60, -176, 16, 176, "#ffffff", 0.22) + rect(-60, -134, 120, 102, leather.shade) + rect(-60, -131, 120, 96, sleeve) + rect(-60, -131, 24, 96, leather.lit, 0.35) + rect(40, -131, 20, 96, leather.shade, 0.6)
-      + [-126, -40].map((y) => steps(12).map((i) => rect(-58 + i * 10, y, 6, 2, leather.lit)).join("")).join("")
-      + shape(circle(1, -88, 25), INK, 0.35) + shape(circle(0, -90, 25), metal.shade) + shape(circle(-1, -91, 23), metal.base) + line(circle(-1, -91, 17), metal.lit, 2) + print(-98, [11, 7, 9], metal.shade, 4, 4, -1),
-    shine: "M-46 -160V-142",
-  };
+/** The Lionheart medal and grained wood, on the Club de Nuit slab. */
+const lionheart = (color: string, metal: Material) => club({
+  glass: color, cap: metal, medal: metal, ink: metal.base, relief: lionMask(-92, 27, metal),
+  capFront: steps(4).map((row) => steps(5).map((i) => shape(oval(-31 + i * 14 + (row % 2) * 4, -245 + row * 13, 6, 5.5), i > 3 ? metal.shade : metal.lit, 0.6)).join("")).join(""),
+  decor: steps(12).map((i) => rect(-64 + i * 11.5, -178 + ((i * 31) % 60), 1.5, 80 + ((i * 47) % 70), i % 2 ? mix(color, "#ffffff", 0.28) : INK, 0.7)).join(""),
 });
 
-/** Lionheart: a dark block with a lion's mask in relief. The same mask marks Rayhaan's Lion. */
+/** A lion's mask in relief, for the Lionheart medal and the front of Rayhaan's Lion. */
 const lionMask = (y: number, r: number, metal: Material) => {
   const mane = polygon(steps(24).map((i) => {
     const reach = i % 2 ? r * 0.82 : r;
@@ -138,58 +126,92 @@ const lion = (color: string, metal: Material, cap: Material): Portrait => ({
 
 /* Afnan */
 
-const nine = (color: string, cap = color) => sister(gulfA, "afnan-9pm-edp", {
-  ...shades(color, { "#1e1925": 0, "#6c6278": 0.35, "#4d4458": 0.22, "#0c0911": -0.5, "#3a3245": -0.25, "#302938": 0.1, "#8c8398": 0.55, "#120d18": -0.2 }),
-  ...shades(cap, { "#150f1a": -0.4, "#352e3e": 0, "#0b0810": -0.6, "#85798f": 0.45 }),
-});
-const NINE = "The 9PM slab and ball cap are shared by the line; this edition's exact color is from memory.";
+const NINE = "The slab, ball cap and big numeral were checked on sister bottles; this edition's own colors are from memory.";
+const CHROME = paint("#aeb2bd"), SMOKE: Material = { base: "#4a474e", lit: "#ffffff", shade: "#19161c" };
+/** Narrow lines turning square corners, like a maze. */
+const maze = (color: string) => steps(4).map((row) => steps(4).map((i) => line(`M${-46 + i * 26} ${-176 + row * 42}h18v30h-10v-18`, color, 2)).join("")).join("");
+const grit = (color: string) => steps(70).map((i) => rect(-46 + ((i * 37.7) % 92), -180 + ((i * 61.3) % 166), 1.5 + (i % 3), 1.5, color)).join("");
 
-/** Turathi: lacquer behind an ornamental metal screen. */
-const turathi = (color: string, metal: Material): Drawing => guess("An ornate metal and lacquer block in the named color; the pattern and cap are from memory.", () => ({
-  body: box(64, -164, 0, 6), half: 64, top: -164, glass: color,
-  behind: solid(box(22, -180, -160, 1), metal, 22) + solid(mirrored([[26, -236, 8], [38, -222, 4], [38, -176, 2]]), metal, 38) + rect(-38, -212, 76, 24, color) + steps(4).map((i) => shape(flat(-28.5 + i * 19, -210, -21.5 + i * 19, -200, -28.5 + i * 19, -190, -35.5 + i * 19, -200), metal.base)).join("") + solid(box(10, -246, -234, 5), metal, 10),
-  front: steps(5).map((row) => steps(5).map((i) => line(circle(-56 + i * 28, -152 + row * 35, 17), metal.base, 3)).join("")).join("") + line("M-62 -162H62V-2H-62Z", metal.shade, 6) + line("M-61 -3V-161H61", metal.lit, 2)
-    + shape(box(36, -112, -52, 3), metal.shade) + shape(box(34, -110, -54, 2), metal.base) + rect(-34, -110, 68, 3, metal.lit) + print(-95, [24, 15, 19], metal.shade, 6, 5),
-  shine: false,
-}));
+/** Turathi: wide sloping shoulders cut in facets, narrowing to the foot, under a flared metal stopper. */
+const turathi = (color: string, metal: Material, ink: string): Portrait => {
+  const light = mix(color, "#ffffff", 0.28), dark = mix(color, INK, 0.35);
+  return {
+    body: mirrored([[27, -170, 3], [86, -148, 7], [78, -112, 8], [44, 0, 8]]), half: 82, top: -170, glass: color,
+    behind: solid(box(27, -182, -164, 2), metal, 27) + solid(mirrored([[27, -262, 9], [35, -248, 6], [19, -212, 20], [27, -178, 2]]), metal, 32) + line("M-10 -250C-6 -226 -7 -202 -13 -182M10 -250C6 -226 7 -202 13 -182", metal.shade, 1.8) + shape(oval(0, -257, 24, 4.5), metal.lit),
+    front: shape(flat(-27, -170, 27, -170, 48, -142, -48, -142), light) + shape(flat(-27, -170, -48, -142, -90, -146), mix(color, "#ffffff", 0.45)) + shape(flat(27, -170, 48, -142, 90, -146), dark)
+      + shape(flat(-90, -146, -48, -142, -28, -16, -46, 0), light, 0.75) + shape(flat(90, -146, 48, -142, 28, -16, 46, 0), dark) + shape(flat(-28, -16, 28, -16, 46, 0, -46, 0), dark, 0.7)
+      + script(-104, 23, ink, 4) + print(-84, [19], ink, 5) + print(-32, [13], ink, 3.5),
+    shine: "M-68 -136L-58 -92",
+  };
+};
 
 /* Rasasi and Al Haramain */
 
-const hawas = (glass: string, juice: string, ink = mix(juice, INK, 0.6)) => sister(gulfA, "rasasi-hawas-for-him-edp", { "#c3c4e6": glass, "#a3b9e8": juice, "#6f83c6": mix(juice, INK, 0.3), "#4c4f7d": ink });
-const HAWAS = "The line shares one bottle; this edition's color is from memory or its name.";
-const kobra = (): Portrait => {
-  const bottle = hawas("#2a2630", "#34303c", "#1d1226")();
-  return { ...bottle, opacity: 1, over: snake(62, -112, 3, 32, paint("#5f9a57")) };
-};
-const amber = (metal: Material, panel?: string) => () => amberOud(metal, metal.shade, panel);
-const AMBER = "Same block as the Gold and Rouge editions; the split between metal and color is a guess.";
-const yuqawam = (leaf: string) => sister(gulfA, "rasasi-la-yuqawam-edp", shades(leaf, { "#b07a2c": -0.15, "#d9aa4a": 0.1, "#c79338": 0, "#e9c670": 0.3, "#bc872f": -0.1, "#7a4c14": -0.5 }));
+const BLOCK = "The block, groove and corner arc were checked on six sister bottles; this edition's own colors are from memory.";
+const metalPlate = (color: string): Material => ({ base: color, lit: mix(color, "#ffffff", 0.5), shade: mix(color, INK, 0.38) });
 
 /* Other Gulf houses */
 
-const shaghaf = (color: string) => sister(gulfB, "swiss-arabian-shaghaf-oud-edp", { "#d9a030": color, "#a96f18": mix(color, GOLD.shade, 0.6) });
-const barakkat = (glass: string, juice: string, dark: string) => sister(gulfB, "fragrance-world-barakkat-rouge-540-extrait-extrait", { "#c4161f": glass, "#e02a2c": juice, "#6d0713": dark, "#ff8a7a": "#ffffff" });
+const SHAGHAF = "The slab and faceted cap were checked on five sister bottles; this one's color is only described.";
+const barakkat = (glass: string, juice: string, dark: string) => () => recolor(gulfB["fragrance-world-barakkat-rouge-540-extrait-extrait"].draw(), { "#c4161f": glass, "#e02a2c": juice, "#6d0713": dark, "#ff8a7a": "#ffffff" });
 const BARAKKAT = "Drawn as the Extrait bottle in this scent's colors; its own bottle could not be confirmed.";
 
-/** Island: rippled glass, a gold plaque and a patterned gold cap. */
-const island = (color: string, sure: boolean): Drawing => ({
-  sure, note: sure ? "Textured body, patterned gold cap and gold plaque are described; the ripple layout is approximate." : "Drawn as the Island bottle in this flanker's colors; only a gold engraved cap is described.",
-  draw: () => ({
-    body: box(62, -168, 0, 7), half: 62, top: -168, glass: color,
-    behind: solid(box(24, -182, -164, 1), GOLD, 24) + solid(box(36, -244, -180, 5, 2), GOLD, 36) + clipped(box(36, -236, -188, 1), steps(4).map((row) => line(steps(7).reduce((d) => `${d}q6 -9 12 0`, `M${-42 - (row % 2) * 6} ${-226 + row * 12}`), GOLD.shade, 2.5)).join("")),
-    front: steps(11).map((row) => line(steps(5).reduce((d, i) => `${d}q${i % 2 ? "15 9" : "15 -9"} 30 0`, `M${-74 + (row % 3) * 6} ${-156 + row * 15}`), mix(color, row % 2 ? "#ffffff" : INK, 0.28), 4)).join("")
-      + rect(-37, -110, 76, 50, INK, 0.3) + rect(-38, -112, 76, 50, GOLD.base) + shape(flat(-38, -112, 8, -112, -14, -62, -38, -62), GOLD.lit, 0.6) + line("M-34 -108H34V-66H-34Z", GOLD.shade, 1.5) + print(-97, [25, 17], GOLD.shade, 7, 7),
-  }),
+/** Kalemat in smoked glass. */
+const blackKalemat = () => recolor(gulfB["arabian-oud-kalemat-edp"].draw(), { "#f6e3b5": "#4a424c", "#d88a22": "#2c2429", "#8a4a12": "#17111b", "#e9b765": "#3a323c", "#fff0cd": "#85798f", "#a35f16": "#17111b" });
+
+/** Island: glass pressed with a fine diamond weave, a gold plaque set high and a flared gold cap. */
+const island = (top: string, bottom: string): Portrait => {
+  const mesh = steps(17).map((i) => `M-60 ${-190 + i * 13}L60 ${-130 + i * 13}M-60 ${-190 + i * 13}L60 ${-250 + i * 13}`).join("");
+  return {
+    body: mirrored([[38, -186, 3], [57, -166, 5], [57, 0, 6]]), half: 57, top: -186, glass: top,
+    behind: solid(box(24, -204, -182, 2), GOLD, 24) + solid(mirrored([[33, -262, 3], [24, -232, 12], [27, -198, 2]]), CHAMPAGNE, 31) + ribs(30, -258, -200, 9, CHAMPAGNE.shade, 0.55) + rect(-33, -262, 66, 4, CHAMPAGNE.lit),
+    front: fade(57, -186, 0, top, bottom, 7) + line(mesh, "#ffffff", 1, 0.3) + shape(flat(38, -186, 57, -166, 57, 0, 40, 0), INK, 0.2) + rect(-57, -166, 114, 2, "#ffffff", 0.35)
+      + rect(-29, -142, 60, 54, INK, 0.3) + rect(-30, -144, 60, 54, GOLD.shade) + rect(-28, -142, 56, 50, CHAMPAGNE.base) + shape(flat(-28, -142, 6, -142, -16, -92, -28, -92), CHAMPAGNE.lit, 0.7) + print(-128, [21], "#4a3418", 7) + print(-114, [15, 19], "#4a3418", 3, 6),
+    shine: "M-46 -154V-120",
+  };
+};
+
+/** Bharara King: a round-shouldered bottle with a stout neck, a ringed cap and a tall black label. */
+const king = (glass: string, cap: Material, label = "#17131a", ink = "#d9b3a2"): Portrait => ({
+  body: mirrored([[23, -206, 2], [23, -190, 8], [52, -166, 22], [52, 0, 9]]), half: 52, top: -206, glass,
+  behind: solid(box(27, -258, -204, 6, 2), cap, 27) + rect(-27, -222, 54, 3, cap.shade) + rect(-27, -215, 54, 3, cap.shade) + rect(-27, -246, 54, 2.5, cap.lit),
+  front: rect(-52, -206, 12, 206, "#ffffff", 0.28) + rect(34, -206, 18, 206, INK, 0.25) + rect(-37, -148, 74, 126, ink) + rect(-35.5, -146.5, 71, 123, label) + print(-132, [27], ink, 7) + rect(6, -92, 24, 6, ink) + rect(-29, -50, 34, 3, ink) + rect(-29, -36, 16, 3, ink) + rect(14, -36, 16, 3, ink),
+  shine: "M-45 -150V-84",
 });
 
-/** A black block wearing a crown. */
-const king = (glass: string): Drawing => guess("The crown on the cap is known; the bottle color and plate are from memory.", () => ({
-  body: box(66, -158, 0, 8), half: 66, top: -158, glass,
-  behind: solid(box(24, -174, -154, 1), GOLD, 24) + solid("M-36 -170V-206L-46 -240L-24 -218L0 -252L24 -218L46 -240L36 -206V-170Z", GOLD, 38) + [[-46, -241], [0, -253], [46, -241]].map(([x, y]) => shape(circle(x, y, 5), GOLD.lit) + shape(circle(x + 1, y + 1, 3), GOLD.shade)).join("")
-    + rect(-36, -192, 72, 14, GOLD.shade) + steps(5).map((i) => shape(flat(-28 + i * 14, -191, -23 + i * 14, -185, -28 + i * 14, -179, -33 + i * 14, -185), i % 2 ? "#b3202c" : "#ffffff")).join(""),
-  front: shape(flat(-66, -158, 20, -158, -66, -40), "#ffffff", 0.1) + line("M-56 -148H56V-10H-56Z", GOLD.base, 2) + shape(box(38, -108, -52, 2), GOLD.shade) + shape(box(36, -106, -54, 1), GOLD.base) + rect(-36, -106, 72, 3, GOLD.lit) + print(-92, [25, 16, 20], "#4a2a08", 6, 5),
-  shine: "M-46 -136V-114",
-}));
+/* Maison Alhambra */
+
+/** The 80 ml bottles: a soft-shouldered block, clear over a painted foot, with a twisted oval glass stopper. */
+const duo = (juice: string, foot: string, stopper: Material): Portrait => ({
+  body: mirrored([[42, -178, 14], [55, -160, 12], [55, 0, 8]]), half: 55, top: -178, inner: mirrored([[36, -168, 10], [47, -154, 9], [47, 0, 0]]), glass: "#f4f6f6", liquid: juice, fill: -160,
+  behind: solid(box(27, -214, -174, 3), stopper, 27) + rect(-27, -200, 54, 11, foot) + solid(box(38, -262, -212, 20, 16), stopper, 38) + clipped(box(38, -262, -212, 20, 16), steps(9).map((i) => line(`M${-46 + i * 11} -210L${-30 + i * 11} -264`, i % 2 ? stopper.lit : stopper.shade, 2.5)).join("")),
+  front: rect(-55, -52, 110, 52, foot) + rect(-55, -52, 110, 2.5, mix(foot, "#ffffff", 0.35)) + print(-124, [20, 15], INK, 6, 6) + print(-96, [18], INK, 2.5) + print(-28, [13], "#ffffff", 4),
+  shine: "M-49 -146V-80",
+});
+
+/** Salvo: a rounded block that fades to clear at the foot, with a tall dark cap. */
+const salvo = (top: string, bottom: string): Portrait => ({
+  body: mirrored([[50, -174, 16], [54, -156, 10], [54, 0, 8]]), half: 54, top: -174, glass: top,
+  behind: solid(box(21, -194, -170, 1), GUNMETAL, 21) + solid(box(30, -262, -190, 4, 2), BLACK, 30) + rect(-30, -204, 60, 2.5, GUNMETAL.base),
+  front: rect(-54, -174, 108, 80, top) + fade(54, -96, -12, top, bottom, 6) + rect(-54, -12, 108, 12, mix(bottom, "#ffffff", 0.5)) + print(-116, [29], "#ffffff", 8) + print(-100, [12], "#ffffff", 3) + print(-46, [12], "#ffffff", 4),
+  shine: "M-42 -156V-124",
+});
+
+/** Glacier: glass with deep flutes at the neck and a slim plain cap. */
+const glacier = (top: string, bottom: string, cap: Material): Portrait => ({
+  body: mirrored([[36, -180, 8], [54, -160, 8], [50, -120, 14], [54, -90, 14], [50, 0, 8]]), half: 54, top: -180, glass: top,
+  behind: solid(box(20, -196, -176, 1), cap, 20) + solid(box(23, -262, -192, 2), cap, 23),
+  front: fade(54, -180, -14, top, bottom, 6) + rect(-54, -14, 108, 14, "#eef6fa", 0.8) + steps(6).map((i) => line(`M${-25 + i * 10} -180V-128`, i % 2 ? "#ffffff" : INK, 3, 0.35)).join("") + print(-112, [30], cap.lit, 7) + print(-52, [13], cap.lit, 4),
+  shine: "M-44 -150V-104",
+});
+
+/** Kismet: an eight-sided flask with a small gold medal and a ribbed gold cap. */
+const kismet = (juice: string, ink: string): Portrait => ({
+  body: mirrored([[36, -178, 3], [58, -152, 4], [58, -26, 4], [44, 0, 4]]), half: 58, top: -178, inner: mirrored([[30, -168, 3], [49, -147, 3], [49, -30, 3], [38, -16, 3]]), glass: "#f6f7f4", liquid: juice, fill: -146,
+  behind: solid(box(24, -196, -174, 1), GOLD, 24) + solid(box(33, -256, -192, 4, 2), GOLD, 33) + ribs(33, -238, -210, 12, GOLD.shade, 0.6),
+  front: line("M-30 -178L-34 -150V-28L-28 0M30 -178L34 -150V-28L28 0", "#ffffff", 2.5, 0.7) + shape(circle(0, -128, 14), GOLD.shade) + shape(circle(-0.6, -129, 12.5), GOLD.lit) + shape(circle(0, -128, 7), GOLD.base) + script(-92, 24, ink, 3.5) + print(-74, [18], ink, 3.5) + print(-48, [11], ink, 4),
+  shine: "M-50 -134V-90",
+});
 
 /** Al Rehab's 6 ml roll-on: a slim vial with a screw cap and a foil label. */
 const rollOn = (juice: string, label: Material, ink = label.shade) => guess("The shared vial and gold cap are known; label art and colors are guesses.", () => ({
@@ -201,13 +223,12 @@ const rollOn = (juice: string, label: Material, ink = label.shade) => guess("The
 }));
 
 const SHARED = "Same bottle as its sister scent; this edition's exact color is a guess.";
-const ECHO = "Color follows the scent it echoes, on the bottle drawn for its sister; its own bottle is not confirmed.";
-const PRIVATE = "Shares the house's 80 ml bottle; glass color and plate are inferred.";
+const ECHO = "Drawn on a sister bottle that was checked; this scent's own colors were not seen.";
 
 export const gulfC: Drawings = {
-  "amouage-epic-man-edp": known(() => amouageMan("#0f6b4a", GOLD, "#ecc15f", "#c8f4dc"), "Heavy green glass and gold cap are described."),
-  "amouage-crimson-rocks-edp": known(() => amouageWoman("#b01f31"), "Crimson bottle confirmed by shops."),
-  "amouage-boundless-edp": known(() => amouageMan("#5a3140", GOLD, "#ecc15f", "#f0b070"), "Described as brownish purple."),
+  "amouage-epic-man-edp": guess("Heavy green glass and a gold cap are described; no picture was compared.", () => amouageMan("#0f6b4a", GOLD, "#ecc15f", "#c8f4dc")),
+  "amouage-crimson-rocks-edp": guess("Shops describe the bottle as crimson; no picture was compared.", () => amouageWoman("#b01f31")),
+  "amouage-boundless-edp": guess("Described as brownish purple; no picture was compared.", () => amouageMan("#5a3140", GOLD, "#ecc15f", "#f0b070")),
   "amouage-interlude-53-extrait": man("#132c6e", undefined, "#8fd0ff"),
   "amouage-interlude-black-iris-edp": man("#1f1b33", undefined, "#a99be8"),
   "amouage-interlude-woman-edp": woman("#1f48a5"),
@@ -238,101 +259,83 @@ export const gulfC: Drawings = {
   "amouage-guidance-46-extrait": woman("#df8f80", "#6f2f22"),
   "amouage-material-edp": woman("#a8662a", "#ffe5a0"),
   "amouage-search-edp": man("#b9552f"),
-  "amouage-purpose-edp": man("#3b2a26"),
-  "amouage-purpose-50-extrait": man("#241a1a"),
+  "amouage-purpose-edp": seen(() => amouageMan("#23493a", IVORY, "#e9e6da", "#c9973a")),
+  "amouage-purpose-50-extrait": guess("Drawn as Purpose, which was checked, in a deeper green; its own colors were not seen.", () => amouageMan("#16302a", IVORY, "#ecc15f", "#c9973a")),
   "amouage-opus-v-edp": opus("#efe6dc", "#b79ad6"),
   "amouage-opus-vi-edp": opus("#e9d8bd", "#e08a2c"),
   "amouage-opus-vii-edp": opus("#dcdccb", "#3f8a5a"),
 
-  "lattafa-khamrah-qahwa-edp": known(khamrah("#e6d3c0", "#6b3216", "#7d4526"), "The Khamrah tumbler in coffee brown."),
-  "lattafa-khamrah-dukhan-edp": guess(SHARED, khamrah("#cfcbd0", "#4a3436", "#4a434e")),
-  "lattafa-yara-moi-edp": known(yara("#f6ead8")),
-  "lattafa-yara-tous-edp": known(yara("#f6a94f")),
-  "lattafa-yara-candy-edp": guess(SHARED, yara("#ee5f97")),
-  "lattafa-yara-elixir-edp": guess("The crossed bands and medallion are described; the deeper pink is from memory.", yara("#cf4a72")),
-  "lattafa-asad-zanzibar-edp": guess(SHARED, asad("#1d5c86")),
-  "lattafa-asad-bourbon-edp": guess(SHARED, asad("#6b3a20")),
-  "lattafa-asad-elixir-edp": guess(SHARED, asad("#4a1620")),
-  "lattafa-badee-al-oud-amethyst-edp": known(badee("#5b2a78")),
-  "lattafa-badee-al-oud-honor-and-glory-edp": known(badee("#f4eee2")),
-  "lattafa-badee-al-oud-sublime-edp": known(badee("#a11722")),
-  "lattafa-badee-al-oud-noble-blush-edp": guess(SHARED, badee("#e6a7b2")),
-  "lattafa-fakhar-gold-extrait": guess("The round Fakhar flask in gold; the ring and cap colors are guesses.", () => fakharRound("#d9a843", paint("#b9801f"), GOLD, "#f3d88f")),
-  "lattafa-oud-mood-edp": guess("Thick glass, white braided ribbon and heavy gold cap are described; the juice color is a guess.", sister(lattafa, "lattafa-musk-mood-edp", { "#f4dfc0": "#b5662a" })),
-  "lattafa-opulent-musk-edp": guess(SHARED, sister(lattafa, "lattafa-opulent-red-edp", { "#8e0f22": "#f3e9df", "#c01c32": "#f0dcc4", ...trade(paint("#b3162d"), IVORY) })),
-  "lattafa-teriaq-edp": guess("Black cap with gold trim and a gold snake is described; the glass shape and juice are guesses.", teriaq),
   "lattafa-vintage-radio-edp": guess("Shops confirm a bottle styled as a classic radio; the layout and colors are guesses.", radio),
-  "lattafa-eclaire-edp": guess("Soft pink with a finish like running icing is described; buyers also report tan. Outline and cap are guesses.", eclaire),
 
-  "armaf-club-de-nuit-intense-man-edp": known(sister(gulfA, "armaf-club-de-nuit-intense-man-edt", {})),
-  "armaf-club-de-nuit-intense-man-parfum": known(sister(gulfA, "armaf-club-de-nuit-intense-man-edt", {})),
-  "armaf-club-de-nuit-intense-woman-edp": guess(SHARED, night("#5a1f3a", GOLD)),
-  "armaf-club-de-nuit-urban-man-edp": guess(SHARED, night("#5a6370", STEEL)),
-  "armaf-club-de-nuit-oud-parfum": guess(SHARED, night("#4a2a1c", GOLD)),
-  "armaf-club-de-nuit-maleka-edp": guess(SHARED, night("#c98aa0", GOLD, "#6b2440")),
-  "armaf-club-de-nuit-precieux-i-extrait": guess(SHARED, night("#dcd6cf", GOLD, "#7a4a0c")),
-  "armaf-club-de-nuit-lionheart-man-edp": guess("The lion follows the name; the layout and colors are guesses.", () => lion("#26202b", GOLD, BLACK)),
-  "armaf-club-de-nuit-lionheart-woman-edp": guess("The lion follows the name; the layout and colors are guesses.", () => lion("#8f2338", ROSE_GOLD, ROSE_GOLD)),
-  "armaf-odyssey-homme-edp": odyssey("#2a2630", "#4a3a34"),
-  "armaf-odyssey-homme-white-edition-edp": odyssey("#eceef2", "#fbf7ee"),
-  "armaf-odyssey-mandarin-sky-edp": odyssey("#ee7a2a", "#24508f"),
-  "armaf-odyssey-mandarin-sky-elixir-edp": odyssey("#b8431c", "#2a2630", GOLD),
-  "armaf-odyssey-mega-edp": odyssey("#2a5fae", "#1b2d5c"),
-  "armaf-odyssey-aqua-edp": odyssey("#3fb0c9", "#1f6f8f"),
-  "armaf-odyssey-limoni-edp": odyssey("#f1d63c", "#6f9a3a"),
-  "armaf-odyssey-candee-edp": odyssey("#f0a0be", "#d9538a"),
-  "armaf-odyssey-tyrant-edp": odyssey("#3a1a20", "#8e1626"),
-  "armaf-odyssey-dubai-chocolat-edp": odyssey("#5a3222", "#8fae4a", GOLD),
+  "armaf-club-de-nuit-intense-man-edp": guess("Drawn as the first Intense Man, which was checked; whether the EDP prints anything different was not seen.", () => club({ glass: "#232127", cap: BLACK, medal: paint("#4a464f"), ink: "#c9ccd6" })),
+  "armaf-club-de-nuit-intense-man-parfum": known(() => club({ glass: "#6b6a6e", cap: paint("#5a595e"), medal: paint("#55535a"), ink: "#1d1a20", decor: rect(-70, -178, 140, 60, "#ffffff", 0.12) }), "Compared with the grey limited edition Parfum."),
+  "armaf-club-de-nuit-intense-woman-edp": guess(CLUB, () => club({ glass: "#241f26", cap: GOLD, medal: GOLD, ink: "#e6c06a" })),
+  "armaf-club-de-nuit-urban-man-edp": guess(CLUB, () => club({ glass: "#dfe3e6", liquid: "#8d97a3", cap: GUNMETAL, medal: GUNMETAL, ink: "#26222c" })),
+  "armaf-club-de-nuit-oud-parfum": guess(CLUB, () => club({ glass: "#4a2a1c", cap: GOLD, medal: GOLD, ink: "#ffe5a0" })),
+  "armaf-club-de-nuit-maleka-edp": seen(() => club({ glass: "#75408c", cap: CHAMPAGNE, medal: CHAMPAGNE, ink: "#d9b8ea", decor: line("M-61 -168H61V-12H-61Z", "#b98acc", 2, 0.7) })),
+  "armaf-club-de-nuit-precieux-i-extrait": seen(precieux),
+  "armaf-club-de-nuit-lionheart-man-edp": seen(() => lionheart("#211e20", { base: "#a8935c", lit: "#e3d3a0", shade: "#5c4c26" })),
+  "armaf-club-de-nuit-lionheart-woman-edp": guess("Drawn as Lionheart Man, which was checked; the red and rose gold are guesses.", () => lionheart("#8f2338", ROSE_GOLD)),
+  "armaf-odyssey-homme-edp": guess(SLEEVE, () => mug({ body: "#242127", cap: GUNMETAL, ink: "#d9d6da", foot: GUNMETAL })),
+  "armaf-odyssey-homme-white-edition-edp": seen(() => mug({ body: "#f6f6f8", cap: { base: "#5d4a4a", lit: "#d9c6c4", shade: "#2c2024" }, ink: "#3a3034", foot: paint("#b9a8a6") })),
+  "armaf-odyssey-mandarin-sky-edp": seen(() => mug({ body: "#5ab4d6", cap: paint("#f27a1f"), ink: "#3a86a8", decor: leather("#5ab4d6") })),
+  "armaf-odyssey-mandarin-sky-elixir-edp": seen(() => mug({ body: "#f58a1e", cap: paint("#1f4fb4"), ink: "#ffd9a8", decor: leather("#f58a1e") })),
+  "armaf-odyssey-mega-edp": guess(SLEEVE, () => mug({ body: "#2a5fae", cap: STEEL, ink: "#dfe6f2", foot: STEEL })),
+  "armaf-odyssey-aqua-edp": seen(() => mug({ body: "#1f9a72", cap: CHAMPAGNE, ink: "#ffffff", decor: fade(62, -176, 0, "#118a5c", "#8fd6d0") + runs("#eafaf2") })),
+  "armaf-odyssey-limoni-edp": seen(() => mug({ body: "#bcd62e", cap: paint("#f6c81f"), ink: "#2c3a1c", strap: "#cfe04a", decor: leaves("#5f8f2a") })),
+  "armaf-odyssey-candee-edp": seen(() => mug({ body: "#fbf6f4", cap: paint("#f2a0a8"), ink: "#c98a6c", strap: "#f7efec", decor: stripes("#f6c3c8") })),
+  "armaf-odyssey-tyrant-edp": seen(() => mug({ body: "#a8641c", cap: paint("#6f8a24"), ink: "#fff3c4", decor: camo("#f0c21f"), foot: paint("#6f8a24") })),
+  "armaf-odyssey-dubai-chocolat-edp": seen(() => mug({ body: "#9cc06a", cap: paint("#5a3222"), ink: "#e6b84a", strap: "#4a281c", decor: camo("#86ab55") + [[44, -70], [-48, -30], [30, -30]].map(([x, y]) => shape(circle(x, y, 7), "#f2c62c")).join("") })),
 
-  "afnan-9pm-rebel-edp": known(nine("#b81d2c", "#2a2028"), "A bold red bottle is described; the cap color is from memory."),
-  "afnan-9pm-elixir-extrait": guess(NINE, nine("#3a1420")),
-  "afnan-9pm-night-out-extrait": guess(NINE, nine("#232a5c")),
-  "afnan-9pm-pour-femme-edp": guess(NINE, nine("#7d4a9c")),
-  "afnan-9am-edp": guess(NINE, nine("#eceaf0", "#d5d6de")),
-  "afnan-9am-dive-edp": guess(NINE, nine("#2a86b0")),
-  "afnan-9am-pour-femme-edp": guess(NINE, nine("#efb0c2")),
-  "afnan-supremacy-silver-edp": known(() => supremacy({ glass: "#c3c8d6", bands: ["#b7bdcc", "#a9b0c2", "#98a0b5"], cap: STEEL, ring: STEEL, badge: STEEL, face: "#4a5168", ink: "#2c3246" })),
-  "afnan-supremacy-collectors-edition-edp": guess(SHARED, () => supremacy({ glass: "#1d4a52", bands: ["#22606a", "#2a7580", "#378c96"], cap: GOLD, ring: GOLD, badge: GOLD, face: "#173c44", ink: "#ffe5a0" })),
-  "afnan-turathi-blue-edp": turathi("#1f4f9e", STEEL),
-  "afnan-turathi-brown-edp": turathi("#5b3018", GOLD),
-  "afnan-turathi-electric-edp": turathi("#1fa3c4", STEEL),
+  "afnan-9pm-rebel-edp": seen(() => nine({ panel: "#6f6864", mark: "#c4182c", ball: SMOKE, glass: "#7d1424" })),
+  "afnan-9pm-elixir-extrait": seen(() => nine({ panel: "#5b2a1c", mark: "#ecc878", ball: SMOKE, glass: "#1d1719", decor: maze("#2c1512") })),
+  "afnan-9pm-night-out-extrait": seen(() => nine({ panel: "#26252a", mark: "#f3f4f7", ball: paint("#2a282e"), glass: "#3a393f", decor: grit("#8d8c94") })),
+  "afnan-9pm-pour-femme-edp": seen(() => nine({ panel: "#b98fd0", mark: "#1d1a20", ball: CHROME })),
+  "afnan-9am-edp": seen(() => nine({ panel: "#f0dcae", mark: "#b9b3c4", ball: { base: "#d9a06c", lit: "#ffe9d0", shade: "#8a5230" }, glass: "#e3dfee" })),
+  "afnan-9am-dive-edp": known(() => nine({ panel: "#174a7a", mark: "#9fd0ea", ball: CHROME, glass: "#2a7fa8" }), "Compared with the small picture of its gift set."),
+  "afnan-9am-pour-femme-edp": guess(NINE, () => nine({ panel: "#f3b9c6", mark: "#8a4a5c", ball: CHROME })),
+  "afnan-supremacy-silver-edp": seen(() => supremacy({ glass: "#c9cbcf", metal: STEEL, crest: paint("#b4b7bd"), ink: "#ffffff" })),
+  "afnan-supremacy-collectors-edition-edp": seen(() => supremacy({ glass: "#d3d2d0", metal: BLACK, crest: paint("#2c2a30"), ink: "#a39f9a", decor: steps(60).map((i) => rect(n(-66 + ((i * 41.3) % 132)), n(-164 + ((i * 67.9) % 162)), 1.4 + (i % 3) * 0.7, 1.8, "#3a373d")).join("") })),
+  "afnan-turathi-blue-edp": seen(() => turathi("#1c2650", STEEL, "#d9deea")),
+  "afnan-turathi-brown-edp": seen(() => turathi("#8a3d1c", CHAMPAGNE, "#f0cf9a")),
+  "afnan-turathi-electric-edp": known(() => turathi("#8fb4ea", ONYX, "#26345c"), "Compared with a picture of it in splashing water; the lower edge is hard to see."),
 
-  "rasasi-hawas-kobra-edp": guess("A black bottle with a snake wrapped around it is described; the snake's color and coils are guesses.", kobra),
-  "rasasi-hawas-ice-edp": known(hawas("#e6f3fa", "#8fcdea"), "Blue showing through clear glass is described."),
-  "rasasi-hawas-fire-edp": guess(HAWAS, hawas("#f0b09a", "#dc4a26")),
-  "rasasi-hawas-black-edp": guess(HAWAS, hawas("#3a3640", "#25212b")),
-  "rasasi-hawas-elixir-edp": guess(HAWAS, hawas("#6d7fb8", "#23357e")),
-  "rasasi-hawas-tropical-edp": guess(HAWAS, hawas("#c4ecd8", "#35b48c")),
-  "rasasi-hawas-malibu-edp": guess(HAWAS, hawas("#f8dcc0", "#f59a62")),
-  "rasasi-hawas-atlantis-edp": guess(HAWAS, hawas("#b4e2e8", "#1f95ae")),
-  "rasasi-hawas-for-her-edp": guess(HAWAS, hawas("#f6d3de", "#e88ba8")),
-  "rasasi-la-yuqawam-femme-edp": guess(SHARED, yuqawam("#d9a090")),
-  "rasasi-la-yuqawam-tobacco-blaze-edp": guess(SHARED, yuqawam("#7d3a1e")),
+  "rasasi-hawas-kobra-edp": seen(() => hawas({ top: "#26242a", cap: BLACK, ink: "#a9a7ae" })),
+  "rasasi-hawas-ice-edp": seen(() => hawas({ top: "#9a9ed0", bottom: "#33609a", cap: paint("#e9ebe4"), ink: "#ffffff", clear: true })),
+  "rasasi-hawas-fire-edp": seen(() => hawas({ top: "#e0243c", bottom: "#3a0c14", cap: BLACK, ink: "#ffffff" })),
+  "rasasi-hawas-black-edp": seen(() => hawas({ top: "#1c191e", cap: BLACK, ink: "#c9a86c", clear: true })),
+  "rasasi-hawas-elixir-edp": seen(() => hawas({ top: "#dc9c6a", bottom: "#e6ae80", cap: { base: "#c98a5c", lit: "#ffe3cc", shade: "#7d4826" }, ink: "#4a2c1c" })),
+  "rasasi-hawas-tropical-edp": seen(() => hawas({ top: "#4fc0a0", bottom: "#8adcc4", cap: paint("#dcdde8"), ink: "#ffffff", clear: true })),
+  "rasasi-hawas-malibu-edp": seen(() => hawas({ top: "#12191c", bottom: "#a9d6d9", cap: BLACK, ink: "#e6c79c" })),
+  "rasasi-hawas-atlantis-edp": seen(() => hawas({ top: "#1f8a62", bottom: "#24489a", cap: paint("#a3a5ab"), ink: "#c9e6f0" })),
+  "rasasi-hawas-for-her-edp": seen(() => hawas({ top: "#f6e3a0", bottom: "#f4dc94", cap: CHAMPAGNE, ink: "#c9a86c", clear: true })),
+  "rasasi-la-yuqawam-femme-edp": guess("Drawn on the Tobacco Blaze bottle, which was checked; the colors are guesses.", () => yuqawam("#d9a090", paint("#a3574f"), "#f3d8c0")),
+  "rasasi-la-yuqawam-tobacco-blaze-edp": seen(() => yuqawam("#33241f", paint("#3f2824"), "#b0693c")),
 
-  "al-haramain-amber-oud-edp": guess(AMBER, amber(GOLD, "#2b2026")),
-  "al-haramain-amber-oud-bleu-edition-edp": guess(AMBER, amber(STEEL, "#1f4f9e")),
-  "al-haramain-amber-oud-carbon-edition-edp": guess(AMBER, amber(paint("#4a4752"), "#26222c")),
-  "al-haramain-amber-oud-ruby-edition-edp": guess(AMBER, amber(GOLD, "#b0142e")),
-  "al-haramain-amber-oud-tobacco-edition-edp": guess(AMBER, amber(BRONZE, "#5b3018")),
-  "al-haramain-amber-oud-white-edition-edp": guess(AMBER, amber(GOLD, "#f6f1e8")),
-  "al-haramain-amber-oud-aqua-dubai-extrait": guess(AMBER, amber(GOLD, "#3cb0c4")),
-  "al-haramain-amber-oud-dubai-night-extrait": guess(AMBER, amber(GOLD, "#1b2350")),
-  "al-haramain-laventure-blanche-edp": guess(SHARED, sister(gulfA, "al-haramain-laventure-edp", shades("#f1f1ef", { "#262029": 0, "#3d3545": 0.8, "#17121b": -0.12, "#120d17": -0.3 }))),
+  "al-haramain-amber-oud-edp": guess(BLOCK, () => amberOud({ plate: metalPlate("#cf9f5c"), side: "#2b2026", ink: "#2b2026" })),
+  "al-haramain-amber-oud-bleu-edition-edp": seen(() => amberOud({ plate: metalPlate("#dba86a"), side: "#1f4fc4", ink: "#1f3a8a" })),
+  "al-haramain-amber-oud-carbon-edition-edp": guess(BLOCK, () => amberOud({ plate: metalPlate("#4a4a50"), side: "#dfe3e6", ink: "#c3c8d6" })),
+  "al-haramain-amber-oud-ruby-edition-edp": seen(() => amberOud({ plate: metalPlate("#d08a66"), side: "#6d1424", ink: "#8a1c2c" })),
+  "al-haramain-amber-oud-tobacco-edition-edp": seen(() => amberOud({ plate: metalPlate("#c98d76"), side: "#efe3dc", ink: "#7d4a3a" })),
+  "al-haramain-amber-oud-white-edition-edp": guess(BLOCK, () => amberOud({ plate: metalPlate("#f1ece4"), side: "#ffffff", ink: "#b98a3c", cap: metalPlate("#ece6dc") })),
+  "al-haramain-amber-oud-aqua-dubai-extrait": seen(() => amberOud({ plate: metalPlate("#28a9cf"), side: "#c9eef6", ink: "#d9f4fa", cap: metalPlate("#1f78a8") })),
+  "al-haramain-amber-oud-dubai-night-extrait": seen(() => amberOud({ plate: metalPlate("#343a86"), side: "#c9cfe6", ink: "#e0a98a", cap: metalPlate("#2f3478") })),
+  "al-haramain-laventure-blanche-edp": guess("The cube, window and stepped cap were checked on four sister bottles; the white is taken from the name.", () => laventure(paint("#f0f0ee"), paint("#e6e6e4"), "#c3c8d6", "#dfe6ec")),
 
-  "swiss-arabian-shaghaf-oud-abyad-edp": known(shaghaf("#f4eee2")),
-  "swiss-arabian-shaghaf-oud-aswad-edp": known(shaghaf("#2a2228")),
-  "swiss-arabian-shaghaf-oud-ahmar-edp": guess(SHARED, shaghaf("#a11722")),
-  "swiss-arabian-shaghaf-oud-azraq-edp": guess(SHARED, shaghaf("#1f4f9e")),
-  "arabian-oud-kalemat-black-edp": guess(SHARED, sister(gulfB, "arabian-oud-kalemat-edp", { "#f6e3b5": "#4a424c", "#d88a22": "#2c2429", "#8a4a12": "#17111b", "#e9b765": "#3a323c", "#fff0cd": "#85798f", "#a35f16": "#17111b" })),
+  "swiss-arabian-shaghaf-oud-abyad-edp": guess(SHAGHAF, () => shaghaf("#f4eee2", "#c9973a")),
+  "swiss-arabian-shaghaf-oud-aswad-edp": guess(SHAGHAF, () => shaghaf("#2a2228")),
+  "swiss-arabian-shaghaf-oud-ahmar-edp": seen(() => shaghaf("#a11326")),
+  "swiss-arabian-shaghaf-oud-azraq-edp": seen(() => shaghaf("#17375f")),
+  "arabian-oud-kalemat-black-edp": guess(SHARED, blackKalemat),
   "fragrance-world-barakkat-rouge-540-edp": guess(BARAKKAT, barakkat("#f8efe2", "#eab47a", "#8a3a1c")),
   "fragrance-world-barakkat-satin-oud-edp": guess(BARAKKAT, barakkat("#f3e6ea", "#c98a96", "#5a2438")),
   "fragrance-world-barakkat-ambre-eve-edp": guess(BARAKKAT, barakkat("#f8ead0", "#d98a35", "#6b3b1c")),
   "french-avenue-liquid-brun-edp": guess("A stately brown bottle in the style of the scent it echoes; the emblem is a plain shield and the metal is from memory.", () => royal("#7a4322", { metal: GOLD, cap: paint("#5a2f18") })),
-  "khadlaj-island-extrait": island("#1f8a80", true),
-  "khadlaj-island-dreams-extrait": island("#e79ab0", false),
-  "khadlaj-island-vanilla-dunes-extrait": island("#e6cf9f", false),
-  "bharara-king-edp": king("#221c28"),
-  "bharara-king-parfum": king("#4a1822"),
+  "khadlaj-island-extrait": guess("The woven glass, plaque and flared cap were checked on its sisters; this one's teal is only described.", () => island("#0f6f70", "#5cc4b4")),
+  "khadlaj-island-dreams-extrait": seen(() => island("#23282f", "#6f9aa8")),
+  "khadlaj-island-vanilla-dunes-extrait": seen(() => island("#33262c", "#c9713f")),
+  "bharara-king-edp": known(() => king("#3a2327", paint("#5b2f2c")), "Drawn as the dark 100 ml bottle; the 200 ml size is grey with a rose gold cap."),
+  "bharara-king-parfum": guess("The bottle was checked on the King EDP; the Parfum's own colors are from memory.", () => king("#221c28", GOLD, "#17131a", "#e6c06a")),
   "rayhaan-lion-edp": guess("A raised lion on the front is described, in pewter or antique copper; the bottle color is a guess.", () => lion("#2f2a30", paint("#b0764c"), paint("#3a3238"))),
 
   "al-rehab-choco-musk-oil": rollOn("#c98a4a", paint("#7a4526"), "#ffe5a0"),
@@ -345,11 +348,9 @@ export const gulfC: Drawings = {
   "al-rehab-dakar-oil": rollOn("#d9b45a", paint("#2f6b45"), "#ffe5a0"),
   "al-rehab-aroosah-oil": rollOn("#e6b860", paint("#b0243a"), "#ffe5a0"),
 
-  "maison-alhambra-woody-oud-edp": known(() => privateSlab("#3a3336", { cap: "#241f23", metal: STEEL }), "Same bottle as its later name, Dark Aoud."),
-  "maison-alhambra-toscano-leather-edp": guess(PRIVATE, () => privateSlab("#4a2a1c", { cap: "#2a1812" })),
-  "maison-alhambra-salvo-intense-edp": guess(ECHO, sister(alhambra, "maison-alhambra-salvo-edp", shades("#3a2430", { "#131a2c": -0.6, "#17233e": -0.45, "#1c2f54": -0.25, "#233d6c": 0, "#2f5189": 0.12 }))),
-  "maison-alhambra-glacier-bold-edp": guess(ECHO, sister(alhambra, "maison-alhambra-glacier-pour-homme-edp", { "#9fdcf0": "#4a5a80", "#3f9fd0": "#1f2f5c", "#e6fbff": "#9fb4dc", "#1d6f9f": "#0f1734" })),
-  "maison-alhambra-jean-lowe-immortel-edp": guess(ECHO, sister(alhambra, "maison-alhambra-jean-lowe-noir-edp", { "#3d2c2c": "#eef4f6", "#6a3a22": "#cfe2ea", "#f3dcb4": INK })),
-  "maison-alhambra-kismet-angel-edp": guess(ECHO, sister(alhambra, "maison-alhambra-kismet-magic-edp", { "#b5561f": "#d99a4e", "#2a1a1c": "#fff4dc", [GOLD.lit]: "#8f5a12" })),
-  "maison-alhambra-la-rouge-baroque-edp": guess(ECHO, sister(alhambra, "maison-alhambra-baroque-rouge-extrait-extrait", { "#b3182c": "#eab47a", "#e2606a": "#f8efe2" })),
+  "maison-alhambra-woody-oud-edp": guess("Drawn as Dark Aoud, which was compared and seems to be the same scent under a later name.", () => duo("#ece6c4", "#1f1b1e", GUNMETAL)),
+  "maison-alhambra-toscano-leather-edp": guess(ECHO, () => duo("#d9a05c", "#3f2218", paint("#7a5a48"))),
+  "maison-alhambra-salvo-intense-edp": known(() => salvo("#101a30", "#9fc0de"), "Compared with the 30 ml size."),
+  "maison-alhambra-glacier-bold-edp": guess(ECHO, () => glacier("#18254a", "#5f86bc", GOLD)),
+  "maison-alhambra-kismet-angel-edp": guess(ECHO, () => kismet("#d9923a", "#8f5a12")),
 };

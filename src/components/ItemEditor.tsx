@@ -41,7 +41,7 @@ export function ItemEditor({ slug, name, label, ranked, details }: { slug: strin
           <h2 id="have" className="text-3xl">What you have</h2>
           <LabelPicker current={label} onPick={changeLabel} disabled={busy} />
           {confirming === "want" && (
-            <Confirm text="This takes it off your ranked list." yes="Move to want to try" busy={busy} onNo={() => setConfirming(null)}
+            <Confirm text="This takes it off your ranked list." yes="Move to wishlist" busy={busy} onNo={() => setConfirming(null)}
               onYes={() => void save(() => setLabelAction(slug, "want"))} />
           )}
           {canBeRanked(label) && <div><Link href={`/rank/${slug}?again=1`} className={`btn mt-2 ${ranked ? "btn-line" : "btn-main"}`}>{ranked ? "Rank it again" : "Rank it"}</Link></div>}

@@ -164,3 +164,73 @@ describe("the simple Nez", () => {
 
   it("says so when it understood nothing", () => expect(ask("qwerty").picks).toEqual([]));
 });
+
+describe("what people really type to Nez", () => {
+  const slugs = (said: string, before: { said: string; picks: string[] }[] = []) => ask(said, before).picks.map(({ slug }) => slug);
+
+  it("keeps a number that is the whole name", () => {
+    for (const words of ["something like Chanel No. 5", "like chanel number 5", "like no 5"]) expect(ask(words).reply, words).toContain("No. 5");
+    expect(ask("something like 9pm").reply).toContain("9PM");
+  });
+
+  it("always offers a known dupe, even when the listed notes differ", () => {
+    expect(slugs("like Aventus but cheaper")).toContain("al-haramain-laventure-edp");
+    const compared = new Set(seedDupes.map(({ original }) => original));
+    const missed = scents.filter(({ slug }) => compared.has(slug)).filter((scent) => {
+      const answer = ask(`something like ${scent.brand} ${scent.name}`);
+      const dupes = new Set(seedDupes.filter(({ original }) => scents.some((other) => other.slug === original && other.brand === scent.brand && other.name === scent.name)).map(({ dupe }) => dupe));
+      return !answer.picks.some(({ slug }) => dupes.has(slug));
+    });
+    expect(missed.map(({ slug }) => slug)).toEqual([]);
+  });
+
+  it("doesn't recommend what someone just refused", () => {
+    expect(ask("I hate Sauvage")).toEqual({ reply: "No Sauvage, got it. What do you want instead? A note, a mood or a price is enough.", picks: [] });
+    expect(ask("I don’t want anything like Baccarat Rouge").picks).toEqual([]);
+    expect(ask("I don’t want to smell like a grandma").picks).toEqual([]);
+    expect(ask("something sweet, not like Baccarat Rouge").reply).not.toContain("If you like");
+  });
+
+  it("warns about allergies and still hears the rest of the wish", () => {
+    const answer = ask("I’m allergic to musk, something fresh");
+    expect(answer.reply).toMatch(/^I only know the listed notes, so check the ingredients/);
+    for (const { slug } of answer.picks) {
+      const notes = allNotes(scents.find((scent) => scent.slug === slug)!.notes);
+      expect(notes).not.toContain("musk");
+      expect(["bergamot", "lemon", "sea notes"].some((note) => (notes as string[]).includes(note))).toBe(true);
+    }
+  });
+
+  it("reads budgets the way people write them", () => {
+    for (const words of ["vanilla, my budget is 40", "vanilla under £40", "vanilla under €40"]) {
+      const { picks } = ask(words);
+      expect(picks.length, words).toBeGreaterThan(0);
+      for (const { priceUsd } of picks) expect(priceUsd, words).toBeLessThanOrEqual(40);
+    }
+    expect(ask("vanilla under £40").reply).toContain("in dollars");
+  });
+
+  it("says so when nothing is cheaper", () => {
+    const said = "something like Baccarat Rouge that won’t ruin me";
+    expect(ask("Cheaper, please", [{ said, picks: slugs(said) }]).reply).toContain("cheapest");
+  });
+
+  it("treats a city or the weather as a scene, not a perfume or the sea", () => {
+    expect(ask("new york city at night").reply).not.toContain("New York");
+    expect(ask("cozy for a rainy day").picks[0].why).toMatch(/vanilla|cinnamon|amber/);
+    expect(ask("after rain").picks[0].why).toMatch(/ozone|water notes|moss/);
+  });
+
+  it("compares when the sentence starts with a perfume", () => expect(ask("Aventus but smokier").reply).toContain("Aventus"));
+  it("asks one easy question for gifts and for surprise me", () => {
+    expect(ask("something for my mom").reply).toContain("Tell me one thing they like");
+    expect(ask("surprise me").reply).toContain("Sweet, fresh, woody or smoky");
+  });
+});
+
+it("reads \"eau de cologne\" as the kind of thing, unless it is named with its house", () => {
+  const scents = [{ name: "Eau de Cologne", brand: "Chanel" }];
+  expect(namedScent("eau de cologne for my dad", scents)).toBeNull();
+  expect(namedScent("something like an eau de cologne", scents)).toBeNull();
+  expect(namedScent("a dupe for Chanel Eau de Cologne", scents)).toBe(scents[0]);
+});

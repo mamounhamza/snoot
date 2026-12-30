@@ -147,7 +147,7 @@ describe("recommending", () => {
     const wish: Wish = { ...NO_WISH, love: ["vanilla", "tobacco"], season: "winter" };
     const why = (slug: string) => explain(recommend(list, wish).find((match) => match.slug === slug)!, wish, ["winter"]);
     expect(why("both")).toBe("Has vanilla and tobacco, plus bergamot. Good in winter.");
-    expect(why("cousin")).toBe("Has vanilla, plus bergamot. No tobacco, but leather is close. Good in winter.");
+    expect(why("cousin")).toBe("Has vanilla, plus bergamot. No tobacco, but it has leather. Good in winter.");
     expect(why("one")).toBe("Has vanilla, plus rose and bergamot. No tobacco. Good in winter.");
   });
   it("says which rule to relax when nothing fits", () => {

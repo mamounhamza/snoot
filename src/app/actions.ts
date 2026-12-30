@@ -9,8 +9,10 @@ import { addWant, importItems, removeItem, saveDetails, setLabel, undoWant } fro
 import { UserError } from "@/server/errors";
 import { submitFragrance } from "@/server/fragrances";
 import { importGuestList } from "@/server/guest";
-import { hideProfile, publishProfile } from "@/server/profiles";
+import { clearPassed, followPerson, giveGoodNose, passScentOn, removeFollower, unfollowPerson } from "@/server/friends";
+import { hideProfile, publishProfile, saveSharing } from "@/server/profiles";
 import { answerRanking, cancelRanking, startRanking, undoRanking } from "@/server/ranking";
+import { createList, deleteList, saveList, setOnList } from "@/server/scentLists";
 import { currentUser } from "@/server/session";
 import { applyVoteToRanking, voteOnMatchup } from "@/server/votes";
 import { logWear, removeWear } from "@/server/wears";
@@ -111,4 +113,55 @@ export async function logWearAction(slug: string, wornOn: string) {
 
 export async function removeWearAction(slug: string, wornOn: string) {
   return asUser((id) => removeWear(getDb(), id, slugInput.parse(slug), wornOn));
+}
+
+export async function saveSharingAction(sharing: unknown) {
+  return asUser((id) => saveSharing(getDb(), id, sharing));
+}
+
+const handleText = z.string().min(1, "Enter a link name.").max(300);
+
+export async function followAction(handle: string) {
+  return asUser((id) => followPerson(getDb(), id, handleText.parse(handle)));
+}
+
+export async function unfollowAction(handle: string) {
+  return asUser((id) => unfollowPerson(getDb(), id, handleText.parse(handle)));
+}
+
+export async function removeFollowerAction(handle: string) {
+  return asUser((id) => removeFollower(getDb(), id, handleText.parse(handle)));
+}
+
+export async function goodNoseAction(handle: string, slug: string, given: boolean) {
+  return asUser((id) => giveGoodNose(getDb(), id, handleText.parse(handle), slugInput.parse(slug), z.boolean().parse(given)));
+}
+
+export async function passScentAction(handle: string, slug: string) {
+  return asUser((id) => passScentOn(getDb(), id, handleText.parse(handle), slugInput.parse(slug)), false);
+}
+
+export async function clearPassedAction(handle: string, slug: string, keep: boolean) {
+  return asUser(async (id) => {
+    if (z.boolean().parse(keep)) await addWant(getDb(), id, slugInput.parse(slug));
+    await clearPassed(getDb(), id, handleText.parse(handle), slugInput.parse(slug));
+  });
+}
+
+const listId = z.string().min(1).max(100);
+
+export async function createListAction(title: string) {
+  return asUser((id) => createList(getDb(), id, title));
+}
+
+export async function saveListAction(list: string, changes: unknown) {
+  return asUser((id) => saveList(getDb(), id, listId.parse(list), changes));
+}
+
+export async function deleteListAction(list: string) {
+  return asUser((id) => deleteList(getDb(), id, listId.parse(list)));
+}
+
+export async function setOnListAction(list: string, slug: string, on: boolean) {
+  return asUser((id) => setOnList(getDb(), id, listId.parse(list), slugInput.parse(slug), z.boolean().parse(on)));
 }

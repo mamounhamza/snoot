@@ -1,45 +1,16 @@
-import { designerA, privateBlend } from "./designerA";
-import { curved, designerB, facet, grenade, pair } from "./designerB";
-import { designerC, studs } from "./designerC";
+import { privateBlend } from "./designerA";
+import { curved, facet, grenade, pair, sides } from "./designerB";
+import { studs } from "./designerC";
 import {
   BLACK, box, circle, clipped, CRYSTAL, type Drawing, type Drawings, GOLD, INK, line, type Material, mirrored, mix, oval, paint, PAPER, place,
-  polygon, type Portrait, print, rect, ribs, ROSE_GOLD, shape, solid, STEEL,
+  polygon, type Portrait, print, rect, ribs, shape, solid, STEEL,
 } from "./kit";
-import { sample } from "./sample";
 
 const known = (draw: () => Portrait): Drawing => ({ sure: true, draw });
 const guess = (note: string, draw: () => Portrait): Drawing => ({ sure: false, note, draw });
 
-/* ---------- Recoloring a bottle that is already drawn ---------- */
-
 const channels = (color: string) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
 const light = (color: string) => channels(color).reduce((sum, value, i) => sum + value * [0.3, 0.59, 0.11][i], 0);
-const isGrey = (color: string) => Math.max(...channels(color)) - Math.min(...channels(color)) < 22;
-function hue(color: string): number {
-  const [r, g, b] = channels(color);
-  return (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
-}
-const sameFamily = (a: string, b: string) => {
-  if (isGrey(a) || isGrey(b)) return isGrey(a) && isGrey(b);
-  const apart = Math.abs(hue(a) - hue(b));
-  return Math.min(apart, 360 - apart) < 40;
-};
-
-/** Repaints every shade of `from` as the matching shade of `to`. Other colors and the label ink stay. */
-const dye = (drawing: string, from: string, to: string, every = false) => drawing.replace(/#[0-9a-f]{6}/g, (color) => {
-  if (color === INK || !(every || sameFamily(color, from))) return color;
-  const step = light(color) - light(from);
-  return step > 0 ? mix(to, "#ffffff", step / (255 - light(from))) : mix(to, INK, -step / light(from));
-});
-
-/** The same bottle in another glass. The cap keeps its color unless one is given. */
-function redo(original: Drawing, from: string, look: { glass: string; juice?: string; cap?: string }): Portrait {
-  const p = original.draw();
-  return {
-    ...p, glass: look.glass, liquid: look.juice ?? p.liquid, front: dye(p.front ?? "", from, look.juice ?? look.glass),
-    behind: look.cap ? dye(p.behind ?? "", from, look.cap) : p.behind,
-  };
-}
 
 /* ---------- Shared pieces ---------- */
 
@@ -86,17 +57,15 @@ function diamonds(half: number, top: number, columns: number, color: string): st
 
 /* ---------- Kayali, Rihanna, Sarah Jessica Parker, Vera Wang, Victoria's Secret ---------- */
 
-/** Kayali: a jewel cut like an emerald, a gold collar and a stone for a cap. */
-const kayali = (color: string) => guess("The gem-cut bottle with a jeweled cap is documented; the color of the cap's stone and the exact facets are from memory.", () => {
-  const { lit, shade } = paint(color);
-  const soft = mix(color, "#ffffff", 0.3), deep = mix(color, shade, 0.4);
+/** Kayali: a tinted slab with cut corners, a shoulder ring and a stone for a cap. */
+const kayali = (color: string) => guess("The slab with cut corners and the jeweled cap were checked on two sister bottles; the tint of this one is from memory.", () => {
+  const { shade } = paint(color);
+  const soft = mix(color, "#ffffff", 0.35), deep = mix(color, shade, 0.45), ink = light(color) < 130 ? "#ffe9d6" : INK;
   return {
-    body: mirrored([[48, -176, 2], [78, -146, 2], [78, -30, 2], [50, 0, 2]]), half: 78, top: -176, glass: color,
-    behind: solid(box(24, -192, -172, 1), GOLD, 24) + solid(box(32, -198, -188, 2), GOLD, 32) + jewel(39, -254, -197, paint(color)),
-    front: facet([[-48, -176], [48, -176], [32, -138], [-32, -138]], lit) + pair([[48, -176], [78, -146], [50, -118], [32, -138]], mix(color, "#ffffff", 0.7), deep)
-      + pair([[78, -146], [78, -30], [50, -54], [50, -118]], soft, mix(color, shade, 0.65)) + pair([[78, -30], [50, 0], [32, -34], [50, -54]], deep, shade)
-      + facet([[-50, 0], [50, 0], [32, -34], [-32, -34]], mix(color, shade, 0.55))
-      + facet([[-50, -118], [-32, -138], [2, -138], [-50, -72]], "#ffffff", 0.35) + print(-94, [27, 15], light(color) < 130 ? "#ffe5a0" : INK, 6, 6),
+    body: mirrored([[22, -186, 2], [26, -174, 3], [44, -168, 4], [64, -146, 4], [64, -20, 4], [48, 0, 4]]), half: 64, top: -186, glass: color,
+    behind: solid(box(25, -196, -182, 1), paint(deep), 25) + jewel(33, -248, -194, paint(mix(color, INK, 0.12))),
+    front: pair([[44, -170], [66, -146], [54, -138], [38, -154]], mix(color, "#ffffff", 0.65), deep) + pair([[66, -146], [66, -20], [54, -28], [54, -138]], soft, deep) + pair([[66, -20], [48, 0], [40, -14], [54, -28]], mix(color, shade, 0.3), shade) + facet([[-48, 0], [48, 0], [40, -14], [-40, -14]], deep)
+      + facet([[-38, -154], [4, -154], [-54, -58], [-54, -138]], "#ffffff", 0.22) + line("M-26 -122H26V-66H-26Z", ink, 2) + print(-108, [15, 15], ink, 8, 9) + print(-50, [18], ink, 3),
     shine: false,
   };
 });
@@ -130,104 +99,153 @@ const BROWN_GLASS = "#3a2a24";
 const blend = (glass: string, note?: string) => privateBlend({ glass, plate: GOLD }, note);
 const GLASS_NOTE = "The Private Blend bottle is certain; the color of this one's glass is from memory.";
 
-/** Tom Ford's signature bottle: fluted glass, a stepped neck, a metal plate and a block cap. */
-const fluted = (glass: string, cap: Material, plate: Material, note?: string): Drawing => ({
-  sure: !note, note,
-  draw: () => ({
-    body: mirrored([[28, -184, 2], [32, -174, 3], [60, -166, 5], [60, 0, 5]]), half: 60, top: -184, glass,
-    behind: solid(box(23, -196, -180, 1), plate, 23) + solid(box(35, -248, -194, 3, 2), cap, 35) + rect(-35, -200, 70, 2.5, cap.lit, 0.7),
-    front: ribs(60, -162, -12, 11, mix(glass, INK, 0.45), 0.7) + place(ribs(60, -162, -12, 11, mix(glass, "#ffffff", 0.6), 0.75), 3, 0)
-      + line("M-60 -163H60", mix(glass, "#ffffff", 0.5), 2) + rect(-60, -12, 120, 3, mix(glass, "#ffffff", 0.4))
-      + rect(-33, -110, 70, 56, INK, 0.45) + rect(-35, -113, 70, 56, plate.base) + rect(-35, -113, 70, 3, plate.lit) + rect(-35, -60, 70, 3, plate.shade) + print(-99, [21], INK, 5) + print(-86, [24, 13], INK, 4, 5),
-    shine: false,
-  }),
+/** Black Orchid's family: ribbed glass with arched shoulders, a slim neck, a tall domed cap and a square plate. */
+const orchid = (glass: string, cap: Material, plate: Material, juice?: string, cord = false): Portrait => ({
+  body: mirrored([[17, -184, 3], [19, -170, 10], [62, -148, 44], [62, 0, 9]]), half: 62, top: -184, glass, opacity: juice ? 0.92 : 1,
+  inner: juice ? mirrored([[11, -176, 3], [13, -162, 8], [52, -140, 36], [52, -13, 5]]) : undefined, liquid: juice, fill: -140,
+  behind: solid(box(18, -198, -180, 2), plate, 18) + solid(mirrored([[17, -262, 17], [18, -194, 2]]), cap, 18) + ribs(17, -250, -200, 6, cap.shade, 0.6),
+  front: (juice ? "" : ribs(62, -160, 0, 16, mix(glass, "#ffffff", 0.35), 0.4)) + rect(-29, -84, 60, 58, INK, 0.35) + rect(-31, -87, 60, 58, plate.base) + facet([[-31, -87], [10, -87], [-31, -46]], plate.lit, 0.7) + rect(-31, -31, 60, 2, plate.shade) + print(-72, [20], INK, 4, 5, -1) + print(-61, [23, 12], INK, 3, 5, -1),
+  over: cord ? line("M-19 -186H19M12 -186Q24 -176 20 -158M12 -186Q14 -172 10 -156", GOLD.base, 2.5) : undefined,
+  shine: "M-49 -118V-92",
 });
-const FLUTE_NOTE = "Plate and block cap are documented; the fluting on this edition is from memory.";
 
-/** A black bottle and its black cap, both turned into another color. */
-const redoAll = (original: Drawing, glass: string): Portrait => {
-  const p = original.draw();
-  return { ...p, glass, front: dye(p.front ?? "", p.glass, glass), behind: dye(p.behind ?? "", p.glass, glass) };
-};
-const orchid = (glass: string) => redoAll(designerA["tom-ford-black-orchid-edp"], glass);
+/** The Noir line: a dark block under a ribbed cap as wide as its shoulders. */
+const noir = (glass: string, cap: Material, half: number, tall: number, radius: number, ink: string): Portrait => ({
+  body: box(half, -tall, 0, radius, 6), half, top: -tall, glass,
+  behind: solid(box(half - 14, -tall - 10, -tall + 8, 1), paint(mix(glass, INK, 0.3)), half - 14) + solid(box(half - 3, -tall - 62, -tall - 4, 5, 2), cap, half - 3) + ribs(half - 3, -tall - 58, -tall - 6, 20, cap.shade, 0.55),
+  front: facet([[-half, -tall], [half * 0.1, -tall], [-half * 0.5, 0], [-half, 0]], "#ffffff", 0.09) + line(box(half - 11, -tall + 12, -12, 3), mix(glass, "#ffffff", 0.25), 1.5, 0.7) + print(-62, [30], ink, 6) + print(-49, [17], ink, 6) + print(-34, [22], ink, 3),
+  shine: false,
+});
+
+/** Ombre Leather: a matte black column with a plain round cap and a leather label. */
+const ombre = (glass: string, plate: string, ink: string): Portrait => ({
+  body: box(62, -166, 0, 14, 7), half: 62, top: -166, glass,
+  behind: solid(box(30, -180, -160, 2), paint(mix(glass, INK, 0.3)), 30) + solid(box(34, -250, -174, 5, 2), paint(glass), 34),
+  front: rect(-62, -92, 124, 70, plate) + rect(-62, -93, 124, 2, mix(plate, "#ffffff", 0.35)) + rect(-62, -23, 124, 2, mix(plate, INK, 0.6)) + Array.from({ length: 16 }, (_, i) => rect(-56 + (i * 41) % 110, -88 + (i * 23) % 62, 5, 1.5, mix(plate, "#ffffff", 0.2), 0.6)).join("") + print(-74, [32], ink, 7) + print(-60, [40], ink, 6) + print(-42, [18], ink, 3),
+  shine: "M-49 -140V-108",
+});
 
 /* ---------- Valentino ---------- */
 
-const romaDonna = (glass: string) => guess("Studs and the color are documented; the label and cap are from memory.", () => redo(designerC["valentino-donna-born-in-roma-edp"], "#f3a9bd", { glass }));
-const romaUomo = (glass: string, label: string) => guess("Studs and the color are documented; the label and cap are from memory.", () => ({
-  ...designerC["valentino-uomo-born-in-roma-edt"].draw(), glass,
-  front: [[-192, -122, 3], [-84, 0, 4]].map(([top, foot, rows]) => studs(60, top, foot, 5, rows, mix(glass, "#ffffff", 0.55), mix(glass, INK, 0.6))).join("")
-    + rect(-60, -122, 120, 38, mix(label, INK, 0.5)) + rect(-60, -120, 120, 33, label) + print(-112, [40, 22], light(label) < 120 ? PAPER : INK, 8, 6),
-}));
+/** Born in Roma: glass covered in pyramid studs, a studded black collar and a black leather label. `foot` is the color it fades to. */
+const roma = (half: number, tall: number, round: number, top: string, middle: string, foot: string, ink: string): Portrait => {
+  const tone = (from: number, to: number, rows: number, color: string) => rect(-half, from, 2 * half, to - from, color) + studs(half, from, to, 6, rows, mix(color, "#ffffff", 0.6), mix(color, INK, 0.45));
+  const [label, high] = [-tall * 0.58, -tall * 0.79];
+  return {
+    body: mirrored([[24, -tall, 3], [half, -tall + 6, round], [half, 0, 9]]), half, top: -tall, glass: middle,
+    behind: solid(box(27, -tall - 46, -tall - 14, 3), BLACK, 27) + shape(mirrored([[26, -tall - 18, 4], [36, -tall - 10, 3], [30, -tall + 4, 3]]), BLACK.base) + studs(33, -tall - 18, -tall + 2, 3, 1, BLACK.lit, BLACK.shade),
+    front: tone(-tall, high, 2, top) + tone(high, label, 2, mix(top, middle, 0.6)) + tone(label + 38, label * 0.32, 1, middle) + tone(label * 0.32, 0, 2, foot) + rect(-half, label, 2 * half, 38, mix(middle, INK, 0.3)) + rect(-half + 10, label - 2, 2 * half - 20, 42, INK) + rect(-half + 10, label - 2, 2 * half - 20, 2, BLACK.lit) + print(label + 11, [half * 0.6], ink, 10) + print(label + 28, [half * 0.3], ink, 3),
+    shine: false,
+  };
+};
+const romaDonna = (top: string, middle: string, foot: string, ink: string) => known(() => roma(70, 158, 30, top, middle, foot, ink));
+const romaUomo = (top: string, middle: string, foot: string, ink: string) => known(() => roma(60, 186, 52, top, middle, foot, ink));
 
 /** Valentino Donna and Uomo: glass pressed all over with diamonds. */
 const pressed = (half: number, top: number, glass: string, cap: Material, ring: Material) => known(() => ({
   body: box(half, top, 0, 9), half, top, glass,
   behind: solid(box(20, top - 14, top + 4, 1), ring, 20) + solid(box(32, top - 62, top - 12, 4, 2), cap, 32) + rect(-32, top - 16, 64, 4, ring.base),
-  front: diamonds(half, top, 6, glass) + rect(-half, -9, 2 * half, 9, mix(glass, INK, 0.3), 0.6),
+  front: diamonds(half, top, 4, glass) + rect(-half, -9, 2 * half, 9, mix(glass, INK, 0.3), 0.6),
   shine: false,
 }));
 
 /* ---------- Versace ---------- */
 
-const eros = (glass: string, juice: string, cap: string) => known(() => redo(sample["versace-eros-edt"], "#35c4c6", { glass, juice, cap }));
+/** Eros in another glass: the slab, the pressed Greek key and the tall cap stay the same. */
+const eros = (glass: string, cap: Material, crown: Material, mark: string): Portrait => {
+  const key = (x: number, y: number) => `M${x} ${y + 15}V${y}H${x + 16}V${y + 11}H${x + 6}V${y + 6}H${x + 11}`;
+  const keys = [-74, -53, -32, -11, 10, 31, 52].map((x) => key(x, -146) + key(x, -24)).join("") + [-122, -98, -74, -50].map((y) => key(-74, y) + key(52, y)).join("");
+  return {
+    body: box(80, -156, 0, 7), half: 80, top: -156, glass,
+    behind: solid(box(26, -166, -152, 2), crown, 26) + shape("M-20 -240Q0 -254 20 -240Z", crown.base) + line("M-14 -244Q0 -251 14 -244", crown.lit, 2) + solid(box(29, -240, -163, 4, 2), cap, 29) + rect(-29, -241, 58, 4, crown.base) + rect(-29, -166, 58, 4, crown.base),
+    front: shape("M-80 -156H20L-80 -40Z", "#ffffff", 0.14) + rect(-80, -10, 160, 10, INK, 0.2) + line(keys, INK, 2.5, 0.35) + shape(circle(0, -88, 34), INK, 0.16) + line(circle(0, -88, 30), "#ffffff", 2, 0.4)
+      + shape(polygon([[-13, -106, 8], [13, -106, 8], [15, -86, 6], [0, -66, 7], [-15, -86, 6]]), "#ffffff", 0.35) + sides((s) => line(`M${s * 13} -104Q${s * 25} -106 ${s * 23} -92Q${s * 29} -84 ${s * 20} -76M${s * 8} -110Q${s * 12} -118 ${s * 2} -116`, "#ffffff", 3, 0.35)) + print(-44, [30, 17], mark, 6, 4),
+    shine: false,
+  };
+};
 
-const bright = (glass: string, juice: string, stopper?: string) => known(() => {
-  const p = redo(designerB["versace-bright-crystal-edt"], "#f5a3bd", { glass, juice });
-  return stopper ? { ...p, behind: dye(p.behind ?? "", "#c3d0e4", stopper, true) } : p;
+/** The Crystals: a squat, thick-walled bottle under a cut stone wider than itself. */
+const crystal = (glass: string, juice: string, stone: Material, ink: string): Portrait => ({
+  body: mirrored([[56, -124, 9], [66, -110, 8], [70, -14, 8], [62, 0, 6]]), half: 70, top: -124, inner: mirrored([[48, -114, 6], [55, -102, 6], [57, -20, 6]]), glass, opacity: 0.94, liquid: juice, fill: -98,
+  behind: solid(box(20, -140, -118, 2), paint(mix(stone.base, "#c3c8d6", 0.5)), 20) + facet([[-50, -204], [50, -204], [84, -178], [84, -164], [52, -134], [-52, -134], [-84, -164], [-84, -178]], stone.base) + facet([[-50, -204], [-22, -204], [-36, -172], [-84, -178]], stone.lit) + facet([[-22, -204], [22, -204], [36, -172], [-36, -172]], mix(stone.base, stone.lit, 0.55)) + facet([[50, -204], [84, -178], [36, -172], [22, -204]], mix(stone.base, stone.shade, 0.35))
+    + facet([[-84, -178], [-36, -172], [-26, -134], [-52, -134], [-84, -164]], mix(stone.base, stone.shade, 0.3)) + facet([[84, -178], [36, -172], [26, -134], [52, -134], [84, -164]], stone.shade) + facet([[-36, -172], [-12, -172], [-10, -134], [-26, -134]], stone.lit, 0.8) + solid(box(12, -190, -140, 3), paint(mix(stone.base, INK, 0.25)), 12),
+  front: pair([[56, -126], [72, -110], [72, 0], [57, -18], [55, -102]], mix(glass, "#ffffff", 0.6), mix(glass, INK, 0.2), 0.7) + rect(-70, -13, 140, 3, "#ffffff", 0.7) + print(-66, [38], ink, 8) + print(-52, [26], ink, 3),
+  shine: "M-46 -92V-52",
 });
 
-/** The women's Dylans: a small amphora in frosted color, with a gold seal and gold collar. */
-const amphora = (glass: string, cap: string, metal: Material) => guess("The amphora, its color and the metal seal are documented; the cap is from memory.", () => ({
-  body: curved([[26, -186], [32, -176], [66, -156], [77, -124], [70, -78], [54, -30], [47, 0]]), half: 77, top: -186, glass,
-  behind: solid(box(24, -198, -180, 2), metal, 24) + solid(box(32, -252, -196, 5, 2), paint(cap), 32) + rect(-32, -216, 64, 15, metal.base) + meander(32, -213, metal.shade),
-  front: clipped(circle(90, -90, 74), rect(0, -190, 104, 190, INK, 0.16)) + shape("M-80 -124C-72 -80 -58 -34 -52 0H-36C-44 -40 -58 -84 -62 -150Z", "#ffffff", 0.28)
-    + seal(-108, 33, metal) + print(-58, [30, 18], metal.lit, 5, 5) + rect(-60, -13, 120, 3, metal.base),
+/** The women's Dylans: a low bowl on a foot, wide metal shoulders and an hourglass cap. */
+const amphora = (glass: string, cap: Material, metal: Material) => known((): Portrait => ({
+  body: curved([[24, -140], [40, -134], [84, -116], [92, -98], [84, -64], [58, -32], [38, -20], [40, -8], [42, 0]]), half: 92, top: -140, glass,
+  behind: solid(curved([[62, -250], [52, -244], [30, -196], [26, -180], [34, -164], [34, -132]]), cap, 48) + shape(oval(0, -249, 50, 5), cap.lit) + solid(box(33, -172, -160, 4), metal, 33) + solid(circle(0, -252, 8), metal, 8),
+  front: clipped("M-100 -150H100V-100Q0 -88 -100 -100Z", solid("M-100 -150H100V-80H-100Z", metal, 88)) + line("M-100 -101Q0 -89 100 -101", metal.shade, 2) + shape("M-90 -92Q-60 -86 -50 -86C-48 -50 -30 -30 -20 -20H-40C-70 -30 -90 -66 -90 -92Z", "#ffffff", 0.28)
+    + shape(circle(0, -78, 17), metal.shade) + shape(circle(-1, -79, 15), metal.base) + shape(polygon([[-7, -88, 4], [6, -88, 4], [6, -76, 4], [-1, -68, 3], [-8, -76, 4]]), metal.lit) + rect(-60, -20, 120, 2.5, "#ffffff", 0.5) + rect(-60, -8, 120, 8, metal.base),
   shine: false,
 }));
 
-/** The men's column of glass: a Greek key around the collar and a small metal seal. */
-const column = (glass: string, juice: string | undefined, cap: Material, metal: Material) => guess("Color and metal seal are documented; the collar and proportions are from memory.", (): Portrait => ({
-  body: mirrored([[30, -188, 3], [56, -176, 8], [58, 0, 7]]), half: 58, top: -188, glass, opacity: juice ? 0.9 : 1,
-  inner: juice ? mirrored([[26, -178, 3], [46, -168, 6], [48, -20, 5]]) : undefined, liquid: juice, fill: -154,
-  behind: solid(box(28, -204, -184, 1), metal, 28) + meander(28, -199, metal.shade) + solid(box(32, -252, -203, 4, 2), cap, 32) + rect(-32, -210, 64, 2.5, cap.lit, 0.8),
-  front: seal(-112, 24, metal) + print(-70, [32, 20], juice ? INK : metal.base, 5, 5) + rect(-46, -12, 92, 3, "#ffffff", 0.5),
-}));
+/** Pour Homme and its sisters: a block of thick glass, a steel neck, a wide steel cap and a round medal. */
+const column = (glass: string, juice: string | undefined, cap: Material, ink: string, half = 58): Portrait => ({
+  body: box(half, -158, 0, 5, 4), half, top: -158, glass, opacity: juice ? 0.92 : 1, inner: juice ? box(half - 9, -150, -20, 9, 14) : undefined, liquid: juice, fill: -134,
+  behind: solid(box(28, -184, -154, 1), cap, 28) + rect(-28, -166, 56, 2, cap.shade) + solid(box(24, -190, -182, 1), paint(cap.shade), 24) + solid(mirrored([[41, -230, 3], [38, -209, 14], [41, -188, 3]]), cap, 41),
+  front: seal(-72, 25, cap) + print(-36, [28, 17], ink, 4, 5) + rect(-half, -14, 2 * half, 3, "#ffffff", 0.5) + facet([[-half, -158], [-half + 9, -150], [-half + 9, -20], [-half, 0]], "#ffffff", 0.4),
+  shine: `M${-half + 18} -124V-88`,
+});
 
 /* ---------- Viktor&Rolf ---------- */
 
-const flowerbomb = (glass: string) => guess("The cut-glass grenade and its color are documented; the seal, cord and cap are from memory.", () => redo(designerB["viktor-and-rolf-flowerbomb-edp"], "#f7a8bf", { glass }));
+/** Flowerbomb: an egg of cut glass with a pale plate, a slim cap and a wax seal hanging from the neck. */
+const flowerbomb = (glass: string, plate: string, cap: Material, note?: string): Drawing => ({ sure: !note, note, draw: () => {
+  const [pale, deep] = [mix(glass, "#ffffff", 0.5), mix(glass, INK, 0.3)];
+  return {
+    body: mirrored([[26, -186, 4], [52, -170, 4], [82, -118, 6], [82, -72, 6], [58, -18, 5], [38, 0, 4]]), half: 82, top: -186, glass,
+    behind: solid(box(21, -200, -182, 1), cap, 21) + solid(box(26, -258, -198, 5, 2), cap, 26) + rect(-26, -206, 52, 2.5, cap.shade),
+    front: pair([[26, -186], [52, -170], [38, -124], [18, -130]], mix(glass, "#ffffff", 0.65), deep) + pair([[52, -170], [84, -118], [54, -112], [38, -124]], pale, mix(glass, INK, 0.18)) + pair([[84, -118], [84, -72], [54, -76], [54, -112]], mix(glass, "#ffffff", 0.25), deep) + pair([[84, -72], [58, -18], [38, -62], [54, -76]], pale, mix(glass, INK, 0.4)) + pair([[58, -18], [38, 0], [18, -56], [38, -62]], glass, deep) + facet([[-18, -130], [18, -130], [26, -186], [-26, -186]], mix(glass, "#ffffff", 0.3)) + facet([[-18, -56], [18, -56], [38, 0], [-38, 0]], mix(glass, INK, 0.12))
+      + rect(-34, -122, 68, 62, plate) + line("M-34 -122H34V-60H-34Z", pale, 2) + print(-106, [24, 24], INK, 4, 6) + print(-84, [18], INK, 3),
+    over: line("M18 -194Q44 -202 58 -188", BLACK.base, 3) + shape(polygon([[50, -194, 6], [66, -200, 7], [80, -190, 7], [82, -174, 7], [70, -162, 7], [54, -165, 7], [46, -178, 7]]), BLACK.base) + line(circle(65, -180, 9.5), BLACK.lit, 2),
+    shine: false,
+  };
+} });
 
 /* ---------- Yves Saint Laurent ---------- */
 
-/** Libre with a darker juice. Only the juice changes: its glass and gold share one hue, so nothing is dyed. */
-const libre = (juice: string) => known(() => {
-  const p = designerA["yves-saint-laurent-libre-edp"].draw();
-  return { ...p, liquid: juice, front: p.front?.replace("#d27f43", mix(juice, INK, 0.25)) };
+/** Libre: a tall clear block, a black cap cut on a slant, and gold bars crossing the lower half. */
+const libre = (juice: string): Portrait => ({
+  body: box(56, -178, 0, 5), half: 56, top: -178, inner: box(46, -170, -20, 8, 12), glass: "#f7f1ea", opacity: 0.92, liquid: juice, fill: -160,
+  behind: solid(box(25, -198, -174, 1), GOLD, 25) + ribs(25, -196, -178, 10, GOLD.shade, 0.6) + solid("M-27 -196V-256L27 -240V-196Z", BLACK, 27) + facet([[-27, -256], [27, -240], [27, -232], [-27, -247]], BLACK.lit),
+  front: rect(-56, -14, 112, 3, "#ffffff", 0.8),
+  over: [[GOLD.shade, 9], [GOLD.base, 6.5], [GOLD.lit, 1.8]].map(([color, width]) => line("M-62 -84V-28M-62 -76L60 -30M-62 -44L58 -76M-26 -34C-34 -70 0 -92 18 -70C32 -50 14 -32 2 -40", color as string, width as number)).join(""),
+  shine: "M-40 -146V-104",
 });
 
-const opiumBlack = (glass: string, disc: string) => {
-  const p = redo(designerA["yves-saint-laurent-black-opium-edp"], "#1d1722", { glass });
-  return { ...p, front: dye(p.front ?? "", "#f0a493", disc) };
-};
-
-/** L'Homme: clear glass cut to a hexagon, under a cap like a hexagonal steel nut. */
-const hexagon = (glass: string, juice: string, cap: Material): Portrait => ({
-  body: mirrored([[46, -176, 5], [57, -160, 4], [53, 0, 4]]), half: 57, top: -176, glass, opacity: 0.88,
-  inner: mirrored([[40, -166, 4], [48, -154, 3], [45, -20, 3]]), liquid: juice, fill: -146,
-  behind: solid(box(19, -190, -170, 1), STEEL, 19) + shape(box(37, -248, -188, 4), cap.base) + facet([[-37, -248], [-18, -248], [-18, -188], [-37, -188]], cap.lit) + facet([[18, -248], [37, -248], [37, -188], [18, -188]], cap.shade)
-    + rect(-37, -194, 74, 2.5, cap.shade),
-  front: facet([[-57, -164], [-30, -164], [-28, 0], [-53, 0]], "#ffffff", 0.35) + facet([[30, -164], [57, -164], [53, 0], [28, 0]], INK, 0.12) + line("M-57 -161H57", mix(glass, INK, 0.3), 2) + print(-100, [22, 18, 11], INK, 5, 6),
+/** Black Opium: a square glittering flask with a round window and a ball for a cap. */
+const opiumFlask = (glass: string, spark: string, disc: string, ink: string): Portrait => ({
+  body: mirrored([[26, -160, 3], [76, -156, 9], [74, -82, 40], [76, 0, 8]]), half: 76, top: -160, glass,
+  behind: solid(box(21, -190, -154, 2), BLACK, 21) + rect(-21, -172, 42, 2, BLACK.lit) + solid("M-24 -188C-34 -212 -26 -240 0 -240C26 -240 34 -212 24 -188Z", BLACK, 28),
+  front: Array.from({ length: 56 }, (_, i) => rect(-74 + (i * 37) % 149, -6 - (i * i * 11 + i * 23) % 150, i % 3 ? 2.5 : 4, i % 3 ? 2.5 : 4, spark, i % 4 ? 0.55 : 0.95)).join("") + shape(circle(0, -80, 41), BLACK.shade) + shape(circle(0, -80, 37), GOLD.shade) + shape(circle(0, -80, 35), disc) + shape("M-35 -80A35 35 0 0 1 10 -113L-28 -59A35 35 0 0 1 -35 -80Z", "#ffffff", 0.22) + print(-96, [21, 25], ink, 7, 5) + print(-70, [17], ink, 3),
+  shine: "M-62 -140V-112",
 });
 
-const LA_NUIT_NOTE = "The hexagonal bottle and cap are documented; how the glass fades is from memory.";
+/** L'Homme: a glass tumbler under a cap like a huge hexagonal nut. */
+const nut = (glass: string, juice: string | undefined, cap: Material, ink: string): Portrait => ({
+  body: box(62, -152, 0, 14, 24), half: 62, top: -152, glass, opacity: juice ? 0.9 : 1, inner: juice ? box(53, -144, -20, 10, 20) : undefined, liquid: juice, fill: -138,
+  behind: solid(box(40, -168, -146, 1), paint(cap.shade), 40) + facet([[-72, -232], [72, -232], [72, -164], [-72, -164]], cap.base) + facet([[-72, -232], [-36, -232], [-36, -164], [-72, -164]], cap.lit) + facet([[36, -232], [72, -232], [72, -164], [36, -164]], cap.shade) + rect(-72, -167, 144, 3, cap.shade) + rect(-72, -232, 144, 2.5, "#ffffff", 0.4),
+  front: print(-104, [36], ink, 8) + print(-89, [28], ink, 5) + print(-54, [18], ink, 3) + rect(-62, -14, 124, 3, "#ffffff", 0.5), shine: "M-48 -130V-96",
+});
+
+/** Y: a glass block with a metal plate let into its right side, under a knurled black cap. */
+const yBlock = (glass: string, bands: readonly string[], plate: Material, ink: string): Portrait => ({
+  body: box(60, -182, 0, 5), half: 60, top: -182, glass,
+  behind: solid(box(27, -196, -178, 1), STEEL, 27) + solid(box(32, -256, -194, 4, 2), BLACK, 32) + ribs(32, -250, -198, 12, BLACK.lit, 0.35),
+  front: bands.map((color, i) => rect(-60, -182 + (182 / bands.length) * i, 120, 182 / bands.length + 1, color)).join("") + line(box(50, -172, -14, 7), "#ffffff", 2.5, 0.35) + rect(-60, -10, 120, 10, "#ffffff", 0.25)
+    + rect(-34, -142, 100, 28, mix(plate.shade, INK, 0.4)) + rect(-34, -142, 100, 25, plate.base) + rect(-34, -142, 100, 3, plate.lit) + print(-132, [32], ink, 5, 5, 12),
+  shine: "M-47 -106V-50",
+});
 
 /** Kouros: a white (or black) slab with a wide steel shoulder and cap. */
 const kouros = (slab: string, letters: string): Portrait => ({
-  body: mirrored([[56, -186, 8], [60, 0, 8]]), half: 60, top: -186, glass: slab,
-  behind: solid(box(46, -204, -180, 2), STEEL, 46) + solid(box(39, -240, -202, 4, 2), STEEL, 39) + rect(-39, -208, 78, 2.5, STEEL.shade),
-  front: rect(-60, -186, 120, 13, STEEL.base) + rect(-60, -175, 120, 3, STEEL.shade) + rect(-60, -186, 34, 10, "#ffffff") + print(-112, [34, 17], letters, 8, 9) + rect(-60, -9, 120, 3, STEEL.base),
-  shine: "M-47 -156V-84",
+  body: mirrored([[30, -190, 3], [32, -180, 3], [60, -176, 7], [60, 0, 5]]), half: 60, top: -190, glass: slab,
+  behind: solid(box(33, -204, -184, 3), STEEL, 33) + solid(mirrored([[34, -250, 4], [29, -228, 14], [33, -200, 3]]), STEEL, 34) + rect(-33, -206, 66, 2.5, STEEL.shade),
+  front: rect(-60, -178, 120, 2, STEEL.base) + print(-136, [38], letters, 11) + print(-34, [26, 16], letters, 3, 5) + line("M-52 -168V-8M52 -168V-8", mix(slab, INK, 0.2), 1.5, 0.6),
+  shine: "M-45 -112V-60",
 });
 
 /** Rive Gauche: a metal canister with flat bands of color. */
@@ -241,11 +259,10 @@ const canister = (bands: readonly (readonly [tall: number, color: string])[]): P
   };
 };
 
-const myslf = (metal: Material): Portrait => ({
-  body: box(54, -194, 0, 3), half: 54, top: -194, glass: "#1a171e",
-  behind: solid(box(20, -206, -190, 1), metal, 20) + solid(box(33, -254, -204, 2), BLACK, 33) + rect(-33, -207, 66, 3, metal.base),
-  front: facet([[-54, -194], [-42, -182], [-42, -12], [-54, 0]], "#5d5566") + facet([[54, -194], [42, -182], [42, -12], [54, 0]], "#09060c") + facet([[-54, -194], [54, -194], [42, -182], [-42, -182]], "#77707f")
-    + facet([[-42, -104], [18, -182], [42, -182], [-42, -72]], "#ffffff", 0.12) + print(-76, [28, 17], metal.base, 6, 6),
+const myslf = (mark: string): Portrait => ({
+  body: mirrored([[24, -200, 2], [44, -196, 6], [44, 0, 4]]), half: 44, top: -200, glass: "#1a171e",
+  behind: solid(box(20, -208, -194, 1), paint("#0f0a13"), 20) + solid(box(25, -260, -205, 3), BLACK, 25),
+  front: facet([[-44, -200], [-34, -190], [-34, -12], [-44, 0]], "#5d5566") + facet([[44, -200], [34, -190], [34, -12], [44, 0]], "#09060c") + rect(-34, -60, 68, 48, "#4b4552", 0.45) + rect(-34, -12, 68, 2, "#77707f") + print(-142, [11, 15, 11], mark, 8, 6),
   shine: false,
 });
 
@@ -297,7 +314,7 @@ export const iconsD: Drawings = {
   "victorias-secret-bombshell-edp": bombshell("#f27fa2"),
   "victorias-secret-bombshell-intense-edp": bombshell("#d3203a"),
 
-  "tom-ford-cafe-rose-edp": blend(BROWN_GLASS),
+  "tom-ford-cafe-rose-edp": blend("#f0a3b4"),
   "tom-ford-champaca-absolute-edp": blend(BROWN_GLASS),
   "tom-ford-noir-de-noir-edp": blend(BROWN_GLASS),
   "tom-ford-tobacco-oud-edp": blend(BROWN_GLASS),
@@ -321,25 +338,24 @@ export const iconsD: Drawings = {
   "tom-ford-vanilla-sex-edp": blend("#f0e0c6"),
   "tom-ford-santal-blush-edp": blend("#f4efe8", GLASS_NOTE),
   "tom-ford-white-suede-edp": blend("#f4efe8", GLASS_NOTE),
-  // Matte black with a plate wrapped in black leather.
-  "tom-ford-ombre-leather-edp": privateBlend({ glass: "#231f24", plate: paint("#4a4246"), ink: "#e9dfd2" }),
-  "tom-ford-ombre-leather-parfum": privateBlend({ glass: "#141015", plate: paint("#3a2a26"), ink: "#e0b45c" }),
-  "tom-ford-black-orchid-parfum": known(() => orchid("#c1923a")),
-  "tom-ford-velvet-orchid-edp": known(() => orchid("#54297a")),
-  "tom-ford-white-patchouli-edp": known(() => orchid("#e2dad0")),
-  "tom-ford-grey-vetiver-edp": fluted("#d5dbdf", STEEL, STEEL),
-  "tom-ford-noir-extreme-edp": fluted("#4e2f1e", GOLD, GOLD, FLUTE_NOTE),
-  "tom-ford-noir-edp": fluted("#262024", BLACK, STEEL, FLUTE_NOTE),
-  "tom-ford-noir-pour-femme-edp": fluted("#5a3026", BLACK, GOLD, FLUTE_NOTE),
-  "tom-ford-tom-ford-for-men-edt": fluted("#e3bd80", paint("#5a3420"), GOLD, FLUTE_NOTE),
+  "tom-ford-ombre-leather-edp": known(() => ombre("#38363a", "#2b292d", "#e9e6e2")),
+  "tom-ford-ombre-leather-parfum": guess("Same column in glossier black; only its foot was seen.", () => ombre("#17141a", "#241f22", "#e9e6e2")),
+  "tom-ford-black-orchid-parfum": guess("The arched bottle is the line's; the all-gold finish is from memory.", () => orchid("#c1923a", GOLD, GOLD)),
+  "tom-ford-velvet-orchid-edp": known(() => orchid("#3f1526", paint("#33141f"), GOLD, undefined, true)),
+  "tom-ford-white-patchouli-edp": known(() => orchid("#f3efe4", paint("#f6f3ea"), GOLD, undefined, true)),
+  "tom-ford-grey-vetiver-edp": known(() => orchid("#e9eeec", STEEL, STEEL, "#dfe5dc")),
+  "tom-ford-noir-extreme-edp": known(() => noir("#2e1c14", GOLD, 74, 126, 4, GOLD.lit)),
+  "tom-ford-noir-edp": known(() => noir("#261a1c", paint("#33252a"), 70, 132, 4, PAPER)),
+  "tom-ford-noir-pour-femme-edp": known(() => noir("#1f191c", GOLD, 60, 168, 14, GOLD.lit)),
+  "tom-ford-tom-ford-for-men-edt": known(() => orchid("#fbf3da", { base: "#e9dcc4", lit: "#ffffff", shade: "#bca988" }, GOLD, "#f0d674")),
 
-  "valentino-donna-born-in-roma-coral-fantasy-edp": romaDonna("#f6846a"),
-  "valentino-donna-born-in-roma-intense-edp": romaDonna("#cf3a64"),
-  "valentino-donna-born-in-roma-yellow-dream-edp": romaDonna("#f2cb48"),
-  "valentino-uomo-born-in-roma-coral-fantasy-edt": romaUomo("#ec6a54", "#211a26"),
-  "valentino-uomo-born-in-roma-yellow-dream-edt": romaUomo("#ecc237", "#211a26"),
-  "valentino-uomo-born-in-roma-intense-edp": romaUomo("#2c272f", "#7d1f2e"),
-  "valentino-donna-edp": pressed(72, -160, "#f0c4b8", GOLD, paint("#d9a08e")),
+  "valentino-donna-born-in-roma-coral-fantasy-edp": romaDonna("#f8b48c", "#f7a97c", "#fbd9c4", "#f2a07a"),
+  "valentino-donna-born-in-roma-intense-edp": romaDonna("#4a1520", "#8f1f34", "#7a1a2c", "#e88a94"),
+  "valentino-donna-born-in-roma-yellow-dream-edp": romaDonna("#f8f0c4", "#f6e48a", "#f4f0de", "#f0d94c"),
+  "valentino-uomo-born-in-roma-coral-fantasy-edt": romaUomo("#4a1c1c", "#e8725a", "#e4dedd", "#f07a58"),
+  "valentino-uomo-born-in-roma-yellow-dream-edt": romaUomo("#dcd6c8", "#efe4b4", "#e6e2da", "#e4dc3c"),
+  "valentino-uomo-born-in-roma-intense-edp": romaUomo("#29242c", "#e2486a", "#d9d6da", "#f2a0b8"),
+  "valentino-donna-edp": pressed(68, -146, "#f7d9c8", BLACK, GOLD),
   "valentino-uomo-edt": pressed(62, -178, "#cf9c62", BLACK, STEEL),
   "valentino-uomo-intense-edp": pressed(62, -178, "#38302f", BLACK, STEEL),
   // A cream moon flask with three flowers at the shoulder.
@@ -362,33 +378,41 @@ export const iconsD: Drawings = {
     };
   }),
 
-  "versace-eros-edp": eros("#1d8c93", "#0f6f79", "#2b2630"),
-  "versace-eros-parfum": eros("#15606c", "#0d4854", "#15505c"),
-  "versace-eros-flame-edp": eros("#d8303a", "#b5121f", "#c21f2b"),
-  "versace-eros-energy-edp": eros("#f2dc3c", "#dcbd1c", "#e6cb2a"),
-  "versace-eros-pour-femme-edp": eros("#f3dcae", "#e2b76c", "#d9a944"),
-  "versace-bright-crystal-absolu-edp": bright("#ffd3e2", "#ea3f7e"),
-  "versace-crystal-noir-edt": bright("#8a6a9c", "#3b1f4e", "#5b4470"),
-  "versace-yellow-diamond-edt": bright("#fffbe0", "#f0d955", "#eee2a0"),
-  "versace-dylan-blue-pour-femme-edp": amphora("#1d3a9c", "#17307f", GOLD),
-  "versace-dylan-turquoise-edt": amphora("#45c1c4", "#35aeb4", paint("#e6cf96")),
-  "versace-dylan-purple-edp": amphora("#a47bd0", "#9468c4", ROSE_GOLD),
-  "versace-pour-homme-edt": column("#cfe4f0", "#a5cde2", STEEL, STEEL),
-  "versace-pour-homme-oud-noir-edp": column("#1c181f", undefined, GOLD, GOLD),
-  "versace-man-eau-fraiche-edt": column("#d3edf5", "#9ad3e6", paint("#8fcbe0"), STEEL),
-  "versace-versense-edt": column("#e6f2cf", "#bcd97c", paint("#b4d47e"), STEEL),
+  "versace-eros-edp": known(() => eros("#176f78", paint("#1d5f78"), GOLD, GOLD.lit)),
+  "versace-eros-parfum": known(() => eros("#166d94", paint("#155a80"), GOLD, "#f0d24c")),
+  "versace-eros-flame-edp": known(() => eros("#8f1420", paint("#8a1a20"), GOLD, "#f0b4a4")),
+  "versace-eros-energy-edp": known(() => eros("#ecc81c", paint("#7a4a2c"), paint("#a8693b"), "#7a4a12")),
+  "versace-eros-pour-femme-edp": guess("The round clear flask with a gold medal is remembered and only partly seen.", () => ({
+    body: "M-36 0A78 78 0 1 1 36 0Z", half: 78, top: -147, inner: "M-30 -12A66 66 0 1 1 30 -12Z", glass: "#fbf4e6", opacity: 0.92, liquid: "#f3deb4", fill: -124,
+    behind: solid(box(20, -164, -140, 1), GOLD, 20) + solid(box(31, -216, -160, 5, 2), GOLD, 31) + meander(31, -176, GOLD.shade),
+    front: seal(-84, 36, GOLD) + print(-38, [30, 18], "#8f5a12", 5, 5), shine: "M-62 -90V-58",
+  })),
+  "versace-bright-crystal-absolu-edp": known(() => crystal("#fbb6d4", "#ee4f97", paint("#f29ac4"), PAPER)),
+  "versace-crystal-noir-edt": known(() => crystal("#7a5560", "#4a2430", BLACK, "#e8cfc8")),
+  "versace-yellow-diamond-edt": guess("The bottle and wide stone are the line's; the pale yellow of the stone is from memory.", () => crystal("#fbf3c4", "#f2dc52", paint("#f4e79a"), INK)),
+  "versace-dylan-blue-pour-femme-edp": amphora("#1f3580", { base: "#e6c88a", lit: "#fff0c8", shade: "#b08a48" }, GOLD),
+  "versace-dylan-turquoise-edt": amphora("#7fd6ea", { base: "#e6d3a4", lit: "#fff6dc", shade: "#b39a62" }, paint("#d9bd7c")),
+  "versace-dylan-purple-edp": amphora("#a11fc0", { base: "#d9cdc4", lit: "#ffffff", shade: "#8f827c" }, paint("#d2beb0")),
+  "versace-pour-homme-edt": known(() => column("#eef3f7", "#d3e3f0", STEEL, INK)),
+  "versace-pour-homme-oud-noir-edp": guess("Black glass and gold medal on the house block; the finish of the cap is from memory.", () => column("#1c181f", undefined, GOLD, GOLD.base)),
+  "versace-man-eau-fraiche-edt": known(() => ({
+    body: `M-66 -246H66${"a7 7 0 0 1 0 13.6".repeat(18)}H-66${"a7 7 0 0 1 0 -13.6".repeat(18)}Z`, half: 66, top: -248, inner: mirrored([[54, -158, 6], [50, -90, 30], [54, -16, 10]]), glass: "#a9dcf4", opacity: 0.94, liquid: "#d3f0fb", fill: -140,
+    front: shape(box(54, -238, -178, 8), "#eef9fe", 0.85) + solid(box(15, -222, -176, 2), STEEL, 15) + solid(box(22, -198, -174, 2), STEEL, 22) + rect(-74, -176, 148, 11, "#3a4a60") + rect(-74, -165, 148, 3, "#ffffff", 0.7) + rect(-20, -168, 40, 30, STEEL.base) + rect(-20, -168, 40, 3, STEEL.lit) + rect(-20, -140, 40, 2, STEEL.shade) + print(-158, [14, 8], INK, 4, 4) + print(-116, [34], "#3a5a78", 6),
+    shine: "M-42 -108V-52",
+  })),
+  "versace-versense-edt": known(() => column("#eff6dc", "#d3e79a", STEEL, "#5b7a34", 68)),
   // A little soda bottle in blue glass.
   "versace-blue-jeans-edt": known(() => ({
     body: curved([[17, -222], [18, -204], [28, -176], [44, -144], [47, -112], [39, -78], [42, -40], [46, -10], [43, 0]]), half: 47, top: -222, glass: "#2f6fc4",
-    behind: solid(box(16, -230, -216, 1), STEEL, 16) + solid(box(21, -260, -226, 4, 2), paint("#2a61b4"), 21) + ribs(21, -256, -230, 7, "#173c7a", 0.6),
+    behind: solid(box(19, -236, -214, 3), BLACK, 19) + solid(mirrored([[17, -264, 8], [25, -248, 5], [19, -230, 3]]), BLACK, 25),
     front: ribs(47, -72, -14, 7, "#8fbbee", 0.6) + ribs(40, -190, -146, 7, "#8fbbee", 0.45) + shape("M-50 -136H50V-84H-50Z", "#255cab") + rect(-50, -138, 100, 3, "#a9cdf5") + rect(-50, -84, 100, 3, "#a9cdf5") + seal(-111, 20, GOLD),
     shine: false,
   })),
 
-  "viktor-and-rolf-flowerbomb-nectar-edp": flowerbomb("#e88a6c"),
-  "viktor-and-rolf-flowerbomb-ruby-orchid-edp": flowerbomb("#cf2f50"),
+  "viktor-and-rolf-flowerbomb-nectar-edp": flowerbomb("#ee9a86", "#fbd9cc", paint("#e8b4a4"), "The cut-glass egg and seal are right; the amber pink of this edition is from memory."),
+  "viktor-and-rolf-flowerbomb-ruby-orchid-edp": flowerbomb("#ea1f66", "#f9b9cf", paint("#f4b3c0")),
   "viktor-and-rolf-spicebomb-infrared-edt": known(() => grenade("#c8222e", "#7a0f1c", "#e2473f", BLACK, "#f4c4bc", STEEL.base)),
-  "viktor-and-rolf-spicebomb-night-vision-edt": known(() => grenade("#24513f", "#0f2a20", "#3b6e50", BLACK, "#cfe3d4", STEEL.base)),
+  "viktor-and-rolf-spicebomb-night-vision-edt": known(() => grenade("#1d6b3a", "#0f2a1c", "#3f9a5a", BLACK, "#cfe3d4", STEEL.base)),
   // The bottle is a bow: two faceted loops of pink glass and a black seal on the knot.
   "viktor-and-rolf-bonbon-edp": known(() => ({
     body: mirrored([[24, -136, 4], [90, -174, 10], [101, -158, 8], [101, -14, 8], [86, 0, 8], [24, -30, 4]]), half: 101, top: -174, glass: "#f285ad",
@@ -408,35 +432,29 @@ export const iconsD: Drawings = {
     shine: "M-69 -118V-84",
   })),
 
-  "yves-saint-laurent-libre-intense-edp": libre("#d98235"),
-  "yves-saint-laurent-libre-le-parfum-parfum": libre("#c2501f"),
-  "yves-saint-laurent-black-opium-over-red-edp": known(() => opiumBlack("#97122a", "#f08a86")),
-  "yves-saint-laurent-black-opium-le-parfum-parfum": guess("The glitter bottle is certain; the darker copper of the disc is from memory.", () => opiumBlack("#1d1722", "#c98a5e")),
-  "yves-saint-laurent-la-nuit-de-lhomme-bleu-electrique-edt": guess(LA_NUIT_NOTE, () => redo(designerA["yves-saint-laurent-la-nuit-de-lhomme-edt"], "#583164", { glass: "#1f49b4" })),
-  "yves-saint-laurent-la-nuit-de-lhomme-le-parfum-edp": guess(LA_NUIT_NOTE, () => redo(designerA["yves-saint-laurent-la-nuit-de-lhomme-edt"], "#583164", { glass: "#3a3536" })),
-  "yves-saint-laurent-lhomme-edt": known(() => hexagon("#edf1f2", "#e3dcb4", STEEL)),
-  "yves-saint-laurent-lhomme-ultime-edp": guess("The hexagonal bottle is shared by the line; the smoky tint is from memory.", () => hexagon("#a5a7ac", "#b3a27e", paint("#5f626b"))),
-  // Clear glass with the same steel notch as the blue one.
-  "yves-saint-laurent-y-edt": known(() => ({
-    body: box(58, -184, 0, 4), half: 58, top: -184, inner: box(48, -174, -18, 3), glass: "#e6eef3", opacity: 0.9, liquid: "#c5dbe8", fill: -170,
-    behind: solid(box(18, -200, -180, 1), STEEL, 18) + solid(box(31, -250, -196, 3), BLACK, 31) + rect(-31, -201, 62, 4, STEEL.base),
-    front: facet([[-46, -184], [0, -100], [46, -184]], STEEL.shade) + facet([[-34, -184], [0, -122], [34, -184]], STEEL.base) + facet([[0, -122], [34, -184], [12, -184]], "#8e95aa") + line("M-46 -184L0 -100L46 -184", "#ffffff", 4) + print(-58, [21, 12], INK, 5, 7),
-    shine: "M-46 -140V-74",
-  })),
-  "yves-saint-laurent-y-le-parfum-parfum": guess("Black glass and the steel notch are certain; the direction of the fade is from memory.", () => redo(designerA["yves-saint-laurent-y-edp"], "#1c3f8a", { glass: "#2b2a31" })),
+  "yves-saint-laurent-libre-intense-edp": known(() => libre("#f0962a")),
+  "yves-saint-laurent-libre-le-parfum-parfum": known(() => libre("#c2431f")),
+  "yves-saint-laurent-black-opium-over-red-edp": known(() => opiumFlask("#5f0d14", "#a82a30", "#3a0a10", "#f0b4a4")),
+  "yves-saint-laurent-black-opium-le-parfum-parfum": guess("The glitter flask is certain; the darker copper of the window is from memory.", () => opiumFlask("#1d1722", "#8f8598", "#c98a5e", INK)),
+  "yves-saint-laurent-la-nuit-de-lhomme-bleu-electrique-edt": guess("The tumbler and hexagonal cap are right; the exact blue is from memory.", () => nut("#1f49b4", undefined, { base: "#2c2a35", lit: "#5d5a6a", shade: "#121018" }, "#e6ecfa")),
+  "yves-saint-laurent-la-nuit-de-lhomme-le-parfum-edp": known(() => nut("#201c20", undefined, { base: "#2c2a2c", lit: "#57535a", shade: "#121012" }, "#d5dae2")),
+  "yves-saint-laurent-lhomme-edt": known(() => nut("#eff2ee", "#e8e29a", { base: "#4a484d", lit: "#8d8a92", shade: "#252328" }, "#5b5a4a")),
+  "yves-saint-laurent-lhomme-ultime-edp": guess("The tumbler and hexagonal cap are shared by the line; the smoky tint is from memory.", () => nut("#c9c9c6", "#b3a27e", { base: "#5f626b", lit: "#a9adb8", shade: "#34363e" }, INK)),
+  "yves-saint-laurent-y-edt": known(() => yBlock("#a9cdea", ["#c5def2", "#a4c9e8", "#86b4de", "#a9cdea"], STEEL, INK)),
+  "yves-saint-laurent-y-le-parfum-parfum": known(() => yBlock("#101c30", ["#0f1a2c", "#101d33", "#12213a"], STEEL, INK)),
   "yves-saint-laurent-kouros-edt": known(() => kouros("#fbfaf7", "#4a5f95")),
   "yves-saint-laurent-body-kouros-edt": known(() => kouros("#221d26", STEEL.base)),
   "yves-saint-laurent-rive-gauche-edt": known(() => canister([[34, "#2147a8"], [16, STEEL.base], [24, "#17131c"], [82, "#2147a8"], [24, "#17131c"], [16, STEEL.base], [18, "#2147a8"]])),
   "yves-saint-laurent-rive-gauche-pour-homme-edt": known(() => canister([[34, "#4a4850"], [16, "#a8703a"], [24, "#17131c"], [82, "#4a4850"], [24, "#17131c"], [16, "#a8703a"], [18, "#4a4850"]])),
-  "yves-saint-laurent-myslf-edp": known(() => myslf(STEEL)),
-  "yves-saint-laurent-myslf-le-parfum-parfum": known(() => myslf(GOLD)),
-  // Pink cut glass with a loose black bow tied at the neck.
+  "yves-saint-laurent-myslf-edp": known(() => myslf("#6a6272")),
+  "yves-saint-laurent-myslf-le-parfum-parfum": known(() => myslf("#3a3440")),
+  // Thick clear glass around pink juice, a clear cap, and a loose black bow tied at the neck.
   "yves-saint-laurent-mon-paris-edp": known(() => ({
-    body: mirrored([[46, -168, 3], [66, -150, 3], [66, -14, 3], [54, 0, 3]]), half: 66, top: -168, glass: "#f4a9b5",
-    behind: solid(box(20, -186, -164, 1), STEEL, 20) + solid(box(31, -238, -184, 3), BLACK, 31),
-    front: diamonds(66, -168, 3, "#f4a9b5") + rect(-66, -14, 132, 14, "#c96b7e", 0.6) + print(-62, [30, 18], INK, 6, 6),
-    over: rect(-27, -183, 54, 13, BLACK.base) + shape("M0 -176C-26 -204 -62 -196 -60 -172C-58 -152 -26 -158 0 -176Z", BLACK.base) + shape("M0 -176C26 -204 62 -196 60 -172C58 -152 26 -158 0 -176Z", BLACK.shade)
-      + line("M-48 -178C-38 -186 -22 -184 -10 -177M48 -178C38 -186 22 -184 10 -177", BLACK.lit, 2.5) + shape("M-7 -174L-30 -92L-16 -98L-9 -86L5 -174Z", BLACK.base) + shape("M7 -174L26 -104L14 -108L8 -98L-4 -174Z", BLACK.shade) + shape(circle(0, -176, 8), BLACK.lit),
+    body: mirrored([[34, -146, 4], [80, -130, 30], [80, -18, 14], [64, 0, 6]]), half: 80, top: -146, inner: mirrored([[28, -136, 4], [67, -120, 24], [67, -24, 14]]), glass: "#f3eef2", opacity: 0.92, liquid: "#f3b9cf", fill: -112,
+    behind: solid(box(32, -222, -150, 6, 2), { base: "#e9eef4", lit: "#ffffff", shade: "#bfc9d6" }, 32) + solid(box(9, -204, -160, 2), STEEL, 9) + solid(box(18, -160, -140, 1), GOLD, 18),
+    front: facet([[80, -130], [80, -18], [64, 0], [60, -30], [62, -110]], "#ffffff", 0.35) + facet([[-80, -130], [-80, -18], [-64, 0], [-60, -30], [-62, -110]], "#ffffff", 0.6) + rect(-80, -14, 160, 3, "#ffffff", 0.8) + print(-40, [34, 20], INK, 6, 5),
+    over: rect(-34, -160, 68, 16, BLACK.base) + shape("M0 -152C-22 -176 -56 -172 -56 -150C-56 -128 -22 -130 0 -152Z", BLACK.base) + shape("M0 -152C22 -176 56 -172 56 -150C56 -128 22 -130 0 -152Z", BLACK.shade) + line("M-46 -154C-34 -160 -20 -158 -8 -152M46 -154C34 -160 20 -158 8 -152", BLACK.lit, 2)
+      + shape("M-6 -150L-42 -72L-26 -80L-14 -66L4 -150Z", BLACK.base) + shape("M6 -150L42 -72L26 -80L14 -66L-4 -150Z", BLACK.shade) + shape(polygon([[-9, -164, 3], [9, -164, 3], [9, -140, 3], [-9, -140, 3]]), BLACK.lit),
     shine: false,
   })),
   // Red lacquer like a Japanese case, a round window on the juice, and a black tassel.

@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { Database } from "@/db/client";
-import { fragrance, rankingSession, type UndoRecord } from "@/db/schema";
+import { collectionItem, fragrance, rankingSession, type UndoRecord } from "@/db/schema";
 import { canBeRanked } from "@/domain/labels";
 import {
   CHOICES, findInGroups, insertAt, REACTIONS, replay, votesFrom, without, type Choice, type Reaction,
@@ -105,10 +105,12 @@ async function finishIfPlaced(tx: Db, session: Session): Promise<Session> {
 
   const groups = await readGroups(tx, userId);
   const previousPlace = findInGroups(groups, fragranceId);
+  const previousRankedAt = (await findItem(tx, userId, fragranceId))?.rankedAt?.toISOString() ?? null;
   if (previousPlace && previousPlace.reaction !== reaction) {
     await saveGroup(tx, userId, previousPlace.reaction, without(groups[previousPlace.reaction], fragranceId));
   }
   await saveGroup(tx, userId, reaction, insertAt(session.group, fragranceId, placement.index));
+  await setRankedAt(tx, userId, fragranceId, new Date());
 
   // Votes are saved only now, so a canceled ranking leaves no trace.
   const previousVotes: UndoRecord["previousVotes"] = [];
@@ -118,7 +120,7 @@ async function finishIfPlaced(tx: Db, session: Session): Promise<Session> {
     await saveVote(tx, userId, vote);
   }
 
-  const finished: Session = { ...session, status: "placed", undo: { previousPlace, previousVotes } };
+  const finished: Session = { ...session, status: "placed", undo: { previousPlace, previousRankedAt, previousVotes } };
   await tx.update(rankingSession).set(finished).where(eq(rankingSession.userId, userId));
   return finished;
 }
@@ -164,6 +166,7 @@ async function restore(tx: Db, session: Session) {
   if (undo?.previousPlace) {
     const { reaction, index } = undo.previousPlace;
     await saveGroup(tx, userId, reaction, insertAt(groups[reaction], fragranceId, index));
+    if (undo.previousRankedAt) await setRankedAt(tx, userId, fragranceId, new Date(undo.previousRankedAt));
   }
   const written = new Map(
     votesFrom(fragranceId, session.group, session.choices).map((vote) => [
@@ -176,6 +179,11 @@ async function restore(tx: Db, session: Session) {
     if (winnerId === null) await deleteVote(tx, userId, fragranceId, opponentId);
     else await saveVote(tx, userId, { winnerId, loserId: winnerId === fragranceId ? opponentId : fragranceId });
   }
+}
+
+async function setRankedAt(tx: Db, userId: string, fragranceId: string, rankedAt: Date) {
+  await tx.update(collectionItem).set({ rankedAt })
+    .where(and(eq(collectionItem.userId, userId), eq(collectionItem.fragranceId, fragranceId)));
 }
 
 /** Stop without changing the list. */

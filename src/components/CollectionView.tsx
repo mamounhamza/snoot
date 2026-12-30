@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
 import {
   describeFilter, filterCollection, NO_FILTER, OWNERSHIP_FILTERS, OWNERSHIP_FILTER_TEXT, SORT_TEXT, SORTS,
   type CollectionFilter, type ShelfEntry, type Sort,
@@ -11,13 +11,11 @@ import { fieldOf } from "@/domain/palette";
 import { capitalize, FAMILIES, LABEL_TEXT, OCCASIONS, SEASONS } from "@/domain/labels";
 import { isNote, NOTES } from "@/domain/notes";
 import { formatScore, REACTION_TEXT, REACTIONS } from "@/domain/ranking";
-import type { WantRow } from "@/domain/wantList";
 import { Bottle, Swatch } from "./Bottle";
 import { AddIcon } from "./icons";
 import { Podium, PODIUM_SIZE, type PodiumEntry } from "./Podium";
 import { REACTION_COLOR } from "./reactionColor";
 import { ScentName } from "./ScentName";
-import { WantList } from "./WantList";
 
 /** Anything unexpected in the address falls back to "no filter". */
 function pickKnown<T extends string>(value: string | null, known: readonly T[]): T | null {
@@ -25,12 +23,12 @@ function pickKnown<T extends string>(value: string | null, known: readonly T[]):
 }
 
 /** `children` is the page heading. It moves into the podium when there is one. */
-export function CollectionView({ entries, wants, unfinishedSlug, children }: {
-  entries: ShelfEntry[]; wants: WantRow[]; unfinishedSlug: string | null; children: ReactNode;
+export function CollectionView({ entries, unfinishedSlug, children }: {
+  entries: ShelfEntry[]; unfinishedSlug: string | null; children: ReactNode;
 }) {
   // Kept in the address, so the back button and a reload keep the same view.
   const params = useSearchParams();
-  const [switched, setSwitched] = useState(false);
+  const router = useRouter();
   const note = params.get("note");
   const filter: CollectionFilter = {
     ownership: pickKnown(params.get("show"), OWNERSHIP_FILTERS) ?? "all",
@@ -43,17 +41,12 @@ export function CollectionView({ entries, wants, unfinishedSlug, children }: {
   const view = params.get("view") === "shelf" ? "shelf" : "list";
 
   function set(name: string, value: string) {
-    // The want list is a page of its own, so the other filters don't follow along.
-    const toWants = name === "show" && value === "want";
-    setSwitched(toWants);
-    const next = new URLSearchParams(toWants ? undefined : params);
+    // The wishlist is a page of its own.
+    if (name === "show" && value === "want") return router.push("/wishlist");
+    const next = new URLSearchParams(params);
     if (value) next.set(name, value);
     else next.delete(name);
     window.history.replaceState(null, "", `?${next}`);
-  }
-
-  if (filter.ownership === "want") {
-    return <WantList rows={wants} sort={params.get("sort") === "price" ? "price" : "newest"} onSort={(sort) => set("sort", sort === "newest" ? "" : sort)} focusHeading={switched} />;
   }
 
   const onShelf = new Set(entries.flatMap((entry) => entry.scentNotes));
@@ -151,7 +144,7 @@ function RankedList({ entries, sort }: { entries: ShelfEntry[]; sort: Sort }) {
         <section key={title} className="md:grid md:grid-cols-[14rem_1fr] md:gap-8">
           <div className="mb-4 md:pt-7">
             <h2 className="text-3xl">{title}</h2>
-            {title === LABEL_TEXT.want && <Link href="/collection?show=want" className="link mt-1">Open your want list</Link>}
+            {title === LABEL_TEXT.want && <Link href="/wishlist" className="link mt-1">Open your wishlist</Link>}
           </div>
           <Rows entries={items} />
         </section>

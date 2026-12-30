@@ -3,7 +3,9 @@ import { app } from "@/config/app";
 import { getDb } from "@/db/client";
 import { parseYear } from "@/domain/wear";
 import { listCollection } from "@/server/collection";
+import { UserError } from "@/server/errors";
 import { topListImage, yearImage } from "@/server/images";
+import { limitAction } from "@/server/limits";
 import { readOwnProfile } from "@/server/profiles";
 import { currentUser } from "@/server/session";
 import { readYear } from "@/server/wears";
@@ -12,6 +14,12 @@ import { readYear } from "@/server/wears";
 export async function GET(request: NextRequest) {
   const user = await currentUser();
   if (!user) return new Response("Sign in first.", { status: 401 });
+  try {
+    await limitAction(getDb(), user.id, "share");
+  } catch (error) {
+    if (error instanceof UserError) return new Response(error.message, { status: 429 });
+    throw error;
+  }
   const format = request.nextUrl.searchParams.get("format") === "square" ? "square" : "story";
 
   const yearText = request.nextUrl.searchParams.get("year");

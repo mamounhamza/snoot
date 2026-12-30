@@ -5,6 +5,7 @@ import { getDb } from "@/db/client";
 import { colorBar, letterOf, listHouses } from "@/domain/houses";
 import { listFragrances } from "@/server/fragrances";
 import styles from "./houses.module.css";
+import { groupBy } from "@/domain/groupBy";
 
 const title = "Fragrance houses, A to Z";
 const description = "Every perfume house in the catalog, with all of its fragrances we know.";
@@ -14,7 +15,7 @@ const anchor = (letter: string) => (letter === "0–9" ? "digits" : letter.toLow
 
 export default async function HousesPage() {
   const houses = listHouses(await listFragrances(getDb(), null));
-  const letters = [...Map.groupBy(houses, (house) => letterOf(house.brand))];
+  const letters = [...groupBy(houses, (house) => letterOf(house.brand))];
   return (
     <div className="pb-20 pt-6 md:pt-10">
       <header className="mx-auto w-full max-w-6xl px-4 md:px-8">

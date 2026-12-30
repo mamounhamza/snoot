@@ -11,6 +11,12 @@ export const LIMITS = {
   vote: { max: 60, windowMs: 60 * 1000 },
   // Generous, because filling in a forgotten month is fine.
   wear: { max: 120, windowMs: 60 * 60 * 1000 },
+  // Drawing a picture is the slowest thing the site does.
+  share: { max: 60, windowMs: 60 * 60 * 1000 },
+  // Following, liking and passing scents on. Enough for a busy evening, too few to flood anyone.
+  social: { max: 200, windowMs: 60 * 60 * 1000 },
+  pass: { max: 30, windowMs: 60 * 60 * 1000 },
+  list: { max: 300, windowMs: 60 * 60 * 1000 },
   // Each question to Claude costs the owner money.
   nez: { max: 20, windowMs: 60 * 60 * 1000 },
 } as const;

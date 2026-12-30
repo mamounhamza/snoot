@@ -1,6 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import type { Database } from "@/db/client";
+import { Pool } from "pg";
+import { openServer, type Database } from "@/db/client";
 import * as schema from "@/db/schema";
 import { runMigrations, seedCatalog } from "@/db/setup";
 import type { Label } from "@/domain/labels";
@@ -9,13 +10,37 @@ import { setLabel } from "@/server/collection";
 import { readGroups } from "@/server/lists";
 import { answerRanking, startRanking } from "@/server/ranking";
 
-/** A fresh in-memory database, never the one the app uses. */
+/**
+ * A fresh in-memory database, never the one the app uses. With TEST_DATABASE_URL set, it's a new,
+ * temporary database on that Postgres server instead, because that's what the live site runs on.
+ */
 export async function createTestDb() {
-  const client = new PGlite();
+  const { db, client, close } = process.env.TEST_DATABASE_URL ? await temporaryDatabase(process.env.TEST_DATABASE_URL) : inMemory();
   await runMigrations(client);
-  const db = drizzle(client, { schema }) as unknown as Database;
   await seedCatalog(db);
-  return { db, close: () => client.close() };
+  return { db, close };
+}
+
+function inMemory() {
+  const client = new PGlite();
+  return { client, db: drizzle(client, { schema }) as unknown as Database, close: () => client.close() };
+}
+
+async function temporaryDatabase(server: string) {
+  const name = `test_${crypto.randomUUID().replaceAll("-", "")}`;
+  const admin = new Pool({ connectionString: server, max: 1 });
+  await admin.query(`create database ${name}`);
+  const url = new URL(server);
+  url.pathname = `/${name}`;
+  const { db, client } = openServer(url.href);
+  return {
+    db, client,
+    close: async () => {
+      await client.end();
+      await admin.query(`drop database ${name}`);
+      await admin.end();
+    },
+  };
 }
 
 let counter = 0;

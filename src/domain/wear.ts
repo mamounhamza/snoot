@@ -1,6 +1,7 @@
 import type { CollectionEntry } from "./collection";
 import { isOwned, type Occasion, type Season } from "./labels";
 import type { Note } from "./notes";
+import { groupBy } from "./groupBy";
 
 export interface WearLog { fragranceId: string; wornOn: string }
 
@@ -123,7 +124,7 @@ export function parseYear(text: string, serverToday: string): number | null {
 export type YearGrid = string[][][];
 
 export function yearGrid(year: number, wears: readonly WearLog[], slugs: ReadonlyMap<string, string>): YearGrid {
-  const byDay = Map.groupBy(wears, (wear) => wear.wornOn);
+  const byDay = groupBy(wears, (wear) => wear.wornOn);
   return Array.from({ length: 12 }, (_, month) =>
     monthGrid(year, month + 1).flat().filter((day) => day !== null)
       .map((day) => (byDay.get(day) ?? []).flatMap((wear) => slugs.get(wear.fragranceId) ?? [])));
@@ -149,7 +150,7 @@ export function yearInScent(year: number, entries: readonly CollectionEntry[], w
   const known = new Map(entries.map((entry) => [entry.fragranceId, entry]));
   // Something can be removed from the collection after it was worn. The wear page hides those days too.
   const worn = wears.filter((wear) => wear.wornOn.startsWith(`${year}-`) && known.has(wear.fragranceId));
-  const byDay = Map.groupBy(worn, (wear) => wear.wornOn);
+  const byDay = groupBy(worn, (wear) => wear.wornOn);
   const grid = yearGrid(year, worn, new Map(entries.map((entry) => [entry.fragranceId, entry.slug])));
   if (byDay.size < RECAP_MINIMUM) return { year, daysLogged: byDay.size, grid, recap: null };
 

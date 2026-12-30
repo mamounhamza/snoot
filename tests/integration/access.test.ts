@@ -102,6 +102,13 @@ describe("matchup votes", () => {
     expect(await voteOnMatchup(db, me, B, A)).toBeNull();
   });
 
+  it("limits how many pictures one person can have drawn", async () => {
+    const now = Date.UTC(2026, 0, 1);
+    for (let i = 0; i < LIMITS.share.max; i++) await limitAction(db, me, "share", now);
+    await expect(limitAction(db, me, "share", now)).rejects.toThrow("at once");
+    await limitAction(db, other, "share", now);
+  });
+
   it("limits how fast votes can be sent", async () => {
     const now = 1_800_000_000_000;
     for (let i = 0; i < LIMITS.vote.max; i++) await limitAction(db, me, "vote", now);
@@ -276,6 +283,21 @@ describe("accounts through the real auth handler", () => {
     expect((await post("/update-user", { name: "  After " }, cookie, "10.0.0.26")).status).toBe(200);
     expect((await db.select().from(schema.user).where(eq(schema.user.email, "renamer@test.invalid")))[0].name).toBe("After");
     for (const name of ["   ", "N".repeat(41)]) expect((await post("/update-user", { name }, cookie, "10.0.0.26")).status).toBe(400);
+  });
+
+  it("keeps no profile picture, however it is sent", async () => {
+    const email = "picture@test.invalid";
+    const image = "data:image/png;base64,AAAA";
+    const cookie = cookieFrom(await post("/sign-up/email", { name: "Pic", email, password: "long enough pass", image }, "", "10.0.0.27"));
+    const stored = async () => (await db.select().from(schema.user).where(eq(schema.user.email, email)))[0].image;
+    expect(await stored()).toBeNull();
+    await post("/update-user", { image }, cookie, "10.0.0.27");
+    expect(await stored()).toBeNull();
+  });
+
+  it("offers no way to test a password other than signing in", async () => {
+    const cookie = cookieFrom(await post("/sign-up/email", { name: "Checker", email: "checker@test.invalid", password: "long enough pass" }, "", "10.0.0.28"));
+    expect((await post("/verify-password", { password: "long enough pass" }, cookie, "10.0.0.28")).status).toBe(404);
   });
 
   it("never stores the password itself", async () => {

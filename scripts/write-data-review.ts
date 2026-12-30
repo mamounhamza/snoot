@@ -20,7 +20,7 @@ The catalog has ${catalog.length} entries. None were copied from a site, and **n
 - **${unchecked.length} come from general knowledge only.** They have no price and no source link, and the app says their notes are unchecked.
 - **${noNotes.length} have no notes**, because nobody was sure enough to write them down.
 
-After checking an entry, fix it in \`src/db/seed/catalog.ts\` or \`popular.json\`, clear its review note, then run \`npm run data:colors\`, \`npm run data:review\` and \`npm run setup\`.
+After checking an entry, fix it in \`src/db/seed/catalog.ts\`, \`popular.json\` or \`private.json\`, clear its review note, then run \`npm run data:colors\`, \`npm run data:review\` and \`npm run setup\`.
 
 ## Needs review (${uncertain.length})
 
@@ -30,7 +30,7 @@ ${uncertain.map((entry) => `| ${entry.brand} ${entry.name} | ${entry.concentrati
 
 ## Bottles drawn from a guess (${guessedDrawings.length + guessedFacts.length})
 
-Twelve bottles are openly licensed photos, listed on the credits page. Every other bottle is a drawing from written descriptions and general knowledge. For these, some part of the bottle (often the cap) could be wrong. Compare them with the real thing before a public launch.
+Every bottle is a drawing. For the ones below, some part of the bottle (often the cap) could be wrong. Compare them with the real thing before a public launch.
 
 ### Drawn one by one
 

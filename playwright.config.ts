@@ -26,6 +26,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       DATABASE_DIR: "data/e2e",
+      DATABASE_URL: process.env.E2E_DATABASE_URL ?? "",
       APP_URL: `http://localhost:${PORT}`,
       BETTER_AUTH_SECRET: "only-for-browser-tests-0123456789abcdef",
       // Browser tests must never spend money, even when .env has a key.

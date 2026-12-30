@@ -1,6 +1,6 @@
 import {
   BLACK, box, circle, clipped, CRYSTAL, type Drawing, type Drawings, GOLD, INK, line, type Material, mirrored, mix, oval, paint,
-  PAPER, place, polygon, print, rect, ribs, shape, solid, STEEL,
+  place, polygon, print, rect, ribs, shape, solid, STEEL,
 } from "./kit";
 
 const SILVER_PRINT = "#dfe5f0";
@@ -16,38 +16,69 @@ const thickGlass = (half: number, top: number, foot: number, tint: string) =>
   rect(-half + 5, top + 16, 3, -top - 30, tint, 0.6) + rect(half - 8, top + 16, 3, -top - 30, tint, 0.8)
   + rect(-half + 12, -foot + 5, 2 * half - 24, 3, tint, 0.8);
 
-/** Dior Sauvage: a round-shouldered lacquered flacon, a steel ring and a heavy black cap. */
-export const sauvage = (sure: boolean, lacquer: readonly string[], note?: string): Drawing => ({
+/** Dior Sauvage: a dark cylinder that clears towards a thick glass foot, under a heavy black cap with a seam. */
+export const sauvage = (sure: boolean, lacquer: readonly string[], note?: string, squat = false): Drawing => ({
   sure, note,
-  draw: () => ({
-    body: mirrored([[62, -178, 27], [62, 0, 11]]), half: 62, top: -178, glass: lacquer[0],
-    behind: solid(box(29, -190, -172, 2), STEEL, 29) + solid(box(39, -250, -192, 5, 2), BLACK, 39)
-      + rect(-39, -198, 78, 4, STEEL.base) + rect(-39, -198, 26, 4, "#ffffff") + rect(-39, -243, 78, 2, "#5d5566"),
-    front: bands(-178, 0, lacquer) + shape(polygon([[36, -178, 2], [62, -178, 2], [62, 0, 2], [46, 0, 2]]), "#05070f", 0.35)
-      + rect(-52, -14, 104, 3, mix(lacquer[0], "#ffffff", 0.35), 0.7)
-      + print(-94, [36], SILVER_PRINT, 7) + print(-80, [15], SILVER_PRINT, 3) + print(-32, [12], SILVER_PRINT, 3),
-    shine: "M-48 -146V-74",
-  }),
+  draw: () => {
+    const half = squat ? 66 : 57, top = squat ? -152 : -174, foot = lacquer[lacquer.length - 1];
+    return {
+      body: mirrored([[half, top, 15], [half, 0, 9]]), half, top, glass: lacquer[0],
+      behind: solid(box(27, top - 9, top + 4, 1), paint("#4b4f5c"), 27) + solid(box(37, top - 72, top - 6, 5, 2), BLACK, 37)
+        + [-54, -30].map((y) => rect(-37, top + y, 74, 2.5, "#0f0a13") + rect(-37, top + y + 2.5, 74, 1.5, "#5d5566")).join("") + rect(-37, top - 9, 74, 2.5, "#8b90a0"),
+      front: bands(top, -16, lacquer) + rect(-104, -16, 208, 16, mix(foot, "#ffffff", 0.45)) + rect(-104, -17, 208, 3, mix(foot, "#ffffff", 0.75))
+        + shape(polygon([[half - 20, top, 0], [half, top, 0], [half, 0, 0], [half - 12, 0, 0]]), "#05070f", 0.35)
+        + print(top + 62, [37], SILVER_PRINT, 7) + print(top + 76, [14], SILVER_PRINT, 3) + print(-32, [13], SILVER_PRINT, 4),
+      shine: `M${-half + 13} ${top + 26}V${top + 92}`,
+    };
+  },
 });
 
 interface PrivateBlend { glass: string; plate: Material; ink?: string; rim?: string }
-/** Tom Ford Private Blend: a chess piece with cut shoulders, a stepped neck, a block cap and a metal plate. */
+/** Tom Ford Private Blend: a chess piece. The cap flares out from a slim neck, the shoulders flare back, and a plate sits low. */
 export const privateBlend = ({ glass, plate, ink = INK, rim = mix(glass, "#ffffff", 0.35) }: PrivateBlend, note?: string): Drawing => ({
   sure: !note, note,
   draw: () => {
     const dark = mix(glass, INK, 0.4);
     return {
-      body: mirrored([[27, -190, 2], [31, -178, 3], [57, -158, 4], [57, -150, 2], [55, -147, 2], [55, 0, 4]]), half: 56, top: -190, glass,
-      behind: solid(box(23, -200, -186, 1), plate, 23)
-        + solid(mirrored([[33, -252, 3], [33, -198, 2]]), paint(glass), 33) + rect(-33, -246, 66, 2, rim, 0.8) + rect(-33, -203, 66, 2, dark),
-      front: shape(polygon([[31, -178, 0], [58, -158, 0], [58, 0, 0], [42, 0, 0], [42, -150, 0], [20, -178, 0]]), dark, 0.75)
-        + line("M-58 -149H58", dark, 2.5) + line("M-56 -155H42", rim, 2, 0.8)
-        + rect(-46, -138, 3, 122, rim, 0.7) + rect(-57, -11, 114, 2.5, rim, 0.6)
-        + rect(-35, -110, 74, 60, dark) + rect(-37, -113, 74, 60, plate.base) + rect(-37, -113, 74, 3, plate.lit) + rect(-37, -56, 74, 3, plate.shade)
-        + line("M-32 -107H32V-61H-32Z", plate.shade, 1.5) + print(-99, [22], ink, 5) + print(-86, [26, 14], ink, 4, 5),
+      body: mirrored([[25, -196, 1], [29, -182, 10], [54, -170, 7], [54, 0, 4]]), half: 54, top: -196, glass,
+      behind: solid(mirrored([[40, -256, 4], [40, -230, 4], [27, -214, 8], [25, -194, 1]]), paint(glass), 40) + rect(-40, -231, 80, 2, rim, 0.7) + rect(-26, -199, 52, 3, dark),
+      front: shape(polygon([[22, -196, 0], [58, -170, 0], [58, 0, 0], [40, 0, 0], [40, -160, 0]]), dark, 0.75)
+        + line("M-50 -166H42", rim, 2, 0.8) + rect(-45, -154, 3, 140, rim, 0.7) + rect(-55, -11, 110, 2.5, rim, 0.6)
+        + rect(-33, -116, 70, 76, dark) + rect(-35, -119, 70, 76, plate.base) + rect(-35, -119, 70, 3, plate.lit) + rect(-35, -46, 70, 3, plate.shade)
+        + print(-106, [23], ink, 5) + print(-88, [25, 17], ink, 5, 6) + print(-59, [12], ink, 3),
       shine: false,
     };
   },
+});
+
+/** Dior Poison: a glass apple, high in the shoulder and narrow at the foot, with a round stopper. */
+export const poisonApple = (glass: string, stopper: Material, collar: Material, ink: string, edge = mix(glass, INK, 0.5)) => ({
+  body: "M-20 -148C-36 -160 -84 -156 -86 -100C-88 -56 -58 -14 -36 -3Q-30 0 -22 0H22Q30 0 36 -3C58 -14 88 -56 86 -100C84 -156 36 -160 20 -148Z", half: 86, top: -154, glass,
+  behind: solid(box(19, -170, -140, 2), collar, 19) + rect(-19, -163, 38, 2, collar.shade) + solid(mirrored([[14, -226, 10], [34, -214, 14], [36, -188, 14], [18, -168, 5]]), stopper, 36) + shape(oval(-13, -207, 9, 6), "#ffffff", 0.45),
+  front: shape("M50 -160C80 -120 68 -40 24 0H92V-160Z", edge, 0.7) + shape("M-62 -150C-88 -110 -76 -40 -30 0H-92V-160Z", edge, 0.35) + shape("M-20 -148C-10 -138 10 -138 20 -148V-156H-20Z", edge)
+    + shape(oval(-40, -116, 15, 20), mix(glass, "#ffffff", 0.4), 0.6) + print(-94, [30, 40], ink, 6, 6) + print(-40, [12], ink, 4),
+  shine: "M-58 -118V-92",
+});
+
+/** Miss Dior: a clear square with a crystal cap and a satin bow at the neck. The silver plate is on the chest. */
+export const missDior = (half: number, top: number, juice: string, bow: Material) => ({
+  body: box(half, top, 0, 7), half, top, inner: box(half - 11, top + 10, -19, 5), glass: mix(juice, "#ffffff", 0.78), opacity: 0.94, liquid: juice, fill: top + 26,
+  behind: solid(box(17, top - 58, top + 2, 2), STEEL, 17) + shape(box(35, top - 68, top - 14, 5), CRYSTAL.base, 0.7) + rect(-31, top - 62, 5, 40, "#ffffff", 0.9) + rect(25, top - 64, 8, 46, CRYSTAL.shade, 0.7) + line(box(35, top - 68, top - 14, 5), CRYSTAL.shade, 1.5),
+  front: rect(half - 22, top + 26, 11, -top - 45, mix(juice, INK, 0.25), 0.4) + rect(-half + 11, -12, 2 * half - 22, 3, "#ffffff", 0.9)
+    + rect(-33, top * 0.62, 66, 42, "#8d92a4") + rect(-31, top * 0.62 + 2, 62, 38, "#eceef4") + print(top * 0.62 + 12, [22, 13], INK, 6, 6),
+  over: shape(polygon([[-4, top - 8, 2], [10, top - 8, 2], [-22, top + 34, 1], [-34, top + 24, 1]]), bow.base) + shape(polygon([[4, top - 8, 2], [-6, top - 8, 2], [30, top + 36, 1], [40, top + 24, 1]]), bow.shade)
+    + shape(polygon([[0, top - 8, 3], [-46, top - 32, 7], [-58, top - 8, 7], [-46, top + 12, 7]]), bow.lit) + shape(polygon([[0, top - 8, 3], [46, top - 32, 7], [58, top - 8, 7], [46, top + 12, 7]]), bow.base)
+    + line(`M-9 ${top - 9}L-38 ${top - 15}M9 ${top - 9}L38 ${top - 15}`, bow.shade, 2) + shape(box(10, top - 19, top + 3, 4), bow.base),
+  shine: `M${-half + 17} ${top + 34}V${top + 72}`,
+});
+
+/** Coco Mademoiselle: a clear slab, a broad rounded crystal stopper, and a tall framed label set to the left. */
+export const mademoiselle = (juice: string) => ({
+  body: slab(67, -176), half: 67, top: -176, inner: box(56, -165, -13, 6), glass: mix(juice, "#ffffff", 0.75), opacity: 0.94, liquid: juice, fill: -132,
+  behind: solid(box(18, -200, -172, 1), paint("#d9a79b"), 18) + rect(-18, -188, 36, 2.5, "#9c6458") + solid(mirrored([[47, -250, 12], [47, -212, 12], [26, -198, 5]]), paint(mix(juice, "#eef3f7", 0.7)), 47) + line("M-32 -242H32M-32 -212H32", "#ffffff", 3, 0.9) + shape(box(11, -238, -198, 3), "#d9a79b", 0.55),
+  front: rect(43, -132, 13, 119, mix(juice, INK, 0.25), 0.4) + rect(-0.8, -176, 1.6, 150, "#ffffff", 0.7)
+    + rect(-45, -136, 50, 74, mix(juice, "#ffffff", 0.65)) + line("M-45 -136H5V-62H-45Z", "#c08a5a", 2) + print(-123, [15, 18], "#a86f52", 4, 5, -20) + print(-91, [18, 9], "#a86f52", 5, 6, -20),
+  shine: false as const,
 });
 
 /** Chanel's plain slab: clear walls, a printed face, a metal neck and a square cap. */
@@ -58,33 +89,23 @@ const SPARKLES = Array.from({ length: 60 }, (_, i) => {
   return rect(x, y, i % 3 ? 3 : 4.5, i % 3 ? 3 : 4.5, i % 4 ? "#6f6678" : "#cfc4d4", 0.85);
 }).join("");
 
-const CHECKS = Array.from({ length: 24 }, (_, i) => {
-  const x = -60 + (i % 12) * 10 + (i > 11 ? 5 : 0), y = i > 11 ? -8 : -17;
-  return shape(`M${x} ${y}h5v-3l4 -3v6h-4v5h-5Z`, "#cf7f97", 0.75);
-}).join("");
-
-const ribbonDots = (spots: readonly (readonly [number, number])[]) =>
-  spots.map(([x, y], i) => shape(circle(x, y, 3), ["#e2477f", "#f6c64a", "#4f9a72", "#7f79c9"][i % 4])).join("");
+/** Gold bars that cross over the lower half of Libre and grip its left edge. */
+const crossedBars = (path: string) => line(path, GOLD.shade, 9) + place(line(path, GOLD.base, 7), -0.8, -1) + place(line(path, GOLD.lit, 1.8), -1.6, -2.6);
 
 export const designerA: Drawings = {
-  "dior-sauvage-edt": sauvage(false, ["#31578a", "#2b4d7e", "#234170", "#1b3460", "#14284f", "#0f1d3e", "#0b152f", "#080f23"],
-    "Blue tint confirmed; whether the lacquer is darkest at the foot or the shoulder is from memory."),
-  "dior-sauvage-edp": sauvage(false, ["#1b2a4c", "#172442", "#131d37", "#0f172d", "#0c1224", "#090d1b", "#070a15", "#05070f"],
-    "Darker than the EDT, as described; the direction of the fade is from memory."),
+  "dior-sauvage-edt": sauvage(true, ["#0e111b", "#121726", "#182036", "#212c4a", "#2d3c60", "#3d4e78", "#50638f", "#6b7ea6"]),
+  "dior-sauvage-edp": sauvage(true, ["#080b14", "#0b101d", "#0f172b", "#14203d", "#1a2c54", "#223a6b", "#2f4e86", "#4d70a6"]),
   "dior-jadore-edp": {
     sure: true,
     draw: () => {
       const curve = (w: number, top: number, foot: number) =>
-        `M-10 ${top}C-12 -138 ${-w} -124 ${-w} -62C${-w} -24 ${-w * 0.66} ${foot} ${-w * 0.36} ${foot}H${w * 0.36}C${w * 0.66} ${foot} ${w} -24 ${w} -62C${w} -124 12 -138 10 ${top}Z`;
-      const ring = (y: number, half: number) => solid(box(half, y, y + 8, 4), GOLD, half);
+        `M-10 ${top}C-12 -146 ${-w} -112 ${-w} -56C${-w} -22 ${-w * 0.7} ${foot} ${-w * 0.42} ${foot}H${w * 0.42}C${w * 0.7} ${foot} ${w} -22 ${w} -56C${w} -112 12 -146 10 ${top}Z`;
       return {
-        body: curve(67, -178, 0), half: 67, top: -170, inner: curve(57, -164, -13), glass: "#fff3d6", liquid: "#eeb041", fill: -128,
-        behind: solid(box(9, -212, -160, 1), GOLD, 9) + shape(circle(0, -230, 21), "#fff7e2") + clipped(circle(0, -230, 21), rect(-22, -223, 44, 20, GOLD.base) + rect(6, -223, 16, 20, GOLD.shade) + rect(-22, -223, 44, 2.5, GOLD.lit) + shape("M10 -250C22 -236 20 -220 8 -208H26V-250Z", GOLD.shade, 0.3))
-          + line("M-14 -234A15 15 0 0 1 -5 -244", "#ffffff", 4)
-          + line(circle(0, -230, 20), GOLD.shade, 1.5),
-        front: shape("M34 -110C54 -84 54 -34 22 -14C40 -44 44 -78 34 -110Z", "#c67f1a", 0.7) + shape(oval(0, -5, 24, 3), "#c67f1a", 0.8),
-        over: [0, 1, 2, 3, 4, 5].map((i) => ring(-210 + i * 8, 13 + i * 0.9)).join("") + solid(box(20, -162, -156, 3), GOLD, 20),
-        shine: "M-46 -76V-46",
+        body: curve(55, -182, 0), half: 55, top: -176, inner: curve(46, -168, -12), glass: "#f7ecd6", liquid: "#f3dda3", fill: -112,
+        behind: solid(box(8, -222, -160, 1), GOLD, 8) + shape(circle(0, -239, 21), "#f4f6f8") + shape("M8 -258C22 -246 20 -230 6 -219A21 21 0 0 0 8 -258Z", CRYSTAL.shade, 0.7) + line(circle(0, -239, 20), "#b9ab8c", 1.5) + line("M-13 -243A14 14 0 0 1 -4 -252", "#ffffff", 4),
+        front: shape("M28 -110C46 -80 46 -32 18 -12C33 -42 36 -78 28 -110Z", "#d2a75c", 0.55),
+        over: solid("M-10 -220H10C11 -190 15 -166 22 -140Q0 -128 -22 -140C-15 -166 -11 -190 -10 -220Z", GOLD, 17) + [0, 1, 2, 3, 4, 5, 6].map((i) => line(`M${-9.5 - i * 1.1} ${-212 + i * 9}Q0 ${-207 + i * 9} ${9.5 + i * 1.1} ${-212 + i * 9}`, GOLD.shade, 2)).join(""),
+        shine: "M-37 -70V-40",
       };
     },
   },
@@ -102,42 +123,15 @@ export const designerA: Drawings = {
   "dior-dior-homme-intense-edp": {
     sure: true,
     draw: () => ({
-      body: box(60, -172, 0, 5), half: 60, top: -172, inner: box(48, -160, -20, 3), glass: "#d9cfd3", opacity: 0.92, liquid: "#b5653f", fill: -150,
-      behind: solid(box(17, -184, -168, 1), STEEL, 17) + solid(box(33, -244, -182, 4), CRYSTAL, 33) + solid(box(26, -238, -188, 2), BLACK, 26)
-        + print(-218, [13], SILVER_PRINT, 3),
-      front: rect(-48, -150, 12, 130, "#d38a5e", 0.8) + rect(36, -150, 12, 130, "#7c3b2a", 0.8)
-        + rect(-10, -172, 20, 152, "#1b1520") + rect(-6, -172, 4, 152, "#7a7082") + rect(-14, -168, 28, 8, "#747b93")
-        + thickGlass(60, -172, 20, "#8d7f8b") + print(-82, [34], PAPER, 6) + print(-70, [17], PAPER, 3),
-      shine: "M-53 -150V-70",
+      body: box(60, -164, 0, 4), half: 60, top: -164, inner: box(50, -158, -16, 2), glass: "#d9cfd3", opacity: 0.92, liquid: "#e0982c", fill: -140,
+      behind: shape(box(60, -254, -167, 4), CRYSTAL.base, 0.85) + rect(-56, -250, 4, 80, "#ffffff") + rect(50, -250, 8, 80, CRYSTAL.shade) + solid(box(43, -246, -172, 3), BLACK, 43) + print(-222, [20, 24], SILVER_PRINT, 5, 7),
+      front: rect(-50, -140, 12, 124, "#f0b955", 0.8) + rect(38, -140, 12, 124, "#a9651a", 0.8)
+        + rect(-10, -164, 20, 134, "#1b1520") + rect(-6, -164, 4, 134, "#7a7082") + rect(-14, -164, 28, 7, "#747b93") + rect(-48, -9, 96, 3, "#ffffff", 0.8),
+      shine: "M-44 -128V-66",
     }),
   },
-  "dior-hypnotic-poison-edt": {
-    sure: false, note: "Red apple shape confirmed; the black stopper and gold collar are from memory.",
-    draw: () => ({
-      body: "M-20 -156C-34 -150 -84 -150 -84 -82C-84 -34 -52 0 -26 0H26C52 0 84 -34 84 -82C84 -150 34 -150 20 -156Z", half: 84, top: -156, glass: "#c3132b",
-      behind: solid(box(18, -172, -148, 2), GOLD, 18)
-        + solid(mirrored([[17, -232, 10], [31, -216, 9], [27, -184, 6], [17, -168, 3]]), BLACK, 30) + line("M-22 -190H22", "#5d5566", 2),
-      front: shape("M46 -146C76 -110 64 -30 14 0H90V-150Z", "#7d0a20", 0.75) + shape("M-20 -156C-12 -146 12 -146 20 -156V-160H-20Z", "#7d0a20")
-        + shape(oval(-42, -104, 17, 24), "#e8425a", 0.7) + line("M-64 -48C-50 -20 -34 -12 -18 -9", "#e8425a", 3)
-        + print(-82, [38], "#f2c56b", 6) + print(-68, [24, 12], "#f2c56b", 4, 5),
-      shine: "M-56 -112V-88",
-    }),
-  },
-  "dior-miss-dior-edp": {
-    sure: true,
-    draw: () => ({
-      body: box(70, -146, 0, 9), half: 70, top: -146, inner: box(59, -136, -26, 6), glass: "#ffe9ee", opacity: 0.92, liquid: "#f7a9b8", fill: -122,
-      behind: solid(box(19, -166, -142, 1), STEEL, 19) + solid(box(32, -230, -172, 3), STEEL, 32) + rect(-32, -180, 64, 2, STEEL.shade),
-      front: CHECKS + rect(-58, -24, 116, 2, "#ffffff", 0.9) + rect(48, -120, 11, 94, "#e27f98", 0.6)
-        + rect(-31, -88, 62, 44, "#e4e6ee") + ribs(31, -88, -44, 14, "#b3b9c9", 0.5) + rect(-25, -78, 50, 24, "#eef0f5") + print(-74, [20, 12], INK, 5, 6),
-      over: shape(polygon([[-6, -160, 2], [-14, -160, 2], [-46, -98, 1], [-33, -103, 1], [-26, -92, 1]]), "#f3bccb")
-        + shape(polygon([[6, -160, 2], [14, -160, 2], [46, -98, 1], [33, -103, 1], [26, -92, 1]]), "#dc95ab")
-        + shape(polygon([[0, -162, 3], [-50, -184, 8], [-56, -162, 8], [-50, -140, 8]]), "#fbd3dd") + shape(polygon([[0, -162, 3], [50, -184, 8], [56, -162, 8], [50, -140, 8]]), "#efadc0")
-        + line("M-10 -161L-38 -167M10 -161L38 -167", "#c56f8a", 2) + shape(box(10, -172, -151, 4), "#d9849d")
-        + ribbonDots([[-46, -170], [-34, -152], [-28, -172], [44, -154], [32, -170], [47, -171], [-30, -112], [31, -113], [-21, -132], [20, -131], [-48, -154], [28, -153]]),
-      shine: "M-60 -124V-86",
-    }),
-  },
+  "dior-hypnotic-poison-edt": { sure: true, draw: () => poisonApple("#8f1220", paint("#7a1019"), paint("#3a1418"), "#e8b98f") },
+  "dior-miss-dior-edp": { sure: true, draw: () => missDior(80, -132, "#f6b3a6", paint("#c4c4cf")) },
   "chanel-bleu-de-chanel-edp": {
     sure: true,
     draw: () => ({
@@ -149,18 +143,7 @@ export const designerA: Drawings = {
       shine: "M-40 -160V-112",
     }),
   },
-  "chanel-coco-mademoiselle-edp": {
-    sure: true,
-    draw: () => ({
-      body: slab(66, -164), half: 66, top: -164, inner: box(54, -153, -19, 6), glass: "#f8f3f0", opacity: 0.94, liquid: "#f3a783", fill: -140,
-      behind: solid(box(17, -180, -160, 1), STEEL, 17) + solid(box(21, -186, -174, 1), STEEL, 21)
-        + solid(box(35, -240, -182, 4), CRYSTAL, 35) + line("M-27 -233H27V-190H-27Z", "#8ea3b8", 2) + shape("M-27 -233L-35 -240M27 -233L35 -240", "#8ea3b8")
-        + rect(-13, -222, 26, 32, STEEL.base) + rect(4, -222, 9, 32, STEEL.shade),
-      front: rect(42, -140, 12, 121, "#d97f60", 0.65) + thickGlass(66, -164, 19, "#c3a79d") + rect(-1.5, -164, 3, 140, "#fff3ec", 0.6)
-        + print(-98, [32], INK, 6) + print(-84, [21], INK, 4) + print(-38, [15], INK, 3),
-      shine: "M-46 -130V-74",
-    }),
-  },
+  "chanel-coco-mademoiselle-edp": { sure: true, draw: () => mademoiselle("#f2a9b0") },
   "chanel-chance-eau-tendre-edt": {
     sure: true,
     draw: () => ({
@@ -195,73 +178,61 @@ export const designerA: Drawings = {
   "yves-saint-laurent-black-opium-edp": {
     sure: true,
     draw: () => ({
-      body: mirrored([[42, -180, 8], [62, -164, 14], [62, 0, 8]]), half: 62, top: -180, glass: "#1d1722",
-      behind: solid(box(19, -194, -174, 1), BLACK, 19) + solid(box(30, -248, -190, 4), BLACK, 30) + rect(-30, -196, 60, 3, "#77707f"),
-      front: SPARKLES + shape(circle(0, -88, 43), "#0b070f") + shape(circle(0, -88, 38), "#f0a493") + shape("M0 -126A38 38 0 0 1 0 -50A58 58 0 0 0 0 -126Z", "#d67b74")
-        + line(circle(0, -88, 39), "#8a7f90", 2) + line("M-28 -98A30 30 0 0 1 -12 -114", "#ffe3da", 4) + print(-98, [23], INK, 6) + print(-86, [28, 12], INK, 5, 5),
-      shine: "M-52 -144V-112",
+      body: mirrored([[70, -160, 9], [70, 0, 9]]), half: 70, top: -160, glass: "#1d1722",
+      behind: solid(box(16, -206, -156, 2), BLACK, 16) + rect(-16, -186, 32, 2, "#77707f") + solid(mirrored([[13, -248, 12], [26, -236, 13], [26, -212, 6], [17, -204, 3]]), BLACK, 26) + rect(-22, -168, 44, 10, BLACK.base) + rect(-22, -168, 30, 2, "#77707f"),
+      front: SPARKLES + line("M-70 -82H70", "#4a4150", 1.5) + shape(circle(0, -82, 47), "#0b070f") + shape(circle(0, -82, 41), "#f0a493") + shape("M0 -123A41 41 0 0 1 0 -41A62 62 0 0 0 0 -123Z", "#d67b74")
+        + line(circle(0, -82, 42), "#8a7f90", 2) + line("M-30 -93A32 32 0 0 1 -13 -110", "#ffe3da", 4) + print(-94, [24], INK, 6) + print(-81, [30, 13], INK, 6, 6),
+      shine: "M-59 -142V-112",
     }),
   },
   "yves-saint-laurent-libre-edp": {
     sure: true,
     draw: () => ({
-      body: box(55, -182, 0, 4), half: 55, top: -182, inner: box(45, -172, -18, 3), glass: "#fff1e4", opacity: 0.94, liquid: "#f2a765", fill: -160,
-      behind: solid(box(16, -200, -178, 1), GOLD, 16) + solid(polygon([[-31, -234, 2], [31, -256, 2], [31, -194, 2], [-31, -194, 2]]), BLACK, 31) + line("M-29 -231L29 -252", "#77707f", 2),
-      front: rect(33, -160, 12, 142, "#d27f43", 0.7) + shape("M55 -120L22 -82L55 -44Z", "#fff3e6", 0.75) + line("M55 -120L22 -82L55 -44", "#c98a52", 2)
-        + thickGlass(55, -182, 18, "#d6a887") + print(-34, [17], INK, 4),
-      over: [-24, -12, 0, 12, 24].map((x) => line(oval(x, -187, 5.5, 4), GOLD.shade, 3.5)).join("") + [-18, -6, 6, 18].map((x) => rect(x - 4, -189, 8, 4, GOLD.lit)).join("")
-        + shape("M-57 -148H-30L-8 -98L-30 -48H-57V-60H-38L-21 -98L-38 -136H-57Z", GOLD.shade) + shape("M-57 -151H-31L-9 -101L-31 -51H-57V-62H-39L-22 -101L-39 -140H-57Z", GOLD.base)
-        + shape("M-57 -122H-44L-33 -100L-44 -78H-57V-87H-50L-43 -100L-50 -113H-57Z", GOLD.shade) + shape("M-57 -124H-45L-34 -102L-45 -80H-57V-89H-51L-44 -102L-51 -115H-57Z", GOLD.base)
-        + rect(-60, -151, 6, 11, GOLD.shade) + rect(-60, -62, 6, 11, GOLD.shade) + rect(-60, -124, 6, 9, GOLD.shade) + rect(-60, -89, 6, 9, GOLD.shade)
-        + line("M-54 -150H-32L-10 -101", GOLD.lit, 2.5) + line("M-54 -123H-46L-35 -102", GOLD.lit, 2),
-      shine: "M10 -150V-122",
+      body: box(54, -180, 0, 4), half: 54, top: -180, inner: box(44, -172, -15, 3), glass: "#fff4e2", opacity: 0.94, liquid: "#f4d79c", fill: -162,
+      behind: solid(box(22, -202, -176, 1), GOLD, 22) + [-198, -192, -186].map((y) => rect(-22, y, 44, 1.8, GOLD.shade, 0.8)).join("") + solid(polygon([[-26, -262, 2], [24, -248, 2], [26, -201, 2], [-26, -201, 2]]), BLACK, 26) + line("M-24 -259L23 -246", "#8a8092", 2),
+      front: rect(32, -162, 12, 147, "#d27f43", 0.35) + thickGlass(54, -180, 15, "#d6a887"),
+      over: crossedBars("M-57 -88V-30M-57 -76L56 -34M-57 -40L56 -76M-40 -70Q2 -104 44 -72"),
+      shine: "M-34 -150V-104",
     }),
   },
   "yves-saint-laurent-la-nuit-de-lhomme-edt": {
-    sure: false, note: "Dark fade, hexagonal glass and black hexagonal cap confirmed; the violet tint and the direction of the fade are from memory.",
+    sure: false, note: "The round glass and the wide black hexagonal cap are right. The violet tint and the direction of the fade are from memory.",
     draw: () => ({
-      body: mirrored([[46, -176, 5], [57, -160, 4], [53, 0, 4]]), half: 57, top: -176, glass: "#40264f",
-      behind: solid(box(19, -190, -170, 1), STEEL, 19)
-        + shape(polygon([[-30, -248, 2], [30, -248, 2], [36, -243, 2], [36, -188, 2], [-36, -188, 2], [-36, -243, 2]]), BLACK.base)
-        + rect(-36, -242, 18, 54, BLACK.lit) + rect(18, -242, 18, 54, BLACK.shade) + rect(-32, -246, 62, 2.5, "#8a8092") + rect(-36, -192, 72, 2, "#8a8092"),
-      front: bands(-176, 0, ["#7a4a80", "#6a3d73", "#583164", "#462654", "#351c43", "#271533", "#1a0e24", "#110918"])
-        + shape(polygon([[-57, -164, 0], [-32, -164, 0], [-30, 0, 0], [-57, 0, 0]]), "#ffffff", 0.14) + shape(polygon([[32, -164, 0], [57, -164, 0], [57, 0, 0], [30, 0, 0]]), "#08040c", 0.42)
-        + line("M-57 -161H57", "#a981ad", 2) + rect(-42, -10, 84, 2.5, "#7a4a80") + print(-100, [22], SILVER_PRINT, 5) + print(-88, [18, 11], SILVER_PRINT, 4, 5),
-      shine: "M-45 -146V-96",
+      body: mirrored([[34, -180, 2], [38, -168, 8], [58, -152, 14], [56, 0, 13]]), half: 58, top: -180, glass: "#40264f",
+      behind: shape(polygon([[-62, -240, 2], [-34, -250, 2], [34, -250, 2], [62, -240, 2], [62, -178, 2], [-62, -178, 2]]), BLACK.base)
+        + rect(-62, -240, 28, 62, BLACK.lit) + rect(34, -240, 28, 62, BLACK.shade) + shape("M-62 -240L-34 -250H34L62 -240Z", "#8a8092") + rect(-34, -240, 68, 2, "#5d5566"),
+      front: bands(-180, 0, ["#110918", "#1a0e24", "#271533", "#351c43", "#462654", "#583164", "#6a3d73", "#7a4a80"])
+        + rect(-58, -152, 20, 152, "#ffffff", 0.12) + rect(36, -160, 26, 160, "#08040c", 0.42)
+        + rect(-46, -15, 92, 3, "#a981ad") + print(-112, [38], SILVER_PRINT, 7) + print(-98, [30, 13], SILVER_PRINT, 4, 6),
+      shine: "M-46 -132V-84",
     }),
   },
   "yves-saint-laurent-y-edp": {
-    sure: false, note: "Fading deep blue glass and the silver-lined notch confirmed; the direction of the fade and the black cap are from memory.",
+    sure: true,
     draw: () => ({
-      body: box(58, -184, 0, 4), half: 58, top: -184, glass: "#1c3f8a",
-      behind: solid(box(18, -200, -180, 1), STEEL, 18) + solid(box(31, -250, -196, 3), BLACK, 31) + rect(-31, -201, 62, 4, STEEL.base),
-      front: bands(-184, 0, ["#0b1531", "#0e1c42", "#122655", "#17316b", "#1c3d82", "#234b99", "#2d5cad", "#3b70bf"])
-        + rect(40, -184, 18, 184, "#060b1c", 0.4) + shape("M-46 -184L0 -100L46 -184Z", "#0a1024") + shape("M-34 -184L0 -122L34 -184Z", "#aeb6c8")
-        + shape("M0 -122L34 -184H12Z", "#747b93") + line("M-46 -184L0 -100L46 -184", "#e9edf5", 5)
-        + rect(-46, -14, 92, 3, "#8fb4e6") + print(-58, [21], SILVER_PRINT, 5) + print(-46, [12], SILVER_PRINT, 3),
-      shine: "M-46 -140V-74",
+      body: box(60, -178, 0, 5), half: 60, top: -178, glass: "#1c3f8a",
+      behind: solid(box(23, -192, -174, 1), STEEL, 23) + solid(box(34, -254, -188, 4, 2), BLACK, 34) + ribs(34, -248, -194, 12, "#5d5566", 0.5),
+      front: rect(-60, -178, 120, 178, "#c3cee6") + clipped(box(51, -169, -14, 5), bands(-178, 0, ["#090d1a", "#0c1120", "#111829", "#1a2440", "#2b3a60", "#465986", "#6b7fae", "#93a5cd"]))
+        + rect(42, -169, 9, 155, "#060b1c", 0.35) + rect(-60, -178, 120, 9, "#1a2440") + rect(-24, -138, 90, 30, "#0c1120") + rect(-22, -136, 90, 26, "#eef1f7") + rect(-22, -136, 90, 3, "#ffffff") + print(-126, [28], INK, 6, 5, 18),
+      shine: "M-42 -152V-90",
     }),
   },
   "tom-ford-black-orchid-edp": {
     sure: true,
     draw: () => ({
-      body: mirrored([[24, -186, 3], [30, -174, 4], [68, -160, 10], [60, 0, 6]]), half: 67, top: -186, glass: "#1a141f",
-      behind: solid(box(19, -198, -182, 1), BLACK, 19) + solid(mirrored([[35, -250, 5], [31, -194, 2]]), BLACK, 35) + ribs(32, -243, -196, 8, "#8a8092", 0.7),
-      front: Array.from({ length: 11 }, (_, i) => line(`M${(i - 5) * 12.4} -166L${(i - 5) * 11} -12`, i > 6 ? "#4b4353" : "#887e90", 2.5)).join("")
-        + line("M-68 -157H68", "#5d5566", 2) + rect(-62, -11, 124, 3, "#5d5566")
-        + rect(-29, -108, 60, 50, "#0b070f") + rect(-31, -111, 60, 50, GOLD.base) + rect(-31, -111, 60, 3, GOLD.lit) + rect(-31, -64, 60, 3, GOLD.shade)
-        + line("M-26 -105H24V-67H-26Z", GOLD.shade, 1.5) + print(-98, [18], INK, 5, 5, -1) + print(-86, [20, 11], INK, 4, 5, -1),
-      over: solid(box(26, -192, -187, 2), GOLD, 26) + solid(box(26, -185, -180, 2), GOLD, 26)
-        + line("M2 -184C10 -172 9 -162 13 -146M-2 -184C-8 -170 -5 -160 -9 -140", GOLD.base, 3) + shape(circle(0, -185, 5.5), GOLD.lit)
-        + place(shape(box(3, 0, 10, 1), GOLD.base), 13, -147) + place(shape(box(3, 0, 10, 1), GOLD.base), -9, -141),
+      body: mirrored([[16, -186, 3], [18, -172, 10], [62, -160, 30], [62, 0, 6]]), half: 62, top: -186, glass: "#1a141f",
+      behind: solid("M-19 -192V-244A19 18 0 0 1 19 -244V-192Z", BLACK, 19) + ribs(19, -250, -194, 6, "#8a8092", 0.6),
+      front: Array.from({ length: 13 }, (_, i) => rect((i - 6) * 9.6 - 1, -172 + Math.abs(i - 6) * 1.6, 2, 160, i > 7 ? "#4b4353" : "#77707f", 0.8)).join("")
+        + rect(-62, -9, 124, 3, "#5d5566") + rect(-31, -98, 66, 64, "#0b070f") + rect(-33, -101, 66, 64, GOLD.base) + rect(-33, -101, 66, 3, GOLD.lit) + rect(-33, -40, 66, 3, GOLD.shade)
+        + print(-82, [20], INK, 5) + print(-70, [23, 12], INK, 4, 5),
+      over: solid(box(21, -194, -186, 2), GOLD, 21) + line("M6 -186C20 -178 24 -166 20 -146M2 -186C10 -172 12 -160 8 -146", GOLD.base, 2.5) + place(shape(box(3, 0, 11, 1), GOLD.base), 20, -147) + place(shape(box(3, 0, 11, 1), GOLD.base), 8, -147),
       shine: false,
     }),
   },
-  "tom-ford-tobacco-vanille-edp": privateBlend({ glass: "#4a2618", plate: GOLD }),
-  "tom-ford-oud-wood-edp": privateBlend({ glass: "#55525a", plate: paint("#cdb98f") },
-    "Smoked grey glass confirmed; the color of the plate is from memory."),
-  "tom-ford-lost-cherry-edp": privateBlend({ glass: "#a30f2a", plate: paint("#f7c6cf"), ink: "#6d0a1e" }),
+  "tom-ford-tobacco-vanille-edp": privateBlend({ glass: "#4a2618", plate: GOLD }, "The shape was compared with a picture of the line. The colors are from memory."),
+  "tom-ford-oud-wood-edp": privateBlend({ glass: "#4d4e50", plate: paint("#2f3033"), ink: "#e8e6e0" }),
+  "tom-ford-lost-cherry-edp": privateBlend({ glass: "#a30f2a", plate: paint("#f7c6cf"), ink: "#6d0a1e" }, "The shape was compared with a picture of the line. The colors are from memory."),
   "tom-ford-neroli-portofino-edp": privateBlend({ glass: "#1f9fc4", plate: paint("#e6eef2"), ink: "#0e4d68" },
     "Turquoise glass is from memory; the color of the plate was not confirmed."),
-  "tom-ford-bitter-peach-edp": privateBlend({ glass: "#ee6f3c", plate: paint("#f9a77c"), ink: "#8a2f12" }),
+  "tom-ford-bitter-peach-edp": privateBlend({ glass: "#ee6f3c", plate: paint("#f9a77c"), ink: "#8a2f12" }, "The shape was compared with a picture of the line. The colors are from memory."),
 };

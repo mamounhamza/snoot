@@ -6,23 +6,30 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { Swatch } from "@/components/Bottle";
 import { SearchIcon } from "@/components/icons";
 import { ScentName, type Scent } from "@/components/ScentName";
-import { searchFragrances } from "@/domain/search";
+import { searchFragrances, withoutDupeWords } from "@/domain/search";
 
 /** "answer" says what the next page holds, so nobody opens it hoping for more. */
 export type SearchableScent = Scent & { answer: string };
 
 const SHOWN = 6;
 
+/** A real name goes first, so a scent that has "clone" or "cheap" in its name is still found. */
+function search(scents: SearchableScent[], query: string): SearchableScent[] {
+  const found = searchFragrances(scents, query);
+  const shorter = withoutDupeWords(query);
+  return found.length > 0 || !shorter ? found : searchFragrances(scents, shorter);
+}
+
 export function DupeSearch({ scents }: { scents: SearchableScent[] }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query).trim();
-  const found = useMemo(() => (deferred ? searchFragrances(scents, deferred) : []), [scents, deferred]);
+  const found = useMemo(() => (deferred ? search(scents, deferred) : []), [scents, deferred]);
 
   function openBest(event: React.FormEvent) {
     event.preventDefault();
     // Searches again, because "found" can be one keystroke behind.
-    const best = query.trim() && searchFragrances(scents, query)[0];
+    const best = query.trim() && search(scents, query)[0];
     if (best) router.push(`/dupes/${best.slug}`);
   }
 

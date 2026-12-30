@@ -33,10 +33,13 @@ export function createAuth(db: Database, secret: string) {
     },
     databaseHooks: {
       user: {
-        create: { before: async (user) => ({ data: { ...user, name: cleanName(user.name) } }) },
-        update: { before: async (user) => ("name" in user ? { data: { ...user, name: cleanName(user.name) } } : undefined) },
+        // There are no profile pictures. Without this, someone could store megabytes in that field.
+        create: { before: async (user) => ({ data: { ...user, name: cleanName(user.name), image: null } }) },
+        update: { before: async (user) => ({ data: { ...user, ...("name" in user && { name: cleanName(user.name) }), ...("image" in user && { image: null }) } }) },
       },
     },
+    // Not used here, and it would let someone try passwords faster than signing in does.
+    disabledPaths: ["/verify-password"],
     hooks: {
       // By default a recent login is enough to delete an account. Always ask for the password,
       // so an unlocked phone isn't.

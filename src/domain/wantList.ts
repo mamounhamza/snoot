@@ -11,7 +11,7 @@ export interface WantScent extends Priced {
 
 type Named = Pick<WantScent, "slug" | "name" | "brand">;
 
-/** Everything one row of the want list says. It gives facts and never tells anyone to buy. */
+/** Everything one row of the wishlist says. It gives facts and never tells anyone to buy. */
 export interface WantRow extends Named, Priced {
   concentration: string | null;
   addedAt: string;

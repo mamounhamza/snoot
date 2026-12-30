@@ -73,6 +73,9 @@ export const profile = pgTable("profile", {
   userId: ownerId().primaryKey(),
   handle: text("handle").notNull().unique(),
   isPublic: boolean("is_public").notNull().default(false),
+  // Extras on a public page. Both start off, because the page itself only promises the ranked list.
+  showWishlist: boolean("show_wishlist").notNull().default(false),
+  showWears: boolean("show_wears").notNull().default(false),
 });
 
 export const fragrance = pgTable("fragrance", {
@@ -121,6 +124,8 @@ export const collectionItem = pgTable("collection_item", {
   // Both are set once the item is ranked, and both are empty before that.
   reaction: text("reaction", { enum: REACTIONS }),
   position: integer("position"),
+  // When it last got its place. Friends see new rankings in this order.
+  rankedAt: moment("ranked_at"),
   notes: text("notes"),
   pricePaidCents: integer("price_paid_cents"),
   seasons: jsonb("seasons").$type<Season[]>().notNull().default([]),
@@ -136,6 +141,7 @@ export const collectionItem = pgTable("collection_item", {
 /** What was there before, so a finished ranking can be undone. */
 export interface UndoRecord {
   previousPlace: { reaction: Reaction; index: number } | null;
+  previousRankedAt?: string | null;
   previousVotes: { opponentId: string; winnerId: string | null }[];
 }
 
@@ -170,6 +176,53 @@ export const wear = pgTable("wear", {
   fragranceId: fragranceId(),
   wornOn: date("worn_on", { mode: "string" }).notNull(),
 }, (table) => [primaryKey({ columns: [table.userId, table.fragranceId, table.wornOn] })]);
+
+/** One person follows another. Two people who follow each other are friends, and only friends can pass scents on. */
+export const follow = pgTable("follow", {
+  userId: ownerId(),
+  followedId: text("followed_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  createdAt: moment("created_at").notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.followedId] }),
+  index("follow_followed").on(table.followedId),
+  check("not_following_yourself", sql`${table.userId} <> ${table.followedId}`),
+]);
+
+/** "Good nose": one person likes where another ranked a scent. */
+export const goodNose = pgTable("good_nose", {
+  userId: ownerId(),
+  rankedById: text("ranked_by_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  fragranceId: fragranceId(),
+  createdAt: moment("created_at").notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.rankedById, table.fragranceId] }),
+  index("good_nose_for").on(table.rankedById),
+]);
+
+/** A scent one friend thinks another should try. There is no message with it, on purpose. */
+export const passedScent = pgTable("passed_scent", {
+  userId: ownerId(),
+  toId: text("to_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  fragranceId: fragranceId(),
+  createdAt: moment("created_at").notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.toId, table.fragranceId] }),
+  index("passed_to").on(table.toId),
+]);
+
+export const scentList = pgTable("scent_list", {
+  id: text("id").primaryKey(),
+  userId: ownerId(),
+  title: text("title").notNull(),
+  isPublic: boolean("is_public").notNull().default(false),
+  createdAt: moment("created_at").notNull().defaultNow(),
+}, (table) => [index("list_owner").on(table.userId)]);
+
+export const scentListItem = pgTable("scent_list_item", {
+  listId: text("list_id").notNull().references(() => scentList.id, { onDelete: "cascade" }),
+  fragranceId: fragranceId(),
+  addedAt: moment("added_at").notNull().defaultNow(),
+}, (table) => [primaryKey({ columns: [table.listId, table.fragranceId] })]);
 
 export const actionLimit = pgTable("action_limit", {
   userId: ownerId(),

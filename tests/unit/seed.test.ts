@@ -1,4 +1,5 @@
 import popular from "@/db/seed/popular.json" with { type: "json" };
+import privateLines from "@/db/seed/private.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { catalog, seedDupes } from "@/db/seed/catalog";
 import { savingPercent } from "@/domain/dupes";
@@ -15,7 +16,7 @@ describe("the researched data", () => {
   });
 
   it("names a source for every price, and for all notes except the ones marked as general knowledge", () => {
-    const general = new Set(popular.map(({ slug }) => slug));
+    const general = new Set([...popular, ...privateLines.filter(({ source }) => source === null)].map(({ slug }) => slug));
     for (const entry of catalog) {
       const claims = entry.priceUsd !== null || (allNotes(entry.notes).length > 0 && !general.has(entry.slug));
       if (claims) expect(entry.sourceUrl, entry.slug).toMatch(/^https:\/\//);

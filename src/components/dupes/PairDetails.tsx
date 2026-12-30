@@ -7,6 +7,7 @@ import { allNotes, type Note } from "@/domain/notes";
 import { fieldPair } from "@/domain/palette";
 import { PRICES_CHECKED } from "@/domain/price";
 import type { DupePair } from "@/server/dupes";
+import type { Fragrance } from "@/server/fragrances";
 
 /** Everything known about one pair: what it saves, how it differs, its notes, who says so, and what to do next. */
 export function PairDetails({ pair, about, action }: { pair: DupePair; about: "original" | "dupe"; action: { href: string; text: string } }) {
@@ -76,13 +77,15 @@ function NotesCompared({ pair: { original, dupe, shared } }: { pair: DupePair })
   if (inOriginal.length === 0 || inDupe.length === 0) {
     return <p className="text-soft">We don’t have both note lists, so there’s nothing to line up yet.</p>;
   }
+  // Some dupes share the original's name.
+  const label = ({ brand, name }: Fragrance) => (original.name === dupe.name ? `${brand} ${name}` : name);
   const only = (notes: Note[]) => notes.filter((note) => !shared.includes(note));
   return (
     <div>
       <h3 className="font-display text-4xl leading-none md:text-5xl">{shared.length === 0 ? "No listed notes in common" : `${shared.length} ${shared.length === 1 ? "note" : "notes"} in common`}</h3>
       {shared.length > 0 && <div className="mt-5 flex flex-wrap gap-2">{shared.map((note) => <NoteLink key={note} note={note} />)}</div>}
       <dl className="mt-7 grid grid-cols-2 gap-5">
-        {([[original.name, only(inOriginal)], [dupe.name, only(inDupe)]] as const).map(([name, notes], index) => (
+        {([[label(original), only(inOriginal)], [label(dupe), only(inDupe)]] as const).map(([name, notes], index) => (
           <div key={index}>
             <dt className="font-semibold leading-tight">Only in {name}</dt>
             <dd className="mt-2.5 flex flex-wrap gap-1.5">{notes.length === 0 ? "Nothing" : notes.map((note) => <NoteMark key={note} note={note} />)}</dd>

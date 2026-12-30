@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { hideProfileAction, publishProfileAction } from "@/app/actions";
+import { hideProfileAction, publishProfileAction, saveSharingAction } from "@/app/actions";
 import type { OwnProfile } from "@/server/profiles";
 import { ErrorNote } from "./Page";
 import { useSave } from "./useSave";
@@ -15,7 +15,16 @@ export function ProfileLink({ site, profile, suggestion }: { site: string; profi
     const address = `${site}/u/${profile.handle}`;
     return (
       <div className="grid gap-4">
-        <p className="text-soft">Anyone with this link can see your name and ranked list. Email, notes, prices and want-to-try stay private.</p>
+        <p className="text-soft">Anyone with this link can see your name and ranked list. Email, notes and prices stay private.</p>
+        <fieldset className="grid gap-1">
+          <legend className="mb-1 font-semibold">Also show</legend>
+          {([["showWishlist", "My wishlist"], ["showWears", "What I wore lately"]] as const).map(([key, text]) => (
+            <label key={key} className="flex min-h-11 items-center gap-3">
+              <input type="checkbox" className="size-5" disabled={busy} checked={profile[key]}
+                onChange={(event) => void save(() => saveSharingAction({ showWishlist: profile.showWishlist, showWears: profile.showWears, [key]: event.target.checked }))} />{text}
+            </label>
+          ))}
+        </fieldset>
         <Link href={`/u/${profile.handle}`} className="link break-all text-lg font-semibold">{address}</Link>
         {error && <ErrorNote>{error}</ErrorNote>}
         <div className="flex flex-wrap gap-3">
@@ -32,7 +41,7 @@ export function ProfileLink({ site, profile, suggestion }: { site: string; profi
       const handle = String(new FormData(event.currentTarget).get("handle"));
       void save(() => publishProfileAction(handle));
     }}>
-      <p className="text-soft">Your page is private. Turn it on to share your ranked list by link. Email, notes, prices and want-to-try always stay private.</p>
+      <p className="text-soft">Your page is private. Turn it on to share your ranked list by link. Friends can then follow you. Email, notes and prices always stay private.</p>
       {error && <ErrorNote>{error}</ErrorNote>}
       <label className="grid gap-2">
         <span className="font-semibold">Link name</span>

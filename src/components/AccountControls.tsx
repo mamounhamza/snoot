@@ -3,10 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "./authClient";
+import { saveTalk } from "./nez/talkStore";
 import { ErrorNote } from "./Page";
 
 /** Full page loads here on purpose: they clear everything the signed-in pages kept in memory. */
 function leave() {
+  // The next person on a shared computer shouldn't see what was asked.
+  saveTalk([]);
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/");
 }
@@ -42,7 +45,7 @@ function useChange() {
 
 export function ChangeName({ name }: { name: string }) {
   const router = useRouter();
-  const { busy, error, run } = useChange();
+  const { busy, error, done, run } = useChange();
   return (
     <form className="grid gap-3" onSubmit={async (event) => {
       event.preventDefault();
@@ -51,7 +54,10 @@ export function ChangeName({ name }: { name: string }) {
     }}>
       {error && <ErrorNote>{error}</ErrorNote>}
       <label className="grid gap-2"><span className="font-semibold">Name</span><input name="name" defaultValue={name} required maxLength={40} autoComplete="name" className="field max-w-md" /></label>
-      <div><button type="submit" disabled={busy} className="btn btn-line">Save name</button></div>
+      <div className="flex flex-wrap items-center gap-4">
+        <button type="submit" disabled={busy} className="btn btn-line">Save name</button>
+        <p role="status" className="font-semibold text-leaf">{done && "Name saved"}</p>
+      </div>
     </form>
   );
 }

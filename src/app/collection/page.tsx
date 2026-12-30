@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Your collection" };
 
 export default async function CollectionPage() {
   const user = await requireUser();
-  const [{ entries, wants }, ranking] = await Promise.all([loadShelf(getDb(), user.id), currentRanking(getDb(), user.id)]);
+  const [{ entries }, ranking] = await Promise.all([loadShelf(getDb(), user.id), currentRanking(getDb(), user.id)]);
 
   if (entries.length === 0) {
     return (
@@ -30,14 +30,15 @@ export default async function CollectionPage() {
 
   const ranked = entries.filter((entry) => entry.rank !== null).length;
   return (
-    <CollectionView entries={entries} wants={wants} unfinishedSlug={ranking?.status === "active" ? ranking.slug : null}>
+    <CollectionView entries={entries} unfinishedSlug={ranking?.status === "active" ? ranking.slug : null}>
       <header className="flex flex-wrap items-end justify-between gap-x-6 md:items-start">
         <div>
           <h1 className="text-5xl md:text-7xl">Your collection</h1>
           <p className="mt-2 text-lg">{ranked} ranked, {entries.length} in total</p>
         </div>
         <div className="flex flex-wrap gap-x-5">
-          {wants.length > 0 && <Link href="/collection?show=want" className="link">Want list</Link>}
+          <Link href="/wishlist" className="link">Wishlist</Link>
+          <Link href="/lists" className="link">Lists</Link>
           {ranked > 0 && <Link href="/share" className="link">Share top {Math.min(5, ranked)}</Link>}
           <Link href="/taste" className="link">Your taste</Link>
         </div>

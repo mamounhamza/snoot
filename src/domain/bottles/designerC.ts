@@ -1,6 +1,7 @@
 import {
-  BLACK, box, circle, clipped, type Drawings, GOLD, INK, line, type Material, mirrored, oval, PAPER, paint, place, polygon, type Portrait, print, rect, ribs, shape, solid, STEEL, WOOD,
+  BLACK, box, circle, clipped, CRYSTAL, type Drawings, GOLD, INK, line, type Material, mirrored, mix, oval, PAPER, paint, place, polygon, type Portrait, print, rect, ribs, shape, solid, STEEL, WOOD,
 } from "./kit";
+import { facet } from "./designerB";
 
 const GUNMETAL: Material = { base: "#6d7080", lit: "#c4c8d6", shade: "#363845" };
 const frame = (half: number, top: number, bottom: number, color: string, width = 2) =>
@@ -46,63 +47,66 @@ export const daisy = (x: number, y: number, size: number, turn: number) => place
   Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})">${shape(oval(0, -size * 0.64, size * 0.27, size * 0.4), i % 2 ? "#ffffff" : "#eee7ec")}</g>`).join("")
   + shape(circle(0, 0, size * 0.3), "#8f5a12") + shape(circle(-0.8, -0.8, size * 0.25), "#f0bd48"), x, y, turn);
 
+/** A clear block on two small feet with orange soles. `wall` tints the thick sides. */
+export const terre = (juice: string, wall = "#f7f3ec"): Portrait => ({
+  body: "M-74 -178H74Q78 -178 78 -174V0H46V-10H-46V0H-78V-174Q-78 -178 -74 -178Z", half: 78, top: -178,
+  inner: mirrored([[64, -168, 4], [60, -26, 12]]), glass: wall, opacity: 0.95, liquid: juice, fill: -156,
+  behind: solid(box(16, -200, -174, 1), STEEL, 16) + solid(box(27, -262, -197, 3, 2), BLACK, 27),
+  front: rect(-78, -178, 156, 4, mix(wall, INK, 0.35)) + rect(-78, -9, 34, 9, "#e2661f") + rect(44, -9, 34, 9, "#e2661f") + print(-128, [30], "#d9622a", 6, 5, -6) + print(-117, [26], "#d9622a", 6, 5, 8) + rect(-44, -18, 88, 3, "#ffffff", 0.9),
+  shine: "M-52 -142V-86",
+});
+
+/** The garden lantern: glass that deepens in color towards the foot, a champagne collar and a clear mushroom cap. */
+export const lantern = (tint: string, juice: string): Portrait => {
+  const collar = paint("#cbb593");
+  return {
+    body: mirrored([[24, -194, 4], [30, -186, 6], [54, -168, 20], [56, 0, 7]]), half: 56, top: -194,
+    inner: mirrored([[18, -184, 3], [44, -160, 16], [42, -26, 16]]), glass: mix(tint, "#ffffff", 0.8), opacity: 0.95, liquid: juice, fill: -168,
+    behind: solid(box(20, -216, -190, 1), collar, 20) + solid(box(10, -244, -214, 3, 1), collar, 10) + shape("M-32 -218Q-38 -222 -34 -230Q-32 -260 0 -262Q32 -260 34 -230Q38 -222 32 -218Z", "#e6edf2", 0.72) + line("M-32 -218Q-38 -222 -34 -230Q-32 -260 0 -262Q32 -260 34 -230Q38 -222 32 -218Z", "#a9bccd", 2) + line("M-24 -234Q-20 -250 -6 -254", "#ffffff", 4),
+    front: rect(-60, -104, 120, 104, mix(tint, "#ffffff", 0.45), 0.4) + rect(-60, -70, 120, 70, mix(tint, "#ffffff", 0.2), 0.45) + rect(-60, -36, 120, 36, tint, 0.6) + rect(-60, -14, 120, 14, mix(tint, INK, 0.15), 0.8) + print(-142, [24, 17], mix(tint, INK, 0.4), 4, 5) + print(-34, [14], mix(tint, INK, 0.6), 3.5),
+    shine: "M-37 -146V-92",
+  };
+};
+
+/** Valentino's round black cap on a collar of studs. */
+const studCap = (lift = 0) => solid(polygon([[-26, -196 + lift, 2], [26, -196 + lift, 2], [38, -182 + lift, 2], [28, -162 + lift, 2], [-28, -162 + lift, 2], [-38, -182 + lift, 2]]), BLACK, 36)
+  + [-19, 0, 19].map((x) => facet([[x, -194 + lift], [x + 9, -181 + lift], [x, -167 + lift], [x - 9, -181 + lift]], x > 0 ? BLACK.base : BLACK.lit)).join("") + solid(box(29, -238 + lift, -195 + lift, 4, 2), BLACK, 29);
+
 export const designerC: Drawings = {
-  // Heavy clear block, metal shoulders, and an orange foot glowing through the base.
-  "hermes-terre-dhermes-edt": {
+  // A clear block standing on two orange-soled feet, with a plain black cap on a steel neck.
+  "hermes-terre-dhermes-edt": { sure: true, draw: () => terre("#efe6bf") },
+  // A soft-shouldered lantern whose glass goes from clear to green, under a clear mushroom cap.
+  "hermes-un-jardin-sur-le-nil-edt": { sure: false, note: "The lantern and cap were checked on other Jardin bottles; this one's exact green is from memory.", draw: () => lantern("#4f8f35", "#eef0d0") },
+  // Clear square-shouldered glass, a black Saffiano strip down one side and a steel cap.
+  "prada-lhomme-edt": {
     sure: true,
     draw: () => ({
-      body: box(68, -184, 0, 5, 6), half: 68, top: -184,
-      inner: box(58, -172, -26, 4), glass: "#f7f3ec", liquid: "#f0b978", fill: -158,
-      behind: solid(box(25, -206, -186, 1), GUNMETAL, 25) + solid(box(33, -242, -202, 3, 1), STEEL, 33) + rect(-33, -212, 66, 3, "#5b5f72") + rect(-9, -234, 18, 13, "#5b5f72") + shape(circle(0, -227.5, 3.5), "#ffffff"),
-      front: rect(-59, -26, 118, 20, "#e2560f") + rect(-59, -26, 118, 4, "#ffc48f") + rect(-59, -10, 118, 4, "#9c3a0a") + rect(-68, -6, 136, 6, "#fffaf0") + print(-104, [36, 22], "#6b3d24", 4, 6),
-      over: shape(polygon([[-40, -194, 1], [40, -194, 1], [68, -180, 2], [68, -166, 1], [-68, -166, 1], [-68, -180, 2]]), "#c3c8d6") + shape("M-40 -194H40L48 -189H-48Z", "#ffffff") + rect(42, -179, 26, 13, "#747b93") + rect(-60, -179, 12, 13, "#ffffff") + rect(-68, -168, 136, 2.5, "#5b5f72"),
-      shine: "M-50 -152V-84",
-    }),
-  },
-  // A slim carriage lantern whose glass goes from green to clear.
-  "hermes-un-jardin-sur-le-nil-edt": {
-    sure: false, note: "Lantern shape and green graded glass are documented; the cap and which end is greener are from memory.",
-    draw: () => ({
-      body: mirrored([[34, -196, 5], [56, -178, 8], [56, 0, 8]]), half: 56, top: -196,
-      inner: mirrored([[28, -186, 4], [46, -170, 6], [46, -22, 5]]), glass: "#dcebc4", opacity: 0.94, liquid: "#e6efb9", fill: -166,
-      behind: solid(box(21, -210, -192, 1), GUNMETAL, 21) + solid(box(29, -248, -206, 4, 1), STEEL, 29) + rect(-29, -213, 58, 3, "#5b5f72"),
-      front: rect(-56, -90, 112, 90, "#b7d67c", 0.6) + rect(-56, -58, 112, 58, "#86b94c", 0.65) + rect(-56, -26, 112, 26, "#4f8f35", 0.85) + rect(-56, -26, 112, 4, "#c2e08a")
-        + line("M-46 -172V-24M46 -172V-24", "#ffffff", 2, 0.7) + print(-124, [30, 19], "#35582b", 4, 6),
-    }),
-  },
-  // A metal frame around a glass window, with black Saffiano wrapping the back.
-  "prada-lhomme-edt": {
-    sure: false, note: "Metal front, window and black Saffiano wrap are documented; the cap shape is from memory.",
-    draw: () => ({
-      body: box(66, -186, 0, 9), half: 66, top: -186, glass: "#231d28",
-      behind: solid(box(20, -200, -182, 1), GUNMETAL, 20) + solid(box(33, -242, -196, 3, 1), BLACK, 33) + rect(-33, -200, 66, 4, "#c3c8d6"),
-      front: grain(-66, -186, 66, 0, "#5b5363", 7) + shape(box(52, -186, 0, 1), "#c3c8d6") + rect(36, -186, 16, 186, "#8b91a6") + rect(-52, -186, 5, 186, "#ffffff")
-        + shape(box(40, -170, -18, 3), "#5b5f72") + shape(box(37, -167, -21, 2), "#eef2f4") + rect(-37, -148, 74, 127, "#dfd3b4") + rect(-37, -148, 74, 4, "#fffaf0") + shape("M37 -167V-21H4Z", "#ffffff", 0.35)
-        + rect(-28, -112, 56, 16, "#6d7080") + rect(-28, -112, 56, 12, "#ffffff") + print(-74, [22, 14], "#494452", 3, 5),
+      body: mirrored([[34, -194, 4], [62, -178, 6], [62, 0, 8]]), half: 62, top: -194, glass: "#c3c8d6",
+      behind: solid(box(20, -214, -190, 1), GUNMETAL, 20) + solid(box(27, -252, -212, 3, 1), STEEL, 27),
+      front: rect(-62, -194, 24, 194, "#231d28") + grain(-62, -194, -38, 0, "#5b5363", 7) + rect(-38, -194, 5, 194, "#ffffff") + shape(box(30, -176, -16, 8), "#eef2f4") + rect(8, -176, 7, 160, "#8b91a6", 0.7) + rect(-14, -176, 9, 160, "#ffffff") + rect(46, -194, 16, 194, "#8b91a6") + rect(-38, -12, 100, 4, "#ffffff", 0.8)
+        + print(-152, [22, 12], "#494452", 5, 6, 4),
       shine: false,
     }),
   },
-  // Clear glass over velvet black, with one red line cut into the face.
+  // Smoky gray glass over a matte charcoal foot, with a red strip down the front and a clear cap.
   "prada-luna-rossa-carbon-edt": {
-    sure: false, note: "Black velvet base, clear glass and red line are documented; the line's position and the cap are from memory.",
+    sure: true,
     draw: () => ({
-      body: box(60, -190, 0, 14, 10), half: 60, top: -190, glass: "#aeb4c0", opacity: 0.96,
-      behind: solid(box(20, -206, -186, 2), STEEL, 20) + solid(box(29, -242, -202, 5, 2), GUNMETAL, 29) + rect(-29, -210, 58, 3, "#23212b"),
-      front: shape(box(51, -181, -9, 9), "#2a2730") + shape("M-51 -172Q-51 -181 -42 -181H20L-51 -62Z", "#4b4854") + rect(-60, -9, 120, 9, "#17141b")
-        + rect(-60, -62, 120, 6, "#e3262e") + rect(-60, -56, 120, 2, "#7d1118") + print(-128, [32], "#e6e8ef", 7) + print(-44, [30, 18], "#c3c8d6", 4, 5),
-      shine: "M-42 -168V-92",
+      body: box(78, -168, 0, 6, 9), half: 78, top: -168, glass: "#aeb4c0", opacity: 0.97,
+      behind: solid(box(26, -196, -164, 1), STEEL, 26) + solid(box(17, -234, -194, 3), STEEL, 17) + shape(box(31, -248, -192, 9, 3), CRYSTAL.base, 0.6) + line(box(31, -248, -192, 9, 3), CRYSTAL.shade, 2),
+      front: rect(-70, -152, 140, 88, "#2a2730", 0.42) + facet([[-70, -152], [30, -152], [-70, -74]], "#4b4854", 0.4) + rect(-78, -64, 156, 64, "#17141b", 0.82) + rect(-78, -64, 156, 3, "#6d7080") + rect(-11, -168, 22, 96, "#d3202e") + [-154, -139, -124, -109, -94].map((y) => rect(-5, y, 10, 8, "#e6e8ef")).join("") + print(-34, [28], "#c3c8d6", 4),
+      shine: "M-61 -148V-84",
     }),
   },
-  // Amber glass, a shocking pink leather strap, a gold neck and a black half moon to press.
+  // A tall round-footed cylinder with a pink band at the shoulders, a gold neck and a flat black dome.
   "prada-candy-edp": {
-    sure: true, note: "Colors, strap, neck and half-moon pump documented; body proportions from memory.",
+    sure: true,
     draw: () => ({
-      body: mirrored([[70, -170, 30], [78, -88, 40], [70, 0, 24]]), half: 76, top: -170,
-      inner: mirrored([[60, -159, 24], [67, -88, 36], [60, -14, 18]]), glass: "#ffd9a0", opacity: 0.94, liquid: "#f39a3c", fill: -150,
-      behind: solid(box(34, -192, -164, 2), GOLD, 34) + rect(-34, -181, 68, 3, "#8f5a12") + solid("M-38 -190V-196A38 38 0 0 1 38 -196V-190Z", BLACK, 38),
-      front: rect(-90, -124, 180, 76, "#a80f4c") + rect(-90, -121, 180, 70, "#f0287a") + grain(-90, -121, 90, -51, "#ff7bac", 9) + rect(-90, -124, 180, 3, "#dba53a") + rect(-90, -51, 180, 3, "#dba53a")
-        + rect(-46, -104, 92, 36, "#f0287a") + print(-99, [40], "#ffe5a0", 11) + print(-81, [24], "#ffe5a0", 6),
-      shine: "M-55 -146V-130",
+      body: box(47, -202, 0, 7, 12), half: 47, top: -202,
+      inner: box(39, -160, -28, 5), glass: "#ffd9a0", opacity: 0.95, liquid: "#f39a3c", fill: -150,
+      behind: solid(box(9, -236, -198, 1), GOLD, 9) + solid(box(15, -212, -198, 2), GOLD, 15) + solid("M-42 -231Q-40 -250 0 -254Q40 -250 42 -231Z", BLACK, 42) + rect(-42, -233, 84, 3.5, GOLD.base),
+      front: rect(-50, -202, 100, 40, "#a80f4c") + rect(-50, -199, 100, 34, "#f0287a") + grain(-50, -199, 50, -165, "#ff7bac", 9) + rect(-50, -165, 100, 4, "#dba53a") + rect(-34, -192, 68, 18, "#f0287a") + print(-187, [28], "#ffe5a0", 9) + rect(20, -160, 19, 132, "#f0287a", 0.3) + rect(-50, -24, 100, 24, "#e2701a", 0.75) + line("M-47 -24Q0 -12 47 -24", "#ffd9a0", 3),
+      shine: "M-31 -142V-70",
     }),
   },
   // The frosted hip flask with a plain screw top.
@@ -116,53 +120,60 @@ export const designerC: Drawings = {
       shine: "M-49 -142V-70",
     }),
   },
-  // Clean rectangular glass under a silver bar.
+  // Broad-shouldered olive-gold glass with a hinged, copper-toned metal cap set low between the shoulders.
   "calvin-klein-eternity-for-men-edt": {
-    sure: false, note: "Clear glass and silver cap are documented; the exact cap shape is from memory.",
-    draw: () => ({
-      body: mirrored([[42, -192, 6], [60, -178, 12], [60, 0, 7]]), half: 60, top: -192,
-      inner: mirrored([[34, -181, 5], [49, -169, 9], [49, -17, 5]]), glass: "#f0f6f8", liquid: "#cfe3dc", fill: -160,
-      behind: solid(box(16, -206, -188, 1), GUNMETAL, 16) + solid(box(20, -224, -200, 1), STEEL, 20) + solid(box(43, -244, -220, 4), STEEL, 43) + rect(-43, -223, 86, 3, "#747b93"),
-      front: rect(-60, -12, 120, 3, "#ffffff") + line("M49 -168V-18", "#9fb7bd", 2) + print(-116, [36], "#42505c", 6) + print(-102, [18, 24], "#42505c", 3, 5),
-    }),
+    sure: true,
+    draw: () => {
+      const metal = paint("#b98a78");
+      return {
+        body: mirrored([[38, -188, 10], [44, -172, 6], [82, -156, 16], [84, 0, 14]]), half: 84, top: -188,
+        inner: mirrored([[32, -178, 8], [38, -162, 6], [71, -146, 12], [72, -18, 10]]), glass: "#e6d88c", opacity: 0.95, liquid: "#c9ac34", fill: -138,
+        behind: solid(box(38, -250, -188, 4, 2), metal, 38) + rect(-38, -220, 76, 3, metal.shade),
+        front: print(-96, [52], "#4a3a14", 11) + print(-76, [22], "#4a3a14", 3.5) + rect(-84, -11, 168, 3, "#ffffff", 0.6),
+        over: solid("M-40 -196H40V-176A40 34 0 0 1 -40 -176Z", metal, 40) + shape(oval(0, -186, 30, 13), "#3a2a2a") + line("M-28 -190Q0 -204 28 -190", metal.lit, 3),
+        shine: "M-62 -124V-66",
+      };
+    },
   },
-  // Frosted glass with a sky blue cap.
+  // A frosted slab, a white band and a sky blue cap, all exactly as wide as each other.
   "dolce-and-gabbana-light-blue-edt": {
     sure: true,
     draw: () => ({
-      body: box(56, -186, 0, 6), half: 56, top: -186,
-      inner: box(47, -176, -15, 4), glass: "#e6eef2", opacity: 0.97, liquid: "#f3f7ee", fill: -164,
-      behind: solid(box(18, -200, -182, 1), STEEL, 18) + solid(box(37, -248, -196, 3, 1), paint("#8fc3e6"), 37) + rect(-37, -248, 74, 4, "#d3ebf9"),
-      front: rect(-56, -11, 112, 3, "#ffffff") + line("M47 -174V-16", "#b7c8d2", 2) + print(-128, [38], "#3f86bd", 7) + print(-112, [26], "#3f86bd", 5) + print(-34, [28, 18], "#7fa9c4", 2.5, 4),
+      body: box(50, -182, 0, 3, 4), half: 50, top: -182,
+      inner: box(42, -176, -11, 3), glass: "#e6eef2", opacity: 0.97, liquid: "#f3f7ee", fill: -158,
+      behind: solid(box(50, -212, -181, 1), paint("#eceff2"), 50) + solid(box(51, -254, -211, 4, 1), paint("#8fc3e6"), 51) + rect(-51, -254, 102, 4, "#d3ebf9"),
+      front: print(-152, [36], "#6d7f8c", 5) + print(-140, [20], "#3f86bd", 4) + print(-24, [22], "#7fa9c4", 2.5),
+      shine: "M-37 -164V-104",
     }),
   },
-  // Amber juice in a plain thick block under a glossy black metal cap.
+  // Thick clear walls around amber juice, with a wide wood-brown bar for a cap.
   "dolce-and-gabbana-the-one-for-men-edp": {
     sure: true,
     draw: () => ({
-      body: box(60, -180, 0, 5), half: 60, top: -180,
-      inner: box(50, -170, -22, 3), glass: "#f1e4d2", opacity: 0.94, liquid: "#b8621d", fill: -160,
-      behind: solid(box(20, -194, -176, 1), GOLD, 20) + solid(box(39, -244, -190, 3, 1), BLACK, 39) + rect(-39, -194, 78, 4, "#5d5566"),
-      front: shape("M50 -160V-22H12Z", "#7e3a10", 0.5) + rect(-60, -17, 120, 4, "#ffffff", 0.8) + rect(-60, -7, 120, 7, "#a9764c") + print(-128, [40], "#ffe5bd", 7) + print(-112, [22, 14], "#ffe5bd", 4, 5),
+      body: box(72, -178, 0, 5), half: 72, top: -178,
+      inner: mirrored([[62, -168, 3], [58, -38, 12]]), glass: "#f1e4d2", opacity: 0.94, liquid: "#b8621d", fill: -164,
+      behind: solid(box(12, -194, -174, 1), STEEL, 12) + solid(box(69, -246, -192, 3), paint("#5a2a22"), 69) + line("M-66 -232H66M-66 -216H40M-20 -204H66", "#8a4a3c", 2, 0.6),
+      front: shape("M62 -168V-38H12Z", "#7e3a10", 0.4) + rect(-72, -34, 144, 34, "#ffffff", 0.35) + print(-24, [60], INK, 7) + print(-12, [18], INK, 3, 5, 38),
+      shine: "M-50 -148V-88",
     }),
   },
-  // Rose glass covered in pyramid studs, black label, black cap.
+  // Rose glass pressed all over with pyramid studs, a small black plate and a black cap on a studded collar.
   "valentino-donna-born-in-roma-edp": {
-    sure: false, note: "Studs documented; black cap and label from memory.",
+    sure: true,
     draw: () => ({
-      body: box(78, -164, 0, 8), half: 78, top: -164, glass: "#f3a9bd",
-      behind: solid(box(25, -180, -160, 1), BLACK, 25) + solid(box(37, -230, -176, 3, 1), BLACK, 37) + rect(-37, -180, 74, 4, "#5d5566"),
-      front: studs(78, -164, -102, 5, 2, "#ffe3ea", "#c9617f") + studs(78, -64, 0, 5, 2, "#ffe3ea", "#c9617f") + rect(-78, -102, 156, 38, "#0f0a13") + rect(-78, -99, 156, 32, "#2b2230") + print(-91, [48], "#ffffff", 8) + print(-77, [28], "#f3a9bd", 4),
+      body: box(78, -168, 0, 16, 9), half: 78, top: -168, glass: "#f3a9bd",
+      behind: studCap(),
+      front: studs(78, -168, 0, 8, 9, "#ffe3ea", "#d9577a") + rect(-78, -28, 156, 28, "#ffffff", 0.45) + rect(-40, -112, 80, 34, "#0f0a13") + rect(-38, -110, 76, 30, "#2b2230") + print(-99, [31], "#f3a9bd", 8),
       shine: false,
     }),
   },
-  // The taller, smoke-black studded one.
+  // The taller one, round-shouldered, in smoke-black studs with a black band across the chest.
   "valentino-uomo-born-in-roma-edt": {
-    sure: false, note: "Studs and a black and pink scheme are documented; where the pink sits and the cap are from memory.",
+    sure: true,
     draw: () => ({
-      body: box(60, -192, 0, 7), half: 60, top: -192, glass: "#59525f",
-      behind: solid(box(23, -208, -188, 1), STEEL, 23) + solid(box(33, -250, -204, 3, 1), BLACK, 33) + rect(-33, -208, 66, 4, "#5d5566"),
-      front: studs(60, -192, -122, 5, 3, "#a59dad", "#211a26") + studs(60, -84, 0, 5, 4, "#a59dad", "#211a26") + rect(-60, -122, 120, 38, "#7e1f48") + rect(-60, -120, 120, 33, "#f2669b") + print(-112, [40], "#211a26", 8) + print(-98, [22], "#211a26", 4),
+      body: mirrored([[34, -196, 6], [66, -176, 34], [72, -120, 20], [72, 0, 9]]), half: 72, top: -196, glass: "#59525f",
+      behind: studCap(-28),
+      front: studs(72, -196, -122, 8, 4, "#a59dad", "#211a26") + studs(72, -84, 0, 8, 5, "#a59dad", "#211a26") + rect(-72, -122, 144, 38, "#0f0a13") + rect(-72, -120, 144, 33, "#2a232e") + print(-109, [44], "#d58fb8", 9),
       shine: false,
     }),
   },
@@ -180,23 +191,25 @@ export const designerC: Drawings = {
       shine: false,
     }),
   },
-  // Broad bevelled glass, blush juice and a pale pink cap.
+  // A blush block with its pale pink cap set over to one side.
   "burberry-her-edp": {
-    sure: true, note: "Light pink cap documented; bevels and proportions from memory.",
+    sure: true,
     draw: () => ({
-      body: mirrored([[62, -168, 5], [76, -154, 5], [76, 0, 7]]), half: 76, top: -168,
-      inner: mirrored([[54, -156, 4], [64, -146, 4], [64, -22, 4]]), glass: "#fdeef0", opacity: 0.92, liquid: "#f6b3bd", fill: -138,
-      behind: solid(box(25, -184, -164, 1), GOLD, 25) + rect(-25, -177, 50, 2, "#8f5a12") + solid(box(40, -230, -180, 5, 2), paint("#f3c3c6"), 40) + rect(-40, -186, 80, 3, "#c98d95"),
-      front: shape("M64 -146L78 -156V0H76L64 -22Z", "#f0b4be", 0.8) + shape("M-64 -146L-78 -156V0H-76L-64 -22Z", "#ffffff", 0.6) + shape("M-64 -22L-76 0H76L64 -22Z", "#ffffff", 0.75) + print(-100, [44], "#5a3a42", 7) + print(-85, [18], "#5a3a42", 5) + print(-40, [30], "#a86a76", 2.5),
+      body: box(66, -180, 0, 5), half: 66, top: -180,
+      inner: box(58, -170, -22, 4), glass: "#fdeef0", opacity: 0.94, liquid: "#f8d3d6", fill: -160,
+      behind: `<g transform="translate(-34 0)">${solid(box(22, -188, -176, 1), GOLD, 22) + solid(box(25, -244, -186, 5, 2), paint("#f6d3d6"), 25)}</g>`,
+      front: rect(46, -170, 12, 148, "#f0b4be", 0.4) + rect(-66, -20, 132, 4, "#ffffff", 0.8) + print(-40, [44], "#e2a3ac", 7),
+      shine: "M-46 -148V-88",
     }),
   },
-  // Powder pink porcelain square with a black-edged paper label.
+  // Powder pink porcelain with a tall pink cap and a white label in a wide black frame.
   "gucci-bloom-edp": {
     sure: true,
     draw: () => ({
-      body: box(80, -172, 0, 9), half: 80, top: -172, glass: "#eeb9b4",
-      behind: solid(box(26, -188, -168, 1), GOLD, 26) + solid(box(38, -234, -184, 4, 2), paint("#eeb9b4"), 38),
-      front: shape("M80 -172V0H62V-160Z", "#d99792", 0.6) + shape(box(48, -122, -50, 1), "#1d1226") + rect(-45, -119, 90, 66, PAPER) + frame(40, -114, -58, "#1d1226", 1.5) + print(-104, [28], INK, 9) + print(-88, [20], INK, 6) + print(-73, [26], "#7d7480", 2.5),
+      body: box(66, -178, 0, 5), half: 66, top: -178, glass: "#efc6c2",
+      behind: solid(box(37, -256, -176, 5, 2), paint("#efc6c2"), 37) + rect(-37, -181, 74, 3, "#d99792"),
+      front: shape("M66 -178V0H52V-178Z", "#d99792", 0.45) + shape(box(48, -150, -30, 1), "#1d1226") + rect(-39, -141, 78, 102, PAPER) + print(-104, [27], INK, 8) + print(-89, [17], INK, 5),
+      shine: "M-57 -162V-104",
     }),
   },
   // Rounded square glass with a black grosgrain bow at the neck.
@@ -265,16 +278,15 @@ export const designerC: Drawings = {
       shine: false,
     }),
   },
-  // A leaning curve of glass with a poppy standing in it.
+  // A tall leaning wand of glass with a red poppy blooming in its clear top.
   "kenzo-flower-by-kenzo-edp": {
-    sure: false, note: "Curved glass and poppy documented; cap from memory.",
+    sure: true,
     draw: () => ({
-      body: "M-34 -4C-44 -76 -36 -150 -8 -218Q-6 -222 -2 -221L36 -210Q40 -209 39 -205C22 -140 22 -72 34 -5Q35 0 30 0H-30Q-34 0 -34 -4Z", half: 40, top: -221,
-      inner: "M-26 -14C-34 -80 -27 -146 -3 -209L30 -200C14 -138 15 -74 25 -14Z", glass: "#eef3f6", opacity: 0.94, liquid: "#f6e8dc", fill: -188,
-      behind: place(solid(box(16, -14, 6, 1), STEEL, 16) + solid(box(20, -42, -8, 3, 1), paint("#dfe6ea"), 20), 17, -214, 16),
-      front: line("M4 -8C-12 -60 -10 -110 5 -156", "#1d1226", 4) + rect(-60, -10, 120, 3, "#ffffff")
-        + shape("M5 -150C-22 -146 -24 -172 -12 -184C-4 -192 6 -184 10 -190C22 -192 30 -178 25 -166C22 -154 14 -150 5 -150Z", "#d81e2c") + shape("M5 -150C-14 -150 -20 -162 -16 -174C-8 -164 6 -162 24 -168C22 -154 14 -150 5 -150Z", "#9c0f22") + shape(circle(5, -168, 5), "#1d1226"),
-      shine: "M-25 -122Q-30 -94 -29 -62",
+      body: "M-26 0Q-34 -96 -18 -182L-12 -196Q-6 -230 2 -258Q22 -264 42 -254Q34 -226 28 -194L24 -180Q18 -90 28 0Z", half: 36, top: -260,
+      inner: "M-18 -10Q-26 -96 -10 -178H16Q10 -90 20 -10Z", glass: "#eef3f6", opacity: 0.95, liquid: "#f8efe2", fill: -166,
+      front: line("M-2 -6Q-10 -100 8 -204", "#2f6b3a", 3.5) + rect(-40, -186, 80, 3, "#a9bccd") + rect(-40, -10, 80, 3, "#ffffff")
+        + shape("M10 -196C-10 -194 -16 -214 -6 -226C0 -234 10 -226 14 -232C28 -234 36 -218 30 -206C26 -198 18 -196 10 -196Z", "#e8402f") + shape("M10 -196C-6 -196 -12 -206 -9 -216C0 -206 16 -204 31 -210C28 -198 18 -196 10 -196Z", "#a81a22") + shape(circle(11, -212, 4), INK),
+      shine: "M-20 -146Q-25 -106 -23 -66",
     }),
   },
   // A black glass inkwell with a block of wood for a stopper.

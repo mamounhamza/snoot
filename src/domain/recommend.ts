@@ -1,6 +1,7 @@
 import type { Segment, Season } from "./labels";
 import { hash } from "./hash";
 import { allNotes, noteWeights, type Note, type NotePyramid } from "./notes";
+import { groupBy } from "./groupBy";
 
 export interface Candidate {
   slug: string;
@@ -115,13 +116,13 @@ export function recommend(candidates: readonly Candidate[], wish: Wish): Match[]
     .map(({ slug, has, near, also, score }) => ({ slug, has, near, also, score }));
 }
 
-const words = (notes: readonly string[]) =>
-  notes.length < 2 ? notes.join("") : `${notes.slice(0, -1).join(", ")} and ${notes[notes.length - 1]}`;
+const words = (notes: readonly string[], last = "and") =>
+  notes.length < 2 ? notes.join("") : `${notes.slice(0, -1).join(", ")} ${last} ${notes[notes.length - 1]}`;
 
 /** More than this many "no this, no that" and the reason stops being readable. */
 const EXPLAINED_GAPS = 2;
 
-/** Why a scent is in the list, in plain words: "Has vanilla, plus iris and plum. No leather, but smoke is close." */
+/** Why a scent is in the list, in plain words: "Has vanilla, plus iris and plum. No leather, but it has smoke." */
 export function explain(match: Match, wish: Wish, seasons: readonly Season[]): string {
   const { has, near, also } = match;
   const missing = wish.love.filter((note) => !has.includes(note) && !near.some(({ wanted }) => wanted === note));
@@ -129,12 +130,13 @@ export function explain(match: Match, wish: Wish, seasons: readonly Season[]): s
   if (has.length === 0) parts.push(`Has ${words(also)}.`);
   else parts.push(`Has ${words(has)}${has.length < 3 && also.length > 0 ? `, plus ${words(also)}` : ""}.`);
   const gaps = near.slice(0, EXPLAINED_GAPS);
-  for (const { wanted, instead } of gaps) parts.push(`No ${wanted}, but ${instead} is close.`);
+  // Two wishes can share one stand-in: "No ozone or water notes, but it has sea notes."
+  for (const [instead, same] of groupBy(gaps, (gap) => gap.instead)) parts.push(`No ${words(same.map(({ wanted }) => wanted), "or")}, but it has ${instead}.`);
   const bare = missing.slice(0, EXPLAINED_GAPS - gaps.length);
   if (bare.length > 0) parts.push(`No ${bare.join(" or ")}.`);
   if (wish.season && seasons.includes(wish.season)) parts.push(`Good in ${wish.season}.`);
   if (has.length === 0 && wish.avoid.length > 0) {
-    parts.push(wish.avoid.length > 3 ? "Nothing you ruled out." : `No ${wish.avoid.join(" or ")}, as asked.`);
+    parts.push(wish.avoid.length > 3 ? "Nothing you ruled out." : `No ${words(wish.avoid, "or")}, as asked.`);
   }
   return parts.join(" ");
 }

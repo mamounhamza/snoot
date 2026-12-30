@@ -1,4 +1,5 @@
 import { MIN_PUBLIC_VOTES } from "@/config/app";
+import type { Reaction } from "./ranking";
 
 /** Sorting the two ids makes "A vs B" and "B vs A" the same database row. */
 export function sortPair(a: string, b: string): [string, string] {
@@ -50,19 +51,21 @@ export function slugify(text: string): string {
     .replace(/(^|-)vs(?=-|$)/g, "$1versus");
 }
 
-export interface DeckEntry { fragranceId: string; slug: string; rank: number | null }
+export interface DeckEntry { fragranceId: string; slug: string; rank: number | null; reaction?: Reaction | null }
 
 const DECK_SIZE = 20;
 
 /**
  * Pairs the person hasn't voted on yet. Neighbors on their list come first, because
- * a close call says more than number 1 against number 40.
+ * a close call says more than number 1 against number 40. One they loved against one
+ * they didn't is already answered, so it isn't asked.
  */
 export function buildDeck<T extends DeckEntry>(owned: readonly T[], voted: ReadonlySet<string>): [T, T][] {
   const pairs: { pair: [T, T]; distance: number }[] = [];
   owned.forEach((first, i) => {
     for (const second of owned.slice(i + 1)) {
       if (voted.has(pairKey(first.fragranceId, second.fragranceId))) continue;
+      if (first.reaction && second.reaction && first.reaction !== second.reaction) continue;
       const distance = first.rank && second.rank ? Math.abs(first.rank - second.rank) : Infinity;
       pairs.push({ pair: [first, second], distance });
     }

@@ -49,21 +49,20 @@ const emir = ({ glass, juice, cap, label, ink }: EmirLook) => ({
     + line("M-30 -115H30V-53H-30Z", ink, 1.5) + print(-102, [18], ink, 6) + print(-86, [22, 14], ink, 3, 5) + rect(-7, -64, 14, 3, ink),
 });
 
+/** Shaghaf: a plain tall slab under a square gold cap cut with a crossed facet on its face. */
+export const shaghaf = (color: string, ink = "#e6c06a", cap: Material = GOLD) => ({
+  body: box(51, -186, 0, 3, 3), half: 51, top: -186, glass: color,
+  behind: solid(box(22, -202, -182, 1), cap, 22) + rect(-36, -262, 72, 66, cap.base)
+    + facet([[-36, -262], [36, -262], [0, -233]], cap.lit) + facet([[36, -262], [36, -196], [0, -225]], cap.shade) + facet([[-36, -196], [36, -196], [0, -225]], mix(cap.base, cap.shade, 0.35))
+    + facet([[-36, -262], [0, -238], [0, -220], [-36, -196]], mix(cap.base, cap.lit, 0.35)) + line("M-36 -262L0 -233L36 -262M-36 -196L0 -225L36 -196", cap.lit, 2) + rect(-36, -199, 72, 3, cap.shade),
+  front: rect(-51, -186, 9, 186, "#ffffff", 0.18) + rect(-51, -186, 102, 3, "#ffffff", 0.3) + print(-140, [31], ink, 8) + print(-125, [20], ink, 3) + print(-26, [27], ink, 4),
+  shine: "M-37 -168V-128",
+});
+
 export const gulfB: Drawings = {
   "swiss-arabian-shaghaf-oud-edp": {
-    sure: false, note: "The gold bottle is confirmed; the pattern and cap shape are from memory.",
-    draw: () => {
-      const spots: Point[] = [[-44, -140], [0, -140], [44, -140], [-44, -20], [0, -20], [44, -20], [-66, -110], [66, -110], [-66, -50], [66, -50]];
-      return {
-        body: mirrored([[60, -164, 14], [74, -146, 10], [74, 0, 8]]), half: 74, top: -164, glass: "#d9a030",
-        behind: solid(box(22, -178, -160, 2), GOLD, 22) + solid(mirrored([[26, -240, 8], [36, -226, 5], [36, -176, 3]]), GOLD, 36)
-          + rect(-36, -188, 72, 4, GOLD.shade) + rect(-36, -222, 72, 2.5, GOLD.shade) + shape(circle(0, -245, 7), GOLD.base) + shape(circle(-2, -247, 2.5), GOLD.lit),
-        front: spots.map(([x, y]) => star(x, y, 17, "#a96f18") + star(x, y, 12, "#f0c257") + star(x, y, 5, "#a96f18")).join("")
-          + shape(circle(0, -80, 45), "#8f5a12") + shape(circle(0, -80, 41), "#ffe5a0") + shape(circle(0, -80, 37), "#2b1a1a")
-          + star(0, -92, 13, "#dba53a") + star(0, -92, 6, "#2b1a1a") + print(-70, [22, 13], "#ffe5a0", 5, 5),
-        shine: "M-64 -134V-92",
-      };
-    },
+    sure: false, note: "The slab and faceted cap were checked on five sister bottles; the gold of this one is only described.",
+    draw: () => shaghaf("#d9a030", "#6b3d08"),
   },
   "ajmal-amber-wood-edp": {
     sure: false, note: "Amber glass with gold detail is confirmed; the wood cap and proportions are guesses.",
@@ -270,19 +269,18 @@ export const gulfB: Drawings = {
     }),
   },
   "maison-alhambra-victoria-flower-edp": {
-    sure: false, note: "Drawn after the faceted grenade it imitates; its own bottle could not be confirmed.",
-    draw: () => ({
-      body: mirrored([[36, -164, 3], [76, -98, 4], [68, -52, 4], [38, 0, 3]]), half: 76, top: -164, glass: "#f4a9bb",
-      behind: solid(box(22, -182, -160, 2), paint("#d98aa0"), 22) + solid(mirrored([[20, -234, 6], [27, -224, 4], [27, -180, 2]]), BLACK, 27) + rect(-27, -192, 54, 3, "#5d5566"),
-      front: facet([[-36, -164], [0, -164], [-28, -118]], "#fde3ea") + facet([[36, -164], [0, -164], [28, -118]], "#e788a1") + facet([[0, -164], [28, -118], [-28, -118]], "#f7bccb")
-        + facet([[-36, -164], [-28, -118], [-76, -98]], "#f7bccb") + facet([[36, -164], [28, -118], [76, -98]], "#c9607f")
-        + facet([[-28, -118], [28, -118], [44, -74], [0, -36], [-44, -74]], "#f5b0c1") + facet([[-76, -98], [-28, -118], [-44, -74]], "#fff0f4") + facet([[76, -98], [28, -118], [44, -74]], "#e788a1")
-        + facet([[-76, -98], [-44, -74], [-68, -52]], "#e995ab") + facet([[76, -98], [44, -74], [68, -52]], "#b54c6e") + facet([[-68, -52], [-44, -74], [0, -36], [-38, 0]], "#fbd3dd")
-        + facet([[68, -52], [44, -74], [0, -36], [38, 0]], "#d8708d") + facet([[0, -36], [-38, 0], [38, 0]], "#eb96ac"),
-      over: line("M23 -210H36", STEEL.shade, 4) + line(circle(48, -203, 12), STEEL.shade, 5) + line(circle(47.5, -203.5, 12), STEEL.lit, 2.5)
-        + shape(circle(1, -88, 23), "#7d2744") + shape(circle(0, -90, 22), "#211a26") + line(circle(0, -90, 17), "#f7bccb", 2) + print(-95, [10, 6], "#fde3ea", 4, 5),
-      shine: false,
-    }),
+    sure: true, note: "The printed ribbons are drawn as plain bands.",
+    draw: () => {
+      const body = mirrored([[24, -186, 6], [58, -166, 10], [62, -140, 6], [54, -14, 8], [40, 0, 5]]);
+      const ribbon = (y: number, turn: number) => `<g transform="translate(0 ${y}) rotate(${turn})">${rect(-80, -10, 160, 20, "#1c171d")}${rect(-80, -8, 160, 1.5, "#f4b9bd")}${rect(-80, 6.5, 160, 1.5, "#f4b9bd")}${[-46, -14, 18, 50].map((x) => rect(x - 10, -2.5, 20, 5, "#f4b9bd")).join("")}</g>`;
+      return {
+        body, half: 60, top: -186, glass: "#f6bcc0",
+        behind: solid(box(19, -204, -182, 1), BLACK, 19) + rect(-19, -196, 38, 2.5, BLACK.lit) + solid(mirrored([[32, -260, 4], [30, -200, 3]]), BLACK, 31) + ribs(30, -254, -204, 10, BLACK.lit, 0.35),
+        front: [-40, -20, 0, 20, 40].map((x) => line(`M${x * 0.6} -186L${x} -160V-16L${x * 0.8} 0`, "#ffffff", 2, 0.45)).join("") + facet([[30, -186], [62, -160], [54, 0], [34, 0]], "#c97f8c", 0.35)
+          + ribbon(-146, -12) + ribbon(-34, 10) + rect(-62, -116, 124, 50, "#1c171d") + print(-103, [40, 34], "#f9d3d4", 9, 6),
+        shine: "M-50 -126V-120",
+      };
+    },
   },
   "maison-alhambra-yeah-edp": {
     sure: false, note: "Reviewers say it copies the bottle of the scent it follows; the exact color and cap could not be confirmed.",

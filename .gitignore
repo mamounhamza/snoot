@@ -42,9 +42,6 @@ yarn-error.log*
 /playwright-report/
 /screenshots/
 
-# the parent project ignores these names
-!drizzle/
-
 # vercel
 .vercel
 

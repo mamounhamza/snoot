@@ -35,7 +35,7 @@ async function draw(element: ReactElement, width: number, height: number, isPriv
   fonts ??= loadFonts();
   return new ImageResponse(element, {
     width, height, fonts: await fonts,
-    headers: { "Cache-Control": isPrivate ? "private, no-store" : "public, max-age=3600" },
+    headers: { "Cache-Control": isPrivate ? "private, no-store" : "public, max-age=3600, s-maxage=604800" },
   });
 }
 
@@ -146,7 +146,7 @@ export async function topListImage(name: string, entries: TopEntry[], format: "s
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: tall ? 130 : footer, padding: `0 ${pad}px`, fontSize: tall ? 32 : 26 }}>
         <Wordmark size={tall ? 60 : 46} />
-        <div style={{ display: "flex" }}>{link ?? "Ranked one choice at a time"}</div>
+        <div style={{ display: "flex" }}>{link ?? new URL(app.url).host}</div>
       </div>
     </div>,
     width, height, true,

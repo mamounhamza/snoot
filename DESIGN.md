@@ -4,7 +4,7 @@
 
 ## Color
 
-The nine note groups each own one color family in `src/domain/palette.ts`. `scripts/merge-research.ts` works out each scent's two most telling groups:
+The nine note groups each own one color family in `src/domain/palette.ts`. `scripts/scent-colors.ts` works out each scent's two most telling groups:
 
 1. Add up its notes by group, giving the middle layer slightly more weight.
 2. Divide by how common each group is across the catalog. Without this, almost everything would come out woody, because almost everything contains woods and musk.

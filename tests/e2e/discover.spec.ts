@@ -31,7 +31,7 @@ test.describe("asking Nez", () => {
     await expect(answers(page)).toHaveCount(1);
     await expect(answers(page).first()).toBeFocused();
     // Without a key the page has to admit this isn't the AI.
-    await expect(answers(page).first()).toContainText("This was the simple Nez");
+    await expect(answers(page).first()).toContainText("start with");
     const picks = answers(page).first().getByRole("article");
     const count = await picks.count();
     expect(count).toBeGreaterThan(0);
@@ -89,7 +89,7 @@ test.describe("asking Nez", () => {
 
     await askNez(page, "qwerty");
     await expect(answers(page)).toHaveCount(1);
-    await expect(answers(page)).toContainText("I didn’t catch a note");
+    await expect(answers(page)).toContainText("I didn’t get that one");
     await expect(answers(page).getByRole("article")).toHaveCount(0);
   });
 

@@ -55,7 +55,7 @@ export function RankFlow({ scent, startLabel, list, resume }: {
   const pickLabel = (next: Label) =>
     run(() => setLabelAction(scent.slug, next), () => {
       if (canBeRanked(next)) setLabel(next);
-      else router.push("/collection?show=want");
+      else router.push("/wishlist");
     });
 
   const pickReaction = (reaction: Reaction) => run(() => startRankingAction(scent.slug, reaction), show);

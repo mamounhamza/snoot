@@ -8,7 +8,7 @@ import { chromium, type BrowserContext } from "@playwright/test";
 
 const PORT = 3212;
 const SITE = `http://localhost:${PORT}`;
-Object.assign(process.env, { DATABASE_DIR: "data/demo", APP_URL: SITE, BETTER_AUTH_SECRET: "only-for-screenshots-0123456789abcdef" });
+Object.assign(process.env, { DATABASE_DIR: "data/demo", DATABASE_URL: "", APP_URL: SITE, BETTER_AUTH_SECRET: "only-for-screenshots-0123456789abcdef" });
 
 await import("./demo-data");
 const { closeDb, getDb } = await import("@/db/client");
@@ -31,10 +31,11 @@ const GUEST = { home: "/", try: "/try", "sign-up": "/sign-up", catalog: "/fragra
 const MEMBER = {
   collection: "/collection", shelf: "/collection?view=shelf", item: "/collection/guerlain-shalimar-edp", add: "/add", choose: "/rank/kilian-angels-share-edp", duel: "/rank/tom-ford-oud-wood-edp",
   deck: "/matchups", picked: "/matchups/creed-aventus-edp-vs-guerlain-shalimar-edp", share: "/share", wear: "/wear", taste: "/taste", settings: "/settings", profile: "/u/mina",
+  wishlist: "/wishlist", friends: "/friends", board: "/friends/board", people: "/friends/people", friend: "/u/demo-robin", guess: "/u/demo-robin/guess", lists: "/lists",
 };
 
 /** Pages whose lower half is worth a look too. */
-const LONG = ["home", "dupes", "dupe", "find", "wear", "item", "matchup", "fragrance", "collection"];
+const LONG = ["home", "dupes", "dupe", "find", "wear", "item", "matchup", "fragrance", "collection", "friends", "friend", "people"];
 
 rmSync("screenshots", { recursive: true, force: true });
 mkdirSync("screenshots");

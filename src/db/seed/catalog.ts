@@ -6,6 +6,7 @@ import additions from "./additions.json" with { type: "json" };
 import dupeRows from "./dupes.json" with { type: "json" };
 import noteRows from "./notes.json" with { type: "json" };
 import popularRows from "./popular.json" with { type: "json" };
+import privateRows from "./private.json" with { type: "json" };
 
 interface BaseFragrance {
   slug: string;
@@ -261,6 +262,30 @@ export const baseCatalog: BaseFragrance[] = [
     ["Kalemat", "EDP", { families: ["amber", "woody"], review: "Confirm the scent family." }],
     ["Madawi", "EDP", { review: "Scent family left blank. Confirm it with the brand." }],
   ]),
+  // An Indonesian house. Notes come from shop listings.
+  ...house("Velixir", "niche", [
+    ["Adonis", "EDP", { families: ["gourmand", "aromatic"] }],
+    ["Aphrodite", "EDP", { families: ["floral", "fruity"] }],
+    ["Apollo", "EDP", { families: ["aromatic", "woody"] }],
+    ["Artemis", "EDP", { families: ["floral", "fruity"], review: "The shop also lists narcissus, which we don’t track." }],
+    ["Asteria", "EDP", { families: ["floral", "citrus"], review: "The shop lists tiare flower. We file it under gardenia, its closest relative." }],
+    ["Athena", "EDP", { families: ["floral", "fruity"] }],
+    ["Concordia", "EDP", { families: ["citrus", "aromatic"], review: "The shop lists only a citrus accord for the base." }],
+    ["Demeter", "EDP", { families: ["aromatic"] }],
+    ["Galatea", "EDP", { families: ["gourmand"], review: "The shop also lists biscuit, which we don’t track." }],
+    ["Helios", "EDP", { families: ["fruity", "aromatic"] }],
+    ["Hera", "EDP", { families: ["floral", "musk"] }],
+    ["Himeros", "EDP", { families: ["woody", "aromatic"], review: "The shop also lists solar notes, which we don’t track." }],
+    ["Icarus", "EDP", { families: ["fruity", "citrus"], review: "The shop also lists Georgywood, which we don’t track." }],
+    ["Morpheus", "EDP", { families: ["citrus", "woody"] }],
+    ["Nyx", "EDP", { families: ["woody", "amber"] }],
+    ["Orion", "EDP", { families: ["spicy", "amber"] }],
+    ["Paladin", "EDP", { families: ["aromatic"] }],
+    ["Persephone", "EDP", { families: ["fruity", "musk"], review: "One shop calls it an eau de toilette." }],
+    ["Poseidon", "EDP", { families: ["citrus"] }],
+    ["Selene", "EDP", { families: ["floral", "fruity"], review: "The shop gives one list without layers. The split is ours." }],
+    ["Uranus", "EDP", { families: ["citrus", "spicy"] }],
+  ]),
 ];
 
 type BaseAndNotes = BaseFragrance & { notes: NotePyramid };
@@ -271,6 +296,7 @@ const researched = new Map((noteRows as NoteRow[]).map((row) => [row.slug, row])
  * The hand-written list, plus what the dupe research added, each with its researched notes and price.
  * Then the popular scents from `popular.json`. Their notes are general knowledge that nobody has
  * checked against a listing, so they have no source link and no price, and the app says so.
+ * Then the private lines from `private.json`. Those without a source are general knowledge too.
  */
 export const catalog: SeedFragrance[] = [...[
   ...baseCatalog,
@@ -285,6 +311,7 @@ export const catalog: SeedFragrance[] = [...[
     sizeMl: row?.sizeMl ?? null,
     sourceUrl: row?.source ?? null,
   };
-}), ...(popularRows as unknown as BaseAndNotes[]).map((entry) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: null }))];
+}), ...(popularRows as unknown as BaseAndNotes[]).map((entry) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: null })),
+...(privateRows as unknown as (BaseAndNotes & { source: string | null })[]).map(({ source, ...entry }) => ({ ...entry, priceUsd: null, sizeMl: null, sourceUrl: source }))];
 
 export const seedDupes = dupeRows as SeedDupe[];

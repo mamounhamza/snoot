@@ -15,6 +15,7 @@ export const VersusIcon = icon(<><path d="M4 20V9h5v11M5.5 9V6h2v3M15 20V9h5v11M
 export const AddIcon = icon(<path d="M12 5v14M5 12h14" />);
 export const WearIcon = icon(<><path d="M4 7h16v13H4zM4 11h16M8 4v4M16 4v4" /><path d="m9 15.5 2 2 4-4" /></>);
 export const AccountIcon = icon(<><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5" /></>);
+export const FriendsIcon = icon(<><circle cx="8.5" cy="8.5" r="3.5" /><path d="M2 19.5c.8-3.4 3.3-4.8 6.5-4.8s5.7 1.4 6.500 4.800M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 15c2.200.6 3.500 2 4 4.500" /></>);
 export const SearchIcon = icon(<><circle cx="11" cy="11" r="6" /><path d="m16 16 4.5 4.5" /></>);
 export const UndoIcon = icon(<path d="M9 7 4 12l5 5M4.5 12H15a5 5 0 0 1 0 10h-2" transform="translate(0 -3)" />);
 export const FindIcon = icon(<><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>);

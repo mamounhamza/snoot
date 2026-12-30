@@ -49,7 +49,7 @@ export function LiveDuel() {
           </span>
           <span className={`absolute bottom-0 flex w-full justify-center ${side === "left" ? "md:left-[10%]" : "md:right-[10%]"}`}>
             <span className={`${styles.bottle} block`}>
-              <Bottle eager slug={scent.slug} height={460} className="h-[min(40svh,74vw)] w-auto md:h-[min(56svh,50vw)]" />
+              <Bottle eager slug={scent.slug} height={460} className="h-[min(29svh,74vw)] w-auto md:h-[min(56svh,50vw)]" />
             </span>
           </span>
         </span>
@@ -68,7 +68,7 @@ export function LiveDuel() {
       </div>
       <div className="flex flex-col gap-x-10 gap-y-4 px-4 py-5 md:mx-auto md:w-full md:max-w-6xl md:flex-row md:items-center md:justify-between md:px-8">
         <p className="max-w-xl text-lg leading-snug">
-          Go on, tap one. {app.name} ranks your whole shelf this way, two bottles at a time.{" "}
+          Go on, tap one. {app.name} ranks the perfumes you own, two at a time, then finds you dupes and what to try next.{" "}
           <span className="text-soft">Taps up here aren’t saved.</span>
         </p>
         <div className="flex flex-none flex-wrap items-center gap-x-6">

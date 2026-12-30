@@ -17,6 +17,7 @@ import { listCollection } from "@/server/collection";
 import { closestMiddleEastern, listDupes, type DupePair } from "@/server/dupes";
 import { findFragrance, type Fragrance } from "@/server/fragrances";
 import { currentUser } from "@/server/session";
+import { groupBy } from "@/domain/groupBy";
 
 /** Shared by the page and its metadata, so the database is read once. */
 const loadDupes = cache(async (slug: string) => {
@@ -26,6 +27,9 @@ const loadDupes = cache(async (slug: string) => {
     scent,
     dupes: pairs.filter((pair) => pair.original.id === scent.id),
     originals: pairs.filter((pair) => pair.dupe.id === scent.id),
+    /** The same perfume in another strength, with how many dupes that one has. */
+    strengths: [...groupBy(pairs.filter(({ original }) => original.id !== scent.id && original.brand === scent.brand && original.name === scent.name), ({ original }) => original.slug)]
+      .map(([other, known]) => ({ slug: other, concentration: known[0].original.concentration, count: known.length })),
   };
 });
 
@@ -47,9 +51,9 @@ export async function generateMetadata({ params }: PageProps<"/dupes/[slug]">): 
 const WIDTH = "mx-auto w-full max-w-6xl px-4 md:px-8";
 
 export default async function DupePage({ params }: PageProps<"/dupes/[slug]">) {
-  const { scent, dupes, originals } = await loadDupes((await params).slug);
+  const { scent, dupes, originals, strengths } = await loadDupes((await params).slug);
   const pairs = dupes.length > 0 ? dupes : originals;
-  if (pairs.length === 0) return <NoKnownDupe scent={scent} closest={await closestMiddleEastern(getDb(), scent)} />;
+  if (pairs.length === 0) return <NoKnownDupe scent={scent} strengths={strengths} closest={await closestMiddleEastern(getDb(), scent)} />;
 
   const user = await currentUser();
   const shelf = new Map(user ? (await listCollection(getDb(), user.id)).map((entry) => [entry.slug, entry]) : []);
@@ -101,19 +105,25 @@ export default async function DupePage({ params }: PageProps<"/dupes/[slug]">) {
   );
 }
 
-function NoKnownDupe({ scent, closest }: { scent: Fragrance; closest: Fragrance[] }) {
+/** The joke about the wallet only works when the bottle really is expensive. */
+const EXPENSIVE = 150;
+
+function NoKnownDupe({ scent, closest, strengths }: { scent: Fragrance; closest: Fragrance[]; strengths: { slug: string; concentration: string | null; count: number }[] }) {
   return (
     <>
       <section style={{ background: fieldOf(scent.slug) }}>
         <div className={`${WIDTH} flex flex-col justify-between gap-8 pt-2 md:min-h-130 md:flex-row`}>
           <div className="md:pb-14">
             <Link href="/dupes" className="link">All dupes</Link>
-            <h1 className="mt-2 text-5xl md:text-7xl lg:text-8xl">No known dupe of {scent.name}</h1>
+            <h1 className="mt-2 text-5xl md:text-7xl lg:text-8xl">No known dupe of {scent.name}{strengths.length > 0 && scent.concentration ? ` ${scent.concentration}` : ""}</h1>
             <p className="mt-4 max-w-md text-lg">
               {scent.segment === "middle_eastern"
                 ? "It isn’t a known dupe of anything either. Some bottles are just themselves."
-                : `We haven’t found anyone comparing a Middle Eastern bottle to it. Good for ${scent.brand}, bad for your wallet.`}
+                : `We haven’t found anyone comparing a Middle Eastern bottle to it.${(scent.priceUsd ?? 0) >= EXPENSIVE ? ` Good for ${scent.brand}, bad for your wallet.` : ""}`}
             </p>
+            {strengths.map(({ slug, concentration, count }) => (
+              <p key={slug} className="mt-3 text-lg">But the {concentration ?? "other strength"} has {count === 1 ? "one" : count}. <Link href={`/dupes/${slug}`} className="link">See {count === 1 ? "it" : "them"}</Link></p>
+            ))}
             <div className="mt-6"><PriceTag of={scent} /></div>
           </div>
           <div className="flex flex-none items-end justify-center"><Bottle eager slug={scent.slug} height={460} className="h-72! w-auto! md:h-88! lg:h-115!" /></div>

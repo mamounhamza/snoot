@@ -1,9 +1,9 @@
 import {
-  BLACK, box, circle, clipped, type Corner, type Drawing, type Drawings, GOLD, INK, IVORY, line, type Material, mirrored, mix, n, oval, paint, PAPER,
+  BLACK, box, circle, clipped, type Corner, CRYSTAL, type Drawing, type Drawings, GOLD, INK, IVORY, line, type Material, mirrored, mix, n, oval, paint, PAPER,
   place, polygon, type Portrait, print, rect, ribs, ROSE_GOLD, shape, solid, STEEL,
 } from "./kit";
-import { byredo, creed, diptyque, nicheA, scattered } from "./nicheA";
-import { joMalone, malle, MALLE_NOTE, nicheB } from "./nicheB";
+import { byredo, creed, diptyque, flaredCap, nicheA, scattered } from "./nicheA";
+import { joMalone, juliette, kilian, malle, MALLE_NOTE, nicheB, parma, tumbler } from "./nicheB";
 
 /** One house bottle for many scents: gives each slug its own settings and one shared note. */
 const family = <Row extends readonly unknown[]>(house: string, sure: boolean, note: string, draw: (...row: Row) => Portrait, rows: Record<string, Row>): Drawings =>
@@ -16,21 +16,12 @@ const diamond = (y: number, rx: number, ry: number) => mirrored([[0, y - ry, 1],
 
 // ---------------------------------------------------------------- Acqua di Parma: the Art Deco cylinder
 
-const deco = nicheB["acqua-di-parma-colonia-edc"];
-
-/** The Colonia bottle under a label of another color. */
-const colonia = (liquid: string, label: string, ink: string) => like(deco, {
-  liquid, front: deco.draw().front + shape(box(38, -124, -42, 2), label) + line(box(34, -120, -46, 1), ink, 1.6)
-    + shape(polygon([[-10, -114, 2], [10, -114, 2], [10, -100, 6], [0, -91, 3], [-10, -100, 6]]), ink) + print(-83, [26, 17, 22], ink, 5, 5),
-});
-
+/** The Mediterranean line: the same bottle in sea blue, with the fruit or leaf on a white label. */
 const SEA = paint("#2f86c4");
-const mediterraneo = (fruit: string, leaf: string) => like(deco, {
-  glass: SEA.base, opacity: 0.97, inner: undefined, liquid: undefined,
-  behind: solid(box(31, -254, -186, 9, 2), SEA, 31) + ribs(31, -226, -192, 9, SEA.lit, 0.5) + rect(-31, -230, 62, 2.5, SEA.lit),
-  front: line(mirrored([[50, -152, 21], [50, -10, 6]]), SEA.lit, 2, 0.6) + shape(box(38, -124, -42, 2), PAPER) + line(box(34, -120, -46, 1), SEA.base, 1.6)
-    + shape("M2 -109C8 -119 18 -118 21 -114C15 -107 8 -106 2 -109Z", leaf) + shape(circle(0, -101, 9), fruit) + print(-84, [26, 17, 22], "#1f4e7d", 5, 5),
-});
+const mediterraneo = (fruit: string, leaf: string): Portrait => {
+  const bottle = parma({ glass: SEA.base, label: PAPER, ink: "#1f4e7d", cap: SEA });
+  return { ...bottle, front: bottle.front + rect(-30, -76, 60, 34, PAPER) + shape("M2 -68C8 -78 18 -77 21 -73C15 -66 8 -65 2 -68Z", leaf) + shape(circle(0, -58, 10), fruit) };
+};
 
 // ---------------------------------------------------------------- Aesop: brown apothecary glass with a two-part label
 
@@ -47,20 +38,25 @@ function aesop(accent: string): Portrait {
 
 // ---------------------------------------------------------------- Bond No. 9: the star
 
+/** A star with a long neck under a flat round knob, all in one color, with the house token on its chest. */
 function bond(color: string, trim: string, pattern: string, metal: Material = GOLD): Portrait {
-  const star = (grow: number) => mirrored([[20 - grow, -196 + grow, 4], [31 - grow, -151, 14], [90 - grow * 1.6, -139 + grow, 17], [57 - grow, -78, 16], [78 - grow * 1.6, -grow, 15], [0, -22 - grow, 26]]);
+  const star = "M-19 -176H19L28 -165L82 -160Q95 -158 90 -144C81 -124 62 -108 62 -90C62 -62 79 -38 91 -14Q96 0 82 0H-82Q-96 0 -91 -14C-79 -38 -62 -62 -62 -90C-62 -108 -81 -124 -90 -144Q-95 -158 -82 -160L-28 -165Z";
+  const lacquer = paint(color);
   return {
-    body: star(0), half: 82, top: -196, glass: color,
-    behind: solid(box(17, -208, -190, 1), metal, 17),
-    front: pattern + line(star(7), trim, 2.5) + shape(circle(0, -98, 27), metal.shade) + shape(circle(-1, -99, 25), metal.base) + line(circle(-1, -99, 19.5), metal.lit, 2)
-      + rect(-13, -107, 24, 5, INK) + rect(-9, -98, 16, 4, INK) + rect(-5, -90, 8, 3, INK),
-    over: solid(box(25, -252, -201, 7, 3), metal, 25) + rect(-25, -210, 50, 2.5, metal.shade) + rect(-25, -243, 50, 2, metal.shade, 0.6),
-    shine: "M-64 -129L-50 -108",
+    body: star, half: 84, top: -176, glass: color,
+    behind: solid("M-26 -216C-15 -206 -14 -194 -19 -172H19C14 -194 15 -206 26 -216Z", lacquer, 20) + solid(box(47, -230, -213, 8), lacquer, 47) + line("M-40 -228H40", lacquer.lit, 1.5, 0.8),
+    front: pattern + line(star, trim, 4, 0.6) + shape(circle(0, -84, 29), metal.shade) + shape(circle(-1, -85, 27), metal.base) + line(circle(-1, -85, 20.5), metal.lit, 2)
+      + rect(-13, -93, 24, 5, INK) + rect(-9, -84, 16, 4, INK) + rect(-5, -76, 8, 3, INK),
+    shine: "M-74 -144L-62 -124",
   };
 }
-const starlet = (x: number, y: number, r: number, color: string) => around(shape(polygon([[-r * 0.32, 0, 0], [0, -r, 0], [r * 0.32, 0, 0]]), color), x, y, 5);
+const starlet = (x: number, y: number, r: number, color: string) => shape(`M${Array.from({ length: 10 }, (_, i) => {
+  const reach = i % 2 ? r * 0.42 : r, turn = (i * Math.PI) / 5;
+  return `${n(x + reach * Math.sin(turn))} ${n(y - reach * Math.cos(turn))}`;
+}).join("L")}Z`, color);
+/** Five round petals cut as one piece. */
 const blossom = (x: number, y: number, r: number, color: string, heart: string) =>
-  around(shape(oval(0, -r * 0.6, r * 0.38, r * 0.5), color), x, y, 5) + shape(circle(x, y, r * 0.28), heart);
+  shape(Array.from({ length: 5 }, (_, i) => circle(x + r * 0.58 * Math.sin(i * 1.2566), y - r * 0.58 * Math.cos(i * 1.2566), r * 0.4)).join(""), color) + shape(circle(x, y, r * 0.28), heart);
 const scatter = (draw: (x: number, y: number, i: number) => string) =>
   ([[-62, -128], [-34, -140], [38, -138], [66, -126], [-42, -92], [44, -88], [-56, -28], [-30, -48], [2, -56], [32, -46], [58, -26], [0, -146]] as const).map(([x, y], i) => draw(x, y, i)).join("");
 
@@ -107,16 +103,34 @@ function series(liquid: string, words: readonly number[], accent: string): Portr
 
 // ---------------------------------------------------------------- Creed: the softer flask for women
 
-function creedWoman(glass: string, cap: Material, ink: string, liquid?: string): Portrait {
-  const flask = (grow: number): Corner[] => [[18 - grow, -200 + grow, 2], [20 - grow, -180, 14], [54 - grow, -158, 34], [73 - grow, -58, 52], [52 - grow, -grow * 1.4, 24]];
-  const raised = mix(glass, glass === "#1c181d" ? "#ffffff" : INK, 0.18);
+/** High shoulders tapering to a small foot, with the flared cap. `bow` is the ribbon tied at the neck. */
+function creedWoman(glass: string, cap: Material, ink: string, liquid?: string, bow?: string): Portrait {
+  const urn = (grow: number): Corner[] => [[16 - grow, -192 + grow, 2], [18 - grow, -172 + grow, 8], [67 - grow, -156 + grow, 20], [64 - grow, -92, 40], [37 - grow, -16, 8], [47 - grow, -8 - grow, 4], [47 - grow, -grow, 4]];
+  const raised = mix(glass, glass === "#1c181d" ? "#ffffff" : INK, 0.16);
+  const silk = bow ? paint(bow) : STEEL;
+  const wing = shape("M4 -186C20 -200 38 -192 50 -198C46 -188 48 -182 40 -176C28 -178 14 -176 4 -180Z", silk.base) + line("M8 -184Q26 -190 42 -190", silk.shade, 1.8);
   return {
-    body: mirrored(flask(0)), half: 66, top: -200, glass, inner: liquid ? mirrored(flask(9)) : undefined, liquid, fill: -150,
-    behind: solid(box(16, -212, -194, 2), STEEL, 16),
-    front: (liquid ? "" : line(mirrored(flask(11).slice(2)), raised, 2.5)) + [-24, -12, 0, 12, 24].map((x) => rect(x - 4, -138, 8, 12, raised)).join("")
-      + line("M-40 -58Q0 -42 40 -58", ink, 2) + print(-96, [28, 17], ink, 5, 5),
-    over: solid(mirrored([[21, -256, 8], [24, -209, 3]]), cap, 23) + ribs(22, -245, -215, 8, cap.shade, 0.45) + rect(-24, -215, 48, 3, cap.lit, 0.6),
-    shine: "M-48 -128V-84",
+    body: mirrored(urn(0)), half: 63, top: -192, glass, inner: liquid ? mirrored(urn(8)) : undefined, liquid, fill: -142,
+    behind: solid(box(18, -200, -184, 2), STEEL, 18),
+    front: line("M-40 -132C-34 -90 -18 -80 0 -62C18 -80 34 -90 40 -132M0 -128V-66M-18 -122C-14 -104 -6 -98 0 -92C6 -98 14 -104 18 -122", raised, 3)
+      + print(-154, [20, 13], ink, 4.5, 4) + [-28, -14, 0, 14, 28].map((x) => rect(x - 5, -54, 10, 10, ink)).join("") + line("M-36 -30C-20 -40 16 -32 36 -36M36 -30C20 -40 -16 -32 -36 -36", ink, 1.8),
+    over: flaredCap(cap) + (bow ? wing + `<g transform="scale(-1 1)">${wing}</g>` + shape(box(7, -190, -176, 3), silk.lit) : ""),
+    shine: "M-54 -142V-112",
+  };
+}
+
+/** The modern women's flacon: a broad soft body under a wide slab of cut crystal. */
+function creedCrystal(liquid: string, ink: string): Portrait {
+  const egg = (g: number) => `M${-52 + g} ${-176 + g}H${52 - g}C${58 - g} -150 ${82 - g} -110 ${82 - g} -66C${82 - g} -34 ${72 - g} -14 ${58 - g} ${-g}H${-58 + g}C${-72 + g} -14 ${-82 + g} -34 ${-82 + g} -66C${-82 + g} -110 ${-58 + g} -150 ${-52 + g} ${-176 + g}Z`;
+  return {
+    body: egg(0), half: 80, top: -176, inner: egg(9), glass: "#ffffff", liquid, fill: -160,
+    behind: solid(box(18, -192, -172, 1), STEEL, 18)
+      + clipped(mirrored([[62, -240, 2], [66, -222, 2], [54, -188, 3]]), rect(-70, -242, 140, 56, CRYSTAL.base) + shape(polygon([[-66, -222, 0], [66, -222, 0], [54, -186, 0], [20, -186, 0]]), CRYSTAL.shade) + rect(-60, -240, 120, 6, "#ffffff")
+        + shape(polygon([[-66, -222, 0], [-30, -222, 0], [-22, -188, 0], [-54, -188, 0]]), "#ffffff", 0.7) + rect(-12, -232, 24, 44, STEEL.base) + rect(3, -232, 9, 44, STEEL.shade)),
+    front: [-30, -18, -6, 6, 18, 30].map((x) => rect(x - 4, -138 + x * x * 0.006, 8, 7, ink)).join("")
+      + around(shape(oval(0, -11, 8, 11), ink, 0.45), 0, -88, 5) + shape(circle(0, -88, 5), ink, 0.7) + line("M0 -76Q4 -66 -4 -58", ink, 3, 0.5)
+      + [-28, -14, 0, 14, 28].map((x) => rect(x - 5, -48, 10, 10, ink)).join("") + line("M-36 -26C-20 -36 16 -28 36 -32M36 -26C20 -36 -16 -28 -36 -32", ink, 1.8),
+    shine: "M-64 -100V-60",
   };
 }
 
@@ -198,45 +212,22 @@ function initio(glass: string, metal: Material): Portrait {
   };
 }
 
-const JULIETTE = nicheB["juliette-has-a-gun-not-a-perfume-edp"];
-function juliette(glass: string, ink: string, extra = ""): Portrait {
-  return like(JULIETTE, {
-    glass, front: extra + line(mirrored([[46, -146, 16], [51, -130, 10], [51, -13, 9]]), mix(glass, ink, 0.35), 2)
-      + around(shape(oval(0, -10, 5, 9.5), ink), 0, -106, 6) + shape(circle(0, -106, 5), glass) + print(-74, [33, 24], ink, 6, 5) + rect(-19, -51, 38, 3, ink, 0.7),
-  });
-}
-
-// ---------------------------------------------------------------- Kilian
-
-const WHITE_KILIAN = nicheB["kilian-love-dont-be-shy-edp"];
-/** The lacquered block with its engraved shield, in a dark color. */
-function kilian(color: string): Portrait {
-  const lacquer = paint(color);
-  const groove = mix(color, "#ffffff", 0.28);
-  return like(WHITE_KILIAN, {
-    glass: color,
-    behind: solid(box(22, -194, -172, 1), GOLD, 22) + solid(box(33, -248, -190, 3, 2), lacquer, 33) + rect(-33, -197, 66, 4, GOLD.base) + rect(-33, -239, 66, 2, groove),
-    front: [70, 58, 46].map((r) => line(circle(0, -89, r), groove, 2)).join("") + around(rect(-1.2, -68, 2.4, 20, groove), 0, -89, 16)
-      + shape(circle(0, -89, 43), color) + shape(box(40, -109, -69, 2), GOLD.shade) + shape(box(38, -108, -71, 1), "#eabb55") + print(-101, [27, 18, 23], "#5e360a", 5, 4),
-  });
-}
-const TUMBLER = nicheB["kilian-angels-share-edp"];
-/** The cut tumbler with other juice. `depth` says how strongly the amber facets show through. */
-const tumbler = (liquid: string, depth: number) => like(TUMBLER, {
-  liquid, front: rect(-61, -68, 122, 46, liquid) + `<g opacity="${depth}">${clipped(box(61, -68, -22, 0), TUMBLER.draw().front ?? "")}</g>`
-    + shape(diamond(-103, 35, 29), GOLD.shade) + shape(diamond(-104, 32, 26), "#eec262") + print(-109, [16, 10], "#7c4c0d", 5, 4) + rect(-76, -7, 152, 7, "#ffffff", 0.55),
-});
+/** The house bottle in a color, with its print in one ink. */
+const gun = (glass: string, ink: string, extra = "") => juliette({ glass, ink, name: ink, cap: STEEL, extra });
 
 // ---------------------------------------------------------------- The drawings
 
 const JUICE = "The house bottle is right; the juice color is from memory.";
 const FLASK = "The flask is right; the cap and print colors are from memory.";
-const dark = (words: readonly number[]) => ({ ...joMalone("#c98a3a", words), glass: "#2a1a16", opacity: 0.97, inner: undefined, liquid: undefined });
-const CLEAR = { glass: "#ffffff", ring: STEEL, raised: "#f4f7fb", ink: "#6d768c" };
+const intense = (words: readonly number[]) => joMalone("", words, { glass: "#1f1b20", label: "#c9c8cd" });
+const CLEAR = { glass: "#ffffff", ring: STEEL, raised: "#c3c9d4", ink: "#6d768c" };
+const GUNMETAL = paint("#5a5b62");
 
 export const nicheC: Drawings = {
-  ...family("acqua-di-parma", false, "Clear Art Deco bottle and black cap are confirmed; the label color is from memory.", colonia, {
-    "colonia-assoluta-edc": ["#eed08a", "#fbf0d2", "#8a5a1c"], "colonia-essenza-edc": ["#f1e6b4", "#1d181e", "#e8c765"], "colonia-intensa-edc": ["#e2b765", "#4a2c1c", "#f0d59a"], "colonia-pura-edc": ["#e6efe0", "#ffffff", "#5d8296"],
+  "acqua-di-parma-colonia-pura-edc": { sure: true, draw: () => parma({ liquid: "#f7f5ee", label: "#6a676d", ink: "#dcdadd", cap: paint("#4b4546") }) },
+  "acqua-di-parma-colonia-intensa-edc": { sure: true, draw: () => parma({ liquid: "#eae2b0", label: "#8d7768", ink: "#2d2522", cap: paint("#b9b2a6") }) },
+  ...family("acqua-di-parma", false, "The house bottle is right; the label and cap colors are from memory.", (liquid: string, label: string, ink: string) => parma({ liquid, label, ink, cap: BLACK }), {
+    "colonia-assoluta-edc": ["#eed08a", "#fbf0d2", "#8a5a1c"], "colonia-essenza-edc": ["#f1e6b4", "#1d181e", "#e8c765"],
   }),
   ...family("acqua-di-parma", false, "The blue glass in the house shape is confirmed; the blue cap and label layout are from memory.", mediterraneo, {
     "arancia-di-capri-edt": ["#f28a2a", "#4f9a4a"], "bergamotto-di-calabria-edt": ["#d9d94a", "#4f9a4a"], "chinotto-di-liguria-edt": ["#7da83a", "#3d7a3c"],
@@ -268,23 +259,26 @@ export const nicheC: Drawings = {
   ...family("comme-des-garcons", false, "Drawn as the plain upright bottle these series share; print layout is from memory.", series, {
     "avignon-edt": ["#ecd9a8", [24, 14], "#a8262c"], "kyoto-edt": ["#e6e4b8", [16, 14], "#3f6b4a"], "hinoki-edt": ["#eadfb8", [19, 12], "#1d181e"], "odeur-53-edt": ["#f1f3f0", [18, 8], "#8a93a5"],
   }),
-  "creed-viking-edp": { sure: false, note: "Clear flask with a textured dark orange band is confirmed; the black cap is from memory.",
-    draw: () => {
-      const flask = creed({ ...CLEAR, cap: BLACK, liquid: "#efd9a0" });
-      return { ...flask, front: flask.front + rect(-72, -104, 144, 74, "#b8421f") + [-96, -86, -76, -66, -56, -46, -38].map((y, i) => line(`M-72 ${y}${"q6 -4 12 0t12 0".repeat(6)}`, i % 2 ? "#8f2e14" : "#d2603a", 1.8)).join("")
-        + shape("M-22 -64H22C18 -52 -18 -52 -22 -64Z", "#ffe1c4") + shape("M-13 -88H13V-69H-13Z", "#ffe1c4") + rect(-1, -92, 2, 28, "#ffe1c4") + print(-45, [22], "#ffe1c4", 4) };
-    } },
+  "creed-viking-edp": { sure: true, note: "A plain diamond stands in for the longship.",
+    draw: () => creed({ ...CLEAR, cap: STEEL, raised: "#b5862e", ink: "#b3262e", liquid: "#f3dfa8", band: "#c4252d", plate: "#e6dcdc", plateX: 18 }) },
+  "creed-himalaya-edp": { sure: true, draw: () => creed({ glass: "#a6a9af", cap: GUNMETAL, ring: STEEL, raised: "#c9ccd2", ink: "#d3d6dc" }) },
+  "creed-royal-water-edp": { sure: true, draw: () => creed({ ...CLEAR, cap: GUNMETAL, liquid: "#f4f5ec", ink: "#d5d8dc" }) },
+  "creed-original-vetiver-edp": { sure: true, note: "Clear glass that deepens to green at the foot, drawn in flat steps.",
+    draw: () => creed({ ...CLEAR, cap: paint("#3a3b40"), liquid: "#edf5e2", ink: "#f2fbef", steps: ["#cfeac5", "#9ed79a", "#5fbb68", "#2d9a48", "#1c7a38"] }) },
+  "creed-virgin-island-water-edp": { sure: true, draw: () => creed({ ...CLEAR, cap: GUNMETAL, liquid: "#f3f5f4", shield: "#35363d", ink: "#c9ccd6" }) },
+  "creed-aventus-for-her-edp": { sure: true, note: "The men's flask with a white cap, gold letters and a rose-beige label.",
+    draw: () => creed({ ...CLEAR, cap: IVORY, raised: "#c89a45", ink: "#fff6ea", liquid: "#f8f5dc", plate: "#b39a86", plateX: 14 }) },
   ...Object.fromEntries(([
-    ["aventus-cologne", { ...CLEAR, cap: STEEL, liquid: "#e9ecd0", label: "#c9ced8", ink: "#2a2630" }],
-    ["bois-du-portugal", { ...CLEAR, cap: BLACK, liquid: "#e9c988" }], ["erolfa", { ...CLEAR, cap: paint("#24406e"), liquid: "#e9efd9", ink: "#24406e" }],
-    ["himalaya", { ...CLEAR, glass: "#a9afba", cap: STEEL, raised: "#d5d9e1", ink: "#3b4152" }], ["neroli-sauvage", { ...CLEAR, cap: BLACK, liquid: "#f1edc4" }],
-    ["original-santal", { ...CLEAR, glass: "#b3202a", cap: GOLD, ring: GOLD, raised: "#dc6a60", ink: "#f6d483" }], ["original-vetiver", { ...CLEAR, glass: "#a9cf92", cap: paint("#4f8a4c"), raised: "#d3e8c4", ink: "#2f5a34" }],
-    ["royal-oud", { ...CLEAR, cap: BLACK, liquid: "#edd6a4", label: "#6b3b22", ink: "#f0d59a" }], ["royal-water", { ...CLEAR, cap: STEEL, liquid: "#cfe6f2", ink: "#3a5a8a" }],
-    ["tabarome-millesime", { ...CLEAR, cap: BLACK, liquid: "#e2c27c", label: "#2c2622", ink: "#e9cf9a" }], ["virgin-island-water", { ...CLEAR, cap: STEEL, liquid: "#eef2c8", ink: "#4f8a7a" }],
+    ["aventus-cologne", { ...CLEAR, cap: STEEL, liquid: "#eef0dc", band: "#8c929d", plate: "#e3e6ec", ink: "#2a2630" }],
+    ["bois-du-portugal", { ...CLEAR, cap: BLACK, liquid: "#efdcaa" }], ["erolfa", { ...CLEAR, cap: paint("#24406e"), liquid: "#eef2e4", ink: "#24406e" }],
+    ["neroli-sauvage", { ...CLEAR, cap: BLACK, liquid: "#f4f1d6" }], ["original-santal", { ...CLEAR, glass: "#b3202a", cap: GOLD, ring: GOLD, raised: "#dc6a60", ink: "#f6d483" }],
+    ["royal-oud", { ...CLEAR, cap: BLACK, liquid: "#edd6a4", shield: "#6b3b22", ink: "#f0d59a" }], ["tabarome-millesime", { ...CLEAR, cap: BLACK, liquid: "#e2c27c", shield: "#2c2622", ink: "#e9cf9a" }],
   ] as const).map(([scent, flask]) => [`creed-${scent}-edp`, { sure: false, note: FLASK, draw: () => creed(flask) }])),
-  ...family("creed", false, "The softer flask for women is from memory, as is the exact color.", creedWoman, {
-    "aventus-for-her-edp": ["#fff6f4", STEEL, "#8a5a72", "#f6d3d0"], "carmina-edp": ["#a81f44", GOLD, "#ffd9b8"], "fleurissimo-edp": ["#fbfaf4", STEEL, "#6d768c", "#f3ecc8"],
-    "love-in-black-edp": ["#1c181d", BLACK, "#d5d2dc"], "love-in-white-edp": ["#fdfcf9", IVORY, "#8a8fa3"], "spring-flower-edp": ["#f3b3c6", STEEL, "#9a3f62"], "wind-flowers-edp": ["#fbe3e6", STEEL, "#a2566c", "#f5c4cb"],
+  "creed-love-in-white-edp": { sure: true, draw: () => creedWoman("#f3f0e2", IVORY, "#a9a89c", undefined, "#c4c6c6") },
+  "creed-wind-flowers-edp": { sure: true, draw: () => creedCrystal("#f5bfae", "#fff1ea") },
+  "creed-carmina-edp": { sure: false, note: "Drawn as its sibling Wind Flowers; the crimson is from memory.", draw: () => creedCrystal("#b8234a", "#ffd9d0") },
+  ...family("creed", false, "The older women's bottle is right; the colors and cap are from memory.", creedWoman, {
+    "fleurissimo-edp": ["#fbfaf4", BLACK, "#6d768c", "#f3ecc8"], "love-in-black-edp": ["#1c181d", BLACK, "#d5d2dc", undefined, "#2b2830"], "spring-flower-edp": ["#f3b3c6", paint("#f0a3ba"), "#9a3f62"],
   }),
   ...family("diptyque", false, "The oval bottle is right; the picture follows the scent's name and story, not a confirmed label.", diptyque, {
     "eau-capitale-edp": ["#f4d9c8", SCENES.city], "eau-des-sens-edt": ["#f3ecc6", SCENES.orange], "eau-duelle-edp": ["#e3b878", SCENES.halves], "eau-duelle-edt": ["#f1e2b8", SCENES.halves], "eau-rose-edt": ["#f6dcd8", SCENES.roses],
@@ -310,27 +304,38 @@ export const nicheC: Drawings = {
   }),
   "initio-musk-therapy-extrait": { sure: false, note: "A white bottle is reported; the emblem metal is a guess.", draw: () => initio(PAPER, GOLD) },
   "initio-oud-for-happiness-edp": { sure: false, note: "Drawn as its sibling Oud for Greatness.", draw: () => like(nicheA["initio-oud-for-greatness-edp"]) },
+  ...family("jo-malone-london", true, "Seen in the shop: the house bottle and this pale juice.", joMalone, {
+    "lime-basil-and-mandarin-edc": ["#f1efae", [27, 24]], "orange-blossom-edc": ["#efeada", [18, 23]], "red-roses-edc": ["#f3f3ef", [13, 18]], "nectarine-blossom-and-honey-edc": ["#f5eedd", [30, 26]],
+    "wild-bluebell-edc": ["#f0f0e2", [15, 24]], "english-oak-and-hazelnut-edc": ["#efeba6", [28, 25]],
+  }),
   ...family("jo-malone-london", false, JUICE, joMalone, {
-    "blackberry-and-bay-edc": ["#ecd9dc", [31, 15]], "earl-grey-and-cucumber-edc": ["#f0e8c0", [25, 26]], "english-oak-and-hazelnut-edc": ["#ecd9a4", [28, 25]], "grapefruit-edc": ["#f3e6b0", [27]], "honeysuckle-and-davana-edc": ["#f2e4b4", [30, 21]],
-    "lime-basil-and-mandarin-edc": ["#eaeab0", [27, 24]], "mimosa-and-cardamom-edc": ["#f3e3a4", [23, 27]], "nectarine-blossom-and-honey-edc": ["#f6d9ae", [30, 26]], "orange-blossom-edc": ["#f4e6c0", [18, 23]],
-    "peony-and-blush-suede-edc": ["#f6d6d6", [21, 28]], "pomegranate-noir-edc": ["#f0c8b0", [31, 13]], "red-roses-edc": ["#f7e0d4", [13, 18]], "wild-bluebell-edc": ["#e3e8f0", [15, 24]],
+    "blackberry-and-bay-edc": ["#ecd9dc", [31, 15]], "earl-grey-and-cucumber-edc": ["#f0e8c0", [25, 26]], "grapefruit-edc": ["#f3e6b0", [27]], "honeysuckle-and-davana-edc": ["#f2e4b4", [30, 21]],
+    "mimosa-and-cardamom-edc": ["#f3e3a4", [23, 27]], 
+    "peony-and-blush-suede-edc": ["#f6d6d6", [21, 28]], "pomegranate-noir-edc": ["#f0c8b0", [31, 13]],
   }),
-  ...family("jo-malone-london", true, "The Cologne Intense line comes in dark glass.", (...words: number[]) => dark(words), {
-    "bronze-wood-and-leather-edc": [31, 21], "cypress-and-grapevine-edc": [24, 27], "dark-amber-and-ginger-lily-edc": [29, 28], "myrrh-and-tonka-edc": [17, 18], "oud-and-bergamot-edc": [13, 27],
-    "scarlet-poppy-edc": [21, 17], "tuberose-angelica-edc": [26, 23], "velvet-rose-and-oud-edc": [29, 12],
+  ...family("jo-malone-london", true, "The Cologne Intense line comes in black glass with a grey label.", (...words: number[]) => intense(words), {
+    "bronze-wood-and-leather-edc": [31, 21], "oud-and-bergamot-edc": [13, 27],
   }),
-  ...family("juliette-has-a-gun", false, "The metallic cap is confirmed; the bottle color is from memory.", juliette, {
-    "lady-vengeance-edp": ["#1f1a22", "#d9d5e0"], "vengeance-extreme-edp": ["#3b1430", "#e8b8c8"], "miss-charming-edp": ["#f2a7bd", "#8a2048"], "vanilla-vibes-edp": ["#f3e2c2", "#9a6a34"], "sunny-side-up-edp": ["#f6c64a", "#8a4a12"], "musc-invisible-edp": ["#f7ecec", "#a4848e"],
+  ...family("jo-malone-london", false, "Drawn as the other Cologne Intense bottles; this one was not seen.", (...words: number[]) => intense(words), {
+    "cypress-and-grapevine-edc": [24, 27], "dark-amber-and-ginger-lily-edc": [29, 28], "myrrh-and-tonka-edc": [17, 18], "scarlet-poppy-edc": [21, 17],
   }),
+  "jo-malone-london-velvet-rose-and-oud-edc": { sure: true, note: "The newer bottle: deep plum glass printed straight on, with no label.", draw: () => joMalone("", [29, 12], { glass: "#35202f" }) },
+  "jo-malone-london-tuberose-angelica-edc": { sure: false, note: "Drawn in the black glass of its line, but one shop shows it in clear glass.", draw: () => intense([26, 23]) },
+  ...family("juliette-has-a-gun", false, "The house bottle is right; its color is from memory.", gun, {
+    "lady-vengeance-edp": ["#1f1a22", "#d9d5e0"], "vengeance-extreme-edp": ["#3b1430", "#e8b8c8"], "vanilla-vibes-edp": ["#f3e2c2", "#9a6a34"], "sunny-side-up-edp": ["#f6c64a", "#8a4a12"], "musc-invisible-edp": ["#f7ecec", "#a4848e"],
+  }),
+  "juliette-has-a-gun-miss-charming-edp": { sure: true, note: "White with a faint grey pattern and red letters.",
+    draw: () => juliette({ glass: "#f1f0ee", ink: "#55565c", name: "#d8483c", cap: paint("#cfd5dc"), extra: scatter((x, y, i) => line(`M${x * 0.8} ${y - 20}q6 -10 12 0t10 4`, i % 2 ? "#d2d2d4" : "#dcdcdd", 2)) }) },
   "juliette-has-a-gun-magnolia-bliss-edp": { sure: false, note: "Sunset shades and a metallic cap are confirmed; the order of the shades is a guess.",
-    draw: () => juliette("#f6a88c", "#7a2a4a", ["#f8c08a", "#f7a98c", "#f092a2", "#d489b8"].map((shade, i) => rect(-62, -158 + i * 40, 124, 41, shade)).join("")) },
-  "juliette-has-a-gun-pear-inc-edp": { sure: false, note: "Golden tones and a metallic cap are confirmed; the exact shade is a guess.", draw: () => juliette("#ecc765", "#6b4a12") },
-  ...family("kilian", false, "Black lacquer, shield engraving and gold plate are known; the cap is from memory.", kilian, {
-    "a-taste-of-heaven-edp": ["#1d191f"], "back-to-black-edp": ["#1d191f"], "black-phantom-edp": ["#1d191f"], "dark-lord-edp": ["#1d191f"], "intoxicated-edp": ["#1d191f"], "straight-to-heaven-edp": ["#1d191f"],
+    draw: () => gun("#f6a88c", "#7a2a4a", ["#f8c08a", "#f7a98c", "#f092a2", "#d489b8"].map((shade, i) => rect(-62, -188 + i * 47, 124, 48, shade)).join("")) },
+  "juliette-has-a-gun-pear-inc-edp": { sure: false, note: "Golden tones and a metallic cap are confirmed; the exact shade is a guess.", draw: () => gun("#ecc765", "#6b4a12") },
+  "kilian-good-girl-gone-bad-edp": { sure: true, draw: () => kilian("#efece6") },
+  ...family("kilian", false, "The house block is right; the black lacquer and black cap are from memory.", () => kilian("#1d191f", BLACK), {
+    "a-taste-of-heaven-edp": [], "back-to-black-edp": [], "black-phantom-edp": [], "dark-lord-edp": [], "intoxicated-edp": [], "straight-to-heaven-edp": [],
   }),
-  "kilian-moonlight-in-heaven-edp": { sure: false, note: "The house block is right; the blue-green lacquer is from memory.", draw: () => kilian("#3f8f9c") },
-  ...family("kilian", false, "White lacquer version of the house block; whether the cap is white or gold is not confirmed.", () => like(WHITE_KILIAN), { "good-girl-gone-bad-edp": [], "rolling-in-love-edp": [], "voulez-vous-coucher-avec-moi-edp": [] }),
+  "kilian-moonlight-in-heaven-edp": { sure: false, note: "The house block is right; the blue-green lacquer is from memory.", draw: () => kilian("#2f7480") },
+  ...family("kilian", false, "Drawn as the white house bottle seen on Good Girl Gone Bad.", () => kilian("#efece6"), { "rolling-in-love-edp": [], "voulez-vous-coucher-avec-moi-edp": [] }),
   ...family("kilian", false, "Drawn as the cut tumbler of its sibling Angels' Share; the juice color is from memory.", tumbler, {
-    "old-fashioned-edp": ["#d98a3a", 1], "apple-brandy-on-the-rocks-edp": ["#dfa04a", 0.75], "roses-on-ice-edp": ["#f3d3c8", 0.22],
+    "old-fashioned-edp": ["#d98a3a"], "apple-brandy-on-the-rocks-edp": ["#e6b458"], "roses-on-ice-edp": ["#f3d3c8"],
   }),
 };

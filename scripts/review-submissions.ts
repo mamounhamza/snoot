@@ -8,7 +8,11 @@ import { and, eq } from "drizzle-orm";
 import { closeDb, getDb } from "@/db/client";
 import { fragrance } from "@/db/schema";
 
-const [action = "list", slug] = process.argv.slice(2);
+if (process.argv.includes("--live") && !process.env.DATABASE_URL) {
+  console.error("Put DATABASE_URL=<the address from your database host> in a file named .env.live, then run this again.");
+  process.exit(1);
+}
+const [action = "list", slug] = process.argv.slice(2).filter((word) => word !== "--live");
 const db = getDb();
 const waiting = eq(fragrance.status, "pending");
 

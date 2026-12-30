@@ -18,9 +18,8 @@ const MOODS: Record<string, readonly Note[]> = {
   cigar: ["tobacco", "smoke"], cigarette: ["tobacco", "smoke"], bakhoor: ["oud", "incense", "amber"], bukhoor: ["oud", "incense", "amber"],
   icy: ["mint", "ozone"], tanning: ["coconut", "salt"], sunscreen: ["coconut", "salt"], "baby powder": ["powdery notes", "musk", "heliotrope"],
   "old books": ["leather", "tobacco", "cedar"], barbershop: ["lavender", "geranium", "oakmoss"],
-  fresh: ["bergamot", "lemon", "sea notes"], clean: ["musk", "aldehydes", "lavender"], soapy: ["aldehydes", "neroli", "musk"], laundry: ["musk", "aldehydes"], skin: ["musk", "ambroxan"],
+  fresh: ["bergamot", "lemon", "sea notes"], clean: ["musk", "aldehydes", "lavender"], soapy: ["aldehydes", "neroli", "musk"], laundry: ["musk", "aldehydes"], "fresh laundry": ["musk", "aldehydes"], linen: ["musk", "aldehydes"], "fresh linen": ["musk", "aldehydes"], skin: ["musk", "ambroxan"],
   beach: ["sea notes", "salt", "coconut"], beachy: ["sea notes", "salt", "coconut"], ocean: ["sea notes", "salt"], sea: ["sea notes", "salt"], aquatic: ["sea notes", "water notes"], marine: ["sea notes", "salt"],
-  rain: ["water notes", "ozone", "moss"], rainy: ["water notes", "ozone", "moss"],
   citrus: ["bergamot", "lemon", "grapefruit"], citrusy: ["bergamot", "lemon", "grapefruit"],
   woody: ["sandalwood", "cedar", "vetiver"], woodsy: ["sandalwood", "cedar", "vetiver"], wood: ["sandalwood", "cedar"], woods: ["sandalwood", "cedar"],
   forest: ["pine", "fir", "oakmoss"], earthy: ["patchouli", "vetiver", "oakmoss"], christmas: ["fir", "cinnamon", "orange"],
@@ -89,11 +88,15 @@ const NEGATIONS = new Set(["no", "not", "without", "hate", "hates", "avoid", "ex
 /** These end a "no ..." phrase, so "no rose but vanilla" keeps the vanilla. */
 const TURNS = new Set(["but", "with", "love", "loves", "like", "want", "for", "under", "just", "yes", "lots", "more", "plus", "prefer", "instead", "give"]);
 
-interface Meaning { notes: readonly Note[]; named: boolean; refused: readonly Note[]; feeling?: boolean }
+/** Weather sets a scene more often than it asks for a smell, so it only counts when nothing else was understood. */
+const WEATHER: Record<string, readonly Note[]> = { rain: ["water notes", "ozone", "moss"], rainy: ["water notes", "ozone", "moss"] };
+
+interface Meaning { notes: readonly Note[]; named: boolean; refused: readonly Note[]; feeling?: boolean; weather?: boolean }
 const plainWords = (phrase: string) => phrase.replace(/-/g, " ");
 const MEANINGS = new Map<string, Meaning>([
   // First, so a word that is also a mood or a note keeps the clearer meaning.
   ...FEELINGS.flatMap(([words, notes]) => words.split(", ").map((phrase): [string, Meaning] => [phrase, { notes, named: false, refused: [], feeling: true }])),
+  ...Object.entries(WEATHER).map(([phrase, notes]): [string, Meaning] => [phrase, { notes, named: false, refused: notes, weather: true }]),
   ...Object.entries(MOODS).map(([phrase, notes]): [string, Meaning] => [phrase, { notes, named: false, refused: REFUSED_WHOLE[phrase] ?? notes }]),
   ...Object.entries(ALIASES).map(([phrase, notes]): [string, Meaning] => [phrase, { notes, named: true, refused: notes }]),
   ...NOTES.map((note): [string, Meaning] => [plainWords(note), { notes: [note], named: true, refused: [note] }]),
@@ -136,8 +139,9 @@ const NUMBER_WORDS: [RegExp, string][] = [[/\btwo hundred\b/g, "200"], [/\b(?:a 
 
 /** Finds a price limit and cuts it out of the text, so "no more than" isn't read as a refusal. */
 function takePrice(text: string): { maxPrice: number | null; rest: string } {
-  const plain = NUMBER_WORDS.reduce((all, [word, digits]) => all.replace(word, digits), text.replace(/(\d),(\d{3})/g, "$1$2"));
+  const plain = NUMBER_WORDS.reduce((all, [word, digits]) => all.replace(word, digits), text.replace(/[£€]/g, "$").replace(/(\d),(\d{3})/g, "$1$2"));
   const patterns = [
+    /\bbudget (?:(?:is|of|around|about|under)\s*)*\$?\s*(\d{1,4})\b/,
     /\$\s*\d+\s*(?:-|to|and)\s*\$?\s*(\d{1,4})\b/,
     /\b\d+\s*(?:-|to)\s*(\d{1,4})\s*(?:dollars|bucks|usd)/,
     /(?:(?:no|not|nothing|never)\s+(?:over|above|more than)|under|below|less than|cheaper than|max|up to|within|<)\s*\$?\s*(\d{1,4})\b(?!\s*(?:ml|%|years))(?:\s*(?:dollars|bucks|usd))?/,
@@ -157,16 +161,21 @@ const plainText = (text: string) => text.toLowerCase().normalize("NFD").replace(
 export function readWish(text: string): Wish {
   const { maxPrice, rest } = takePrice(plainText(text));
   const words = rest
+    // "I don't want to smell like a grandma": here "like" doesn't end the refusal.
+    .replace(/\bsmell(?:s|ing)? like\b/g, " ")
     // Ways of saying no that contain a word like "want" or "but", which would otherwise end the refusal.
     .replace(/\b(?:dont|do not|doesnt|cant|cannot|wont|didnt|never|not)\s+(?:really\s+)?(?:want|like|love|stand|do|need|wear|enjoy)\b/g, " no ")
     .replace(/\b(?:anything but|not a fan of|allergic to|sick of|tired of|isnt)\b/g, " no ")
     .replace(/\bnothing but\b/g, " just ")
+    // "No musk, something fresh" starts a new wish after the comma.
+    .replace(/,\s*(?:and |but )?(?=something|maybe|ideally)/g, " . ")
     .replace(/\b([a-z]+)[- ]free\b/g, " no $1 . ")
     .replace(/[-/]/g, " ").replace(/[.;!?]/g, " . ").replace(/[^a-z. ]+/g, " ").split(/\s+/).filter(Boolean);
 
   const love = new Map<Note, boolean>();
   const avoid = new Map<Note, boolean>();
   const feelings = new Set<Note>();
+  const weather = new Set<Note>();
   let season: Season | null = null;
   let segment: Segment | null = null;
   let negative = false;
@@ -186,7 +195,8 @@ export function readWish(text: string): Wish {
       const meaning = meaningOf(phrase) ?? (length === 1 && !SEASON_WORDS.has(phrase) ? withoutTypo(phrase) : undefined);
       if (meaning) {
         const list = negative ? avoid : love;
-        if (meaning.feeling && !negative) for (const note of meaning.notes) feelings.add(note);
+        if (meaning.weather && !negative) for (const note of meaning.notes) weather.add(note);
+        else if (meaning.feeling && !negative) for (const note of meaning.notes) feelings.add(note);
         else for (const note of negative ? meaning.refused : meaning.notes) list.set(note, meaning.named || (list.get(note) ?? false));
         used = length;
         justRefused = false;
@@ -200,6 +210,8 @@ export function readWish(text: string): Wish {
   }
 
   if (![...love.values()].includes(true)) for (const note of feelings) if (!love.has(note)) love.set(note, false);
+
+  if (love.size === 0) for (const note of weather) love.set(note, false);
 
   // Refusals win, except that a note you named beats a mood you refused: "vanilla, but not too sweet" keeps vanilla.
   const wins = (note: Note) => !avoid.has(note) || (love.get(note) === true && avoid.get(note) === false);
@@ -229,11 +241,16 @@ export function applyText(now: Wish, before: Wish, after: Wish): Wish {
 
 const tidy = (value: string) => plainText(value).replace(/[^a-z0-9]+/g, " ").trim();
 interface Named { name: string; brand?: string }
-/** People drop the number: "Baccarat Rouge", "Santal". */
-const shortName = (name: string) => tidy(name).replace(/ \d+$/, "");
+/** People drop the number: "Baccarat Rouge", "Santal". Not from "No. 5", where the number is the name. */
+function shortName(name: string): string {
+  const short = tidy(name).replace(/ \d+$/, "");
+  return short.length > 2 ? short : tidy(name);
+}
+/** What was said, with nicknames spelled out and "number 5" as "no 5". */
+const spoken = (text: string) => ` ${spellOut(plainText(text)).replace(/\b(?:number|no|n) ?(\d+)\b/g, "no $1")} `;
 /** Perfumes named with words people say all the time. "A gift for her" is not about For Her. */
-const EVERYDAY = new Set(("her, for her, him, for him, the one, my way, another, first, black, happy, material, desire, perfect, beautiful, signature, cologne, chance, knowing, golden, silver, " +
-  "search, lovely, essential, anyway, curious, purpose, fantasy, escape, velvet, irresistible, guilty, fragile, legend, fierce, cloud, moonlight, blossom, fever, flash, opera, tuxedo, camel, miracle, " +
+const EVERYDAY = new Set(("her, for her, him, for him, the one, my way, another, first, black, happy, material, desire, perfect, beautiful, signature, cologne, eau de cologne, chance, knowing, golden, silver, " +
+  "search, lovely, essential, anyway, curious, purpose, fantasy, escape, velvet, irresistible, guilty, fragile, legend, fierce, paris, new york, cloud, moonlight, blossom, fever, flash, opera, tuxedo, camel, miracle, " +
   "imagination, intoxicated, pardon, boundless, guidance, twist, artisan, tease, devotion, superstitious, renaissance, bamboo, rogue, explorer, eternity, molecule").split(", "));
 const POINTS_AT = "(?:like|similar to|(?:dupes?|clones?|copy|copies|versions?) (?:of|for)|alternatives? (?:to|for)|instead of|close to)(?: the| my)?";
 /** "Cologne" and "her" only count as a perfume when the sentence is clearly about one: "like Happy", or just "Happy". */
@@ -241,13 +258,13 @@ function meansPerfume(said: string, name: string): boolean {
   if (!EVERYDAY.has(name)) return true;
   if (said.trim() === name) return true;
   // "Smells like cologne" is about the kind of thing.
-  return name !== "cologne" && new RegExp(` ${POINTS_AT} ${name} `).test(said);
+  return !name.endsWith("cologne") && new RegExp(` ${POINTS_AT} ${name} `).test(said);
 }
 const COPY_WORDS = / (?:dupes?|clones?|alternatives?|versions?|similar|instead) /;
 
 /** Finds a scent mentioned by name, as in "something like Baccarat Rouge". The longest name wins. */
 export function namedScent<T extends Named>(text: string, scents: readonly T[]): T | null {
-  const said = ` ${spellOut(plainText(text))} `;
+  const said = spoken(text);
   const copy = COPY_WORDS.test(said);
   let best: T | null = null;
   let length = 4; // Shorter names, like "Y", turn up by accident.
@@ -258,7 +275,9 @@ export function namedScent<T extends Named>(text: string, scents: readonly T[]):
       if (brand.length + name.length > length) { best = scent; length = brand.length + name.length; }
       continue;
     }
-    if (name.length <= length) continue;
+    // "9PM" and "No. 5" are short but clear, as long as the sentence is about them.
+    const code = !best && name.length <= 4 && /\d/.test(name) && (said.trim() === name || new RegExp(` ${POINTS_AT} ${name} `).test(said));
+    if (name.length <= length && !code) continue;
     const numbered = full !== name && said.includes(` ${full} `);
     // A name made only of note words, like "Vanilla", is a wish for the note, unless they ask for a dupe of "Oud Wood".
     if (!numbered && !(copy && name.includes(" ")) && name.split(" ").every((word) => meaningOf(word))) continue;
@@ -274,9 +293,16 @@ export function withoutName(text: string, { name, brand = "" }: Named): string {
   return plainText(text).replace(new RegExp(`\\b(?:${loosely(tidy(brand))}[^a-z0-9]+)?${loosely(shortName(name))}(?:[^a-z0-9]+\\d+)?\\b`, "g"), " , ");
 }
 
-/** True for "like Aventus" and "a dupe of Aventus", false for "coffee in Paris". */
+/** True for "like Aventus", "a dupe of Aventus" and "Aventus but smokier", false for "coffee in Paris". */
 export function comparesTo(text: string, { name, brand = "" }: Named): boolean {
-  return new RegExp(` (?:like|to|of|for|than) (?:the |my |a )?(?:${tidy(brand)} )?${shortName(name)} `).test(` ${spellOut(plainText(text))} `);
+  const scent = `(?:${tidy(brand)} )?${shortName(name)}`;
+  return new RegExp(` (?:like|to|of|for|than) (?:the |my |a )?${scent} |^ ${scent} (?:but|only|just) `).test(spoken(text));
+}
+
+/** True for "I hate Sauvage" and "nothing like Sauvage", which are not wishes for something close to it. */
+export function refusesScent(text: string, { name, brand = "" }: Named): boolean {
+  return new RegExp(` (?:hate|hates|dislike|avoid|no|not|nothing|never|(?:dont|do not|didnt|cant stand|sick of|tired of)(?: really)?(?: want| like| love| enjoy)?)` +
+    `(?: (?:a|an|the|my|any|anything|something|smell|smells|smelling|to|like|another|wearing))* (?:${tidy(brand)} )?${shortName(name)} `).test(spoken(text.replace(/[.,;!?]+/g, " xstop ")));
 }
 
 /** How people shorten a house. */

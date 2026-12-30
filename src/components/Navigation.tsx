@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { app } from "@/config/app";
-import { AccountIcon, AddIcon, FindIcon, ShelfIcon, VersusIcon, SnootMark, WearIcon } from "./icons";
+import { AccountIcon, AddIcon, FindIcon, FriendsIcon, ShelfIcon, VersusIcon, SnootMark, WearIcon } from "./icons";
 
 const LINKS = [
-  { href: "/collection", text: "Collection", Icon: ShelfIcon, also: ["/rank", "/share", "/taste"] },
+  { href: "/collection", text: "Collection", Icon: ShelfIcon, also: ["/rank", "/share", "/taste", "/wishlist", "/lists"] },
   { href: "/find", text: "Discover", Icon: FindIcon, also: ["/dupes", "/ask", "/fragrances", "/houses"] },
   { href: "/add", text: "Add", Icon: AddIcon, also: ["/submit"] },
-  { href: "/matchups", text: "Matchups", Icon: VersusIcon, also: [] },
+  { href: "/friends", text: "Friends", Icon: FriendsIcon, also: ["/u"] },
   { href: "/wear", text: "Wear", Icon: WearIcon, also: [] },
 ];
+/** Five tabs fit on a phone. There, matchups are one of the ways to discover. */
+const MATCHUPS = { href: "/matchups", text: "Matchups", Icon: VersusIcon, also: [] };
 
 export function Navigation({ signedIn }: { signedIn: boolean }) {
   const path = usePathname();
@@ -29,7 +31,7 @@ export function Navigation({ signedIn }: { signedIn: boolean }) {
           {signedIn ? (
             <>
               <div className="hidden gap-1 md:flex">
-                {LINKS.map((link) => <Link key={link.href} href={link.href} aria-current={current(link)} className={plain}>{link.text}</Link>)}
+                {[...LINKS, MATCHUPS].map((link) => <Link key={link.href} href={link.href} aria-current={current(link)} className={plain}>{link.text}</Link>)}
               </div>
               <Link href="/settings" aria-label="Account" aria-current={isIn("/settings") ? "page" : undefined} className={`${plain} min-w-11 justify-center`}><AccountIcon /></Link>
             </>
@@ -65,9 +67,20 @@ export function Navigation({ signedIn }: { signedIn: boolean }) {
 export function DiscoverTabs() {
   const path = usePathname();
   return (
-    <nav aria-label="Discover" className="mb-6 flex gap-2">
-      {[["/find", "Notes"], ["/dupes", "Dupes"], ["/ask", "Ask Nez"], ["/fragrances", "All"]].map(([href, text]) => (
-        <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="tag whitespace-nowrap px-3 min-[360px]:px-4">{text}</Link>
+    <nav aria-label="Discover" className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
+      {[["/find", "Notes"], ["/dupes", "Dupes"], ["/ask", "Ask Nez"], ["/matchups", "Matchups"], ["/fragrances", "All"]].map(([href, text]) => (
+        <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="tag flex-none whitespace-nowrap px-3 min-[360px]:px-4">{text}</Link>
+      ))}
+    </nav>
+  );
+}
+
+export function FriendsTabs() {
+  const path = usePathname();
+  return (
+    <nav aria-label="Friends" className="mb-6 flex gap-2">
+      {[["/friends", "Latest"], ["/friends/board", "Board"], ["/friends/people", "People"]].map(([href, text]) => (
+        <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="tag whitespace-nowrap">{text}</Link>
       ))}
     </nav>
   );

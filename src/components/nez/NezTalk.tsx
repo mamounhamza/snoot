@@ -12,11 +12,11 @@ import { NezFace } from "./NezFace";
 import { STARTERS } from "./starters";
 import { emptyTalk, readTalk, saveTalk, watchTalk } from "./talkStore";
 
-const FOLLOW_UPS = ["Cheaper, please", "Less sweet", "Something stranger"];
+const FOLLOW_UPS = ["Cheaper, please", "Less sweet", "Show me others"];
 
-const BASIC_NOTE: Record<BasicReason, string> = {
+/** "off" says nothing here, because the note at the bottom of the page covers it. */
+const BASIC_NOTE: Record<Exclude<BasicReason, "off">, string> = {
   guest: "This was the simple Nez, who only matches notes.",
-  off: "This was the simple Nez, who only matches notes. The AI isn’t switched on for this site.",
   trouble: "The AI didn’t answer, so this one is matched on notes only.",
 };
 
@@ -87,7 +87,7 @@ export function NezTalk({ live, signedIn, say = "" }: { live: boolean; signedIn:
               <div className="mx-auto max-w-6xl px-4 pb-6 pt-10 md:px-8 md:pt-14">
                 <p className="text-soft"><span className="font-semibold text-ink">You:</span> {turn.said}</p>
                 <p className="mt-4 max-w-4xl font-display text-3xl leading-[1.12] md:text-5xl md:leading-[1.08]">{turn.answer.reply}</p>
-                {turn.answer.reason && (
+                {turn.answer.reason && turn.answer.reason !== "off" && (
                   <p className="mt-3 text-soft">
                     {BASIC_NOTE[turn.answer.reason]}{" "}
                     {turn.answer.reason === "guest" && <Link href="/sign-in" className="link">Sign in to talk to the AI</Link>}
@@ -122,7 +122,7 @@ export function NezTalk({ live, signedIn, say = "" }: { live: boolean; signedIn:
         <p className="mt-10 max-w-prose text-sm text-soft">
           {live && signedIn && "Nez is an AI, run by Claude. What you type here is sent to Anthropic, without your name or your shelf, so leave personal details out. "}
           {live && !signedIn && "With an account, Nez is an AI run by Claude. As a guest you get simple note matching, and nothing you type leaves this site. "}
-          Nez goes by listed notes, many of them unchecked, and hasn’t smelled a thing. Prices are rough and were checked in {PRICES_CHECKED}.
+          {live ? "Nez goes by listed notes, many of them unchecked, and hasn’t smelled a thing." : "Nez isn’t an AI. It matches your words to listed notes, and many of those lists are unchecked."} Prices are rough and were checked in {PRICES_CHECKED}.
         </p>
       </div>
     </div>
@@ -144,7 +144,7 @@ function AskBox({ text, setText, onAsk, busy, label, outlined = false }: {
       <div className="flex flex-col gap-4 md:flex-row md:items-end">
         <textarea id={id} value={text} onChange={(event) => setText(event.target.value)} onKeyDown={onKeyDown} rows={1} maxLength={MAX_WORDS} autoComplete="off"
           placeholder="Rainy bookshop, old paper, a bit of whisky" enterKeyHint="send"
-          className="mt-2 block min-h-14 w-full flex-1 resize-none field-sizing-content bg-transparent text-2xl font-semibold leading-snug outline-none placeholder:font-normal placeholder:text-soft md:text-3xl" />
+          className="mt-2 block min-h-18 w-full flex-1 md:min-h-14 resize-none field-sizing-content bg-transparent text-2xl font-semibold leading-snug outline-none placeholder:font-normal placeholder:text-soft md:text-3xl" />
         <button type="submit" className="btn btn-main flex-none" disabled={busy || !text.trim()}>Ask Nez</button>
       </div>
     </form>

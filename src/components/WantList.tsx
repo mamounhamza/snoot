@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useState, type ReactNode } from "react";
 import { fieldRow } from "@/domain/palette";
 import { PRICES_CHECKED } from "@/domain/price";
 import { sortWantList, WANT_SORT_TEXT, WANT_SORTS, type WantRow, type WantSort } from "@/domain/wantList";
@@ -10,13 +10,8 @@ import { fitName } from "./fit";
 import { EmptyShelf } from "./Page";
 
 /** A pause between wanting and buying: the facts about each scent, without a verdict. */
-export function WantList({ rows, sort, onSort, focusHeading }: {
-  rows: WantRow[]; sort: WantSort; onSort: (sort: WantSort) => void;
-  /** True when a tap on this page led here, because the control that had focus is gone. */
-  focusHeading: boolean;
-}) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (focusHeading) heading.current?.focus(); }, [focusHeading]);
+export function WantList({ rows, children }: { rows: WantRow[]; children?: ReactNode }) {
+  const [sort, setSort] = useState<WantSort>("newest");
   const sorted = sortWantList(rows, sort);
   const fields = fieldRow(sorted.map(({ slug }) => slug));
   const inside = "mx-auto w-full max-w-6xl px-4 md:px-8";
@@ -25,24 +20,25 @@ export function WantList({ rows, sort, onSort, focusHeading }: {
     <div className="pb-20 pt-6 md:pt-10">
       <header className={`${inside} pb-6 md:pb-10`}>
         <Link href="/collection" className="link">Whole collection</Link>
-        <h1 ref={heading} tabIndex={-1} className="mt-2 text-6xl outline-none md:text-8xl">Your want list</h1>
+        <h1 className="mt-2 text-6xl md:text-8xl">Your wishlist</h1>
         {rows.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
             <p className="text-lg">{rows.length === 1 ? "One scent" : `${rows.length} scents`} to smell before you buy.</p>
             {rows.length > 1 && (
               <div role="group" aria-label="Sort" className="flex gap-2">
                 {WANT_SORTS.map((option) => (
-                  <button key={option} type="button" className="tag" aria-pressed={sort === option} onClick={() => onSort(option)}>{WANT_SORT_TEXT[option]}</button>
+                  <button key={option} type="button" className="tag" aria-pressed={sort === option} onClick={() => setSort(option)}>{WANT_SORT_TEXT[option]}</button>
                 ))}
               </div>
             )}
           </div>
         )}
+        {children}
       </header>
       {rows.length === 0 ? (
         <div className={inside}>
           <EmptyShelf title="Nothing on it yet">
-            <p>Tap “Want to try” on anything that sounds good, and it waits here.</p>
+            <p>Tap “Add to wishlist” on anything that sounds good, and it waits here.</p>
             <Link href="/find" className="btn btn-main">Find something</Link>
           </EmptyShelf>
         </div>

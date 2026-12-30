@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { importGuestAction } from "@/app/actions";
@@ -28,5 +29,11 @@ export function GuestImport({ children }: { children: React.ReactNode }) {
 
   if (error) return <div className="grid gap-8"><ErrorNote>{error}</ErrorNote>{children}</div>;
   if (progress === null || ready) return <p role="status" className="waiting py-24 text-center font-display text-4xl">Setting up your shelf</p>;
-  return children;
+  if (progress.picks.length === 0) return children;
+  return (
+    <div className="grid gap-8">
+      <p className="rounded-[14px] bg-mist px-5 py-4 text-lg">You’re partway through your first three. <Link href="/try" className="link">Finish ranking them</Link></p>
+      {children}
+    </div>
+  );
 }
