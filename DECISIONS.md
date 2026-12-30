@@ -83,3 +83,7 @@ Choices made while building, with the reason and the tradeoff.
 - **`npm audit` lists 4 moderate warnings, all one old esbuild inside drizzle-kit.** The problem is in esbuild's own development server, which we never start. The offered fix goes back to a much older drizzle-kit, so we wait for a normal update.
 - **Layering advice follows rules, not opinions.** It pairs scents that differ, names a shared note as the link, starts with the heavier one, and never stacks two loud ones. It only knows the listed notes, so the page tells people to try one spray of each first.
 - **A bottle's picture has a version in its address.** Browsers keep pictures for a day, so without it a redrawn bottle would go on showing the old one.
+- **A password reset signs everyone out and never says whether an account exists.** The link works once, for an hour. Each person gets at most six messages an hour, whoever asks for them.
+- **Emails never contain the person's name.** Anyone can sign up with a stranger's address and an advert as the name, and the site would deliver it.
+- **Confirming an email isn't required to use the site.** It would stop people at the first step. A confirmed address changes only after both the old and the new inbox agree.
+- **Email goes through plain SMTP**, so any provider works. On a computer without one, messages are saved in `data/mail`.

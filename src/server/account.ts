@@ -1,6 +1,6 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, desc, eq, gt, lt, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { collectionItem, follow, fragrance, goodNose, matchupVote, passedScent, profile, scentList, scentListItem, session, user, wear } from "@/db/schema";
+import { collectionItem, follow, fragrance, goodNose, matchupVote, passedScent, profile, scentList, rateLimit, scentListItem, session, user, verification, wear } from "@/db/schema";
 import { LABEL_TEXT } from "@/domain/labels";
 import { formatScore } from "@/domain/ranking";
 import { toCsv } from "@/domain/csv";
@@ -84,4 +84,25 @@ export async function exportCsv(db: Db, userId: string): Promise<string> {
  */
 export async function deleteUnapprovedSubmissions(db: Db, userId: string) {
   await db.delete(fragrance).where(and(eq(fragrance.submittedBy, userId), ne(fragrance.status, "approved")));
+}
+
+/** Runs at every sign-in. Old sign-ins, links and counts hold internet addresses, so they shouldn't stay forever. */
+export async function sweepExpired(db: Db, now = new Date()) {
+  await db.delete(session).where(lt(session.expiresAt, now));
+  await db.delete(verification).where(lt(verification.expiresAt, now));
+  await db.delete(rateLimit).where(lt(rateLimit.lastRequest, now.getTime() - 24 * 60 * 60 * 1000));
+}
+
+/** Where someone is signed in, newest first. Never includes the tokens. */
+export async function listDevices(db: Db, userId: string, currentId: string) {
+  const rows = await db.select({ id: session.id, userAgent: session.userAgent, since: session.createdAt }).from(session)
+    .where(and(eq(session.userId, userId), gt(session.expiresAt, new Date()))).orderBy(desc(session.createdAt));
+  return rows.map(({ id, userAgent, since }) => ({ name: deviceName(userAgent), since, here: id === currentId }));
+}
+
+export function deviceName(userAgent: string | null): string {
+  const first = (names: [RegExp, string][]) => names.find(([pattern]) => pattern.test(userAgent ?? ""))?.[1];
+  const browser = first([[/Edg/, "Edge"], [/OPR/, "Opera"], [/Firefox|FxiOS/, "Firefox"], [/Chrome|CriOS/, "Chrome"], [/Safari/, "Safari"]]);
+  const system = first([[/iPhone/, "iPhone"], [/iPad/, "iPad"], [/Android/, "Android"], [/Windows/, "Windows"], [/Mac OS/, "Mac"], [/Linux/, "Linux"]]);
+  return [browser, system].filter(Boolean).join(" on ") || "Unknown device";
 }

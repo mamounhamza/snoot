@@ -29,6 +29,9 @@ export default defineConfig({
       DATABASE_URL: process.env.E2E_DATABASE_URL ?? "",
       APP_URL: `http://localhost:${PORT}`,
       BETTER_AUTH_SECRET: "only-for-browser-tests-0123456789abcdef",
+      // Messages are saved as files, and never sent, even when .env has real email settings.
+      SMTP_URL: "",
+      MAIL_FOLDER: "data/e2e-mail",
       // Browser tests must never spend money, even when .env has a key.
       ANTHROPIC_API_KEY: "",
       ANTHROPIC_PROFILE: "",

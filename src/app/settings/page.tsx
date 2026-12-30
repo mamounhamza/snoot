@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChangeName, ChangePassword, DeleteAccount, SignOut } from "@/components/AccountControls";
+import { ChangeEmail, ChangeName, ChangePassword, DeleteAccount, SignOut, SignOutOthers } from "@/components/AccountControls";
 import { Page } from "@/components/Page";
 import { ProfileLink } from "@/components/ProfileLink";
 import { app } from "@/config/app";
 import { getDb } from "@/db/client";
 import { slugify } from "@/domain/matchup";
+import { listDevices } from "@/server/account";
+import { mailMode } from "@/server/mail";
 import { readOwnProfile } from "@/server/profiles";
-import { requireUser } from "@/server/session";
+import { currentSessionId, requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Account" };
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  const profile = await readOwnProfile(getDb(), user.id);
+  const [profile, devices] = await Promise.all([
+    readOwnProfile(getDb(), user.id),
+    currentSessionId().then((id) => listDevices(getDb(), user.id, id)),
+  ]);
   return (
     <Page title={user.name} intro={user.email} action={<SignOut />}>
       <nav aria-label="More" className="flex flex-wrap gap-x-6">
@@ -29,6 +34,22 @@ export default async function SettingsPage() {
           <ChangeName key={user.name} name={user.name} />
           <ChangePassword email={user.email} />
         </div>
+      </Section>
+      {mailMode() !== "off" && (
+        <Section id="email" title="Email">
+          <ChangeEmail key={user.email} email={user.email} confirmed={user.emailVerified} />
+        </Section>
+      )}
+      <Section id="devices" title="Signed in on">
+        <ul className="mb-5 grid gap-3">
+          {devices.map((device, index) => (
+            <li key={index} className="flex flex-wrap justify-between gap-x-6">
+              <span className="font-semibold">{device.name}{device.here && " (this one)"}</span>
+              <span className="text-soft">since {device.since.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}</span>
+            </li>
+          ))}
+        </ul>
+        {devices.length > 1 && <SignOutOthers />}
       </Section>
       <Section id="export" title="Your data">
         <p className="mb-4 text-soft">JSON has everything. CSV has your collection, ready for a spreadsheet.</p>

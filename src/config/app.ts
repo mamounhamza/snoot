@@ -19,7 +19,9 @@ export const app = {
   url: siteUrl(),
 } as const;
 
-/** The only way to reach us so far. */
+/** Where people can write to. Without it, the pages point to GitHub. */
+export const CONTACT_EMAIL = process.env.CONTACT_EMAIL ?? "";
+
 export const ISSUES_URL = "https://github.com/mamounhamza/snoot/issues";
 
 /** Below this many eligible votes a matchup shows no result and stays out of search engines. */

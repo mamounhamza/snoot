@@ -17,6 +17,8 @@ export const LIMITS = {
   social: { max: 200, windowMs: 60 * 60 * 1000 },
   pass: { max: 30, windowMs: 60 * 60 * 1000 },
   list: { max: 300, windowMs: 60 * 60 * 1000 },
+  // Password resets and confirmations to one person, so nobody can flood an inbox.
+  email: { max: 6, windowMs: 60 * 60 * 1000 },
   // Each question to Claude costs the owner money.
   nez: { max: 20, windowMs: 60 * 60 * 1000 },
 } as const;

@@ -11,6 +11,8 @@ const artVersion = createHash("sha256")
   .digest("hex").slice(0, 8);
 
 const securityHeaders = [
+  // Browsers ignore this on http, so it does nothing on your own computer.
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
@@ -21,7 +23,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   env: { ART_VERSION: artVersion },
   // PGlite loads its own WebAssembly files, which bundling would break.
-  serverExternalPackages: ["@electric-sql/pglite"],
+  serverExternalPackages: ["@electric-sql/pglite", "nodemailer"],
   poweredByHeader: false,
   agentRules: false,
   experimental: { agentUpgrade: false },

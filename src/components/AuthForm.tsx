@@ -49,12 +49,12 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
         <span className="font-semibold">Password</span>
         <input name="password" type="password" required minLength={isNew ? 10 : undefined} maxLength={128}
           autoComplete={isNew ? "new-password" : "current-password"} className="field" />
-        {isNew && <span className="text-sm text-soft">At least 10 characters. Save it somewhere safe, because it can’t be reset yet.</span>}
-        {!isNew && <span className="text-sm text-soft">Forgot it? Passwords can’t be reset yet, so you’d need a new account.</span>}
-      </label>
+        {isNew && <span className="text-sm text-soft">At least 10 characters.</span>}
+        </label>
+      {!isNew && <p className="-mt-2"><Link href="/forgot-password" className="link">Forgot your password?</Link></p>}
       {isNew && (
         <p className="text-sm text-soft">
-          This is a portfolio project, so it could change or go offline. Use a password you don’t use anywhere else. <Link href="/privacy" className="link">What we keep</Link>
+          By making an account you agree to the <Link href="/terms" className="link">terms</Link>. The <Link href="/privacy" className="link">privacy page</Link> says what we keep.
         </p>
       )}
       <button type="submit" disabled={busy} className="btn btn-main mt-2">

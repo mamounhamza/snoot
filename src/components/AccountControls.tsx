@@ -5,6 +5,7 @@ import { useState } from "react";
 import { authClient } from "./authClient";
 import { saveTalk } from "./nez/talkStore";
 import { ErrorNote } from "./Page";
+import { explain, useChange } from "./useChange";
 
 /** Full page loads here on purpose: they clear everything the signed-in pages kept in memory. */
 function leave() {
@@ -26,21 +27,6 @@ export function SignOut() {
       {failed && <ErrorNote>That didn’t work. Try again.</ErrorNote>}
     </div>
   );
-}
-
-interface Problem { status: number; message?: string }
-const explain = ({ status, message }: Problem) => (status === 429 ? "Too many tries. Wait a minute, then try again." : message ?? "That didn’t work. Try again.");
-
-/** Runs one account change and says how it went, right where the button is. */
-function useChange() {
-  const [state, setState] = useState<{ busy: boolean; error: string | null; done: boolean }>({ busy: false, error: null, done: false });
-  async function run(change: () => Promise<{ error: Problem | null }>) {
-    setState({ busy: true, error: null, done: false });
-    const { error } = await change().catch(() => ({ error: { status: 0, message: "No connection. Try again in a moment." } }));
-    setState({ busy: false, error: error && explain(error), done: !error });
-    return !error;
-  }
-  return { ...state, run };
 }
 
 export function ChangeName({ name }: { name: string }) {
@@ -87,6 +73,56 @@ export function ChangePassword({ email }: { email: string }) {
         <p role="status" className="font-semibold text-leaf">{done && "Password changed"}</p>
       </div>
     </form>
+  );
+}
+
+export function ChangeEmail({ email, confirmed }: { email: string; confirmed: boolean }) {
+  const router = useRouter();
+  const change = useChange();
+  const resend = useChange();
+  const [sentTo, setSentTo] = useState("");
+  return (
+    <div className="grid gap-6">
+      {confirmed ? <p className="text-soft"><span className="wrap-anywhere">{email}</span> is confirmed.</p> : (
+        <div className="grid gap-3 rounded-[14px] bg-mist p-5">
+          <p><strong>Your email isn’t confirmed yet.</strong> Open the link we sent to <span className="wrap-anywhere">{email}</span>, so you can always get back in.</p>
+          {resend.error && <ErrorNote>{resend.error}</ErrorNote>}
+          <div className="flex flex-wrap items-center gap-4">
+            <button type="button" disabled={resend.busy} className="btn btn-line" onClick={() => void resend.run(() => authClient.sendVerificationEmail({ email, callbackURL: "/email-confirmed" }))}>Send it again</button>
+            <p role="status" className="font-semibold text-leaf">{resend.done && "On its way. Check spam too."}</p>
+          </div>
+        </div>
+      )}
+      <form className="grid gap-3" onSubmit={async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const newEmail = String(new FormData(form).get("email"));
+        if (!await change.run(() => authClient.changeEmail({ newEmail, callbackURL: "/email-confirmed" }))) return;
+        setSentTo(confirmed ? email : newEmail);
+        form.reset();
+        router.refresh();
+      }}>
+        {change.error && <ErrorNote>{change.error}</ErrorNote>}
+        <label className="grid gap-2"><span className="font-semibold">New email</span><input name="email" type="email" required autoComplete="email" className="field max-w-md" /></label>
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="submit" disabled={change.busy} className="btn btn-line">Change email</button>
+          <p role="status" className="break-words font-semibold text-leaf">{change.done && `Check ${sentTo} for a link`}</p>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export function SignOutOthers() {
+  const router = useRouter();
+  const { busy, error, run } = useChange();
+  return (
+    <div className="grid justify-items-start gap-3">
+      {error && <ErrorNote>{error}</ErrorNote>}
+      <button type="button" disabled={busy} className="btn btn-line" onClick={async () => {
+        if (await run(() => authClient.revokeOtherSessions())) router.refresh();
+      }}>Sign out everywhere else</button>
+    </div>
   );
 }
 

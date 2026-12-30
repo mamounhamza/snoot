@@ -105,7 +105,9 @@ On your computer the database is a local folder. A live site needs a Postgres se
 3. Run `npm run setup:live` to create the tables and load the catalog. Run it again after changing either.
 4. Import the repository in Vercel and add two settings, for **Production only**: `DATABASE_URL`, and `BETTER_AUTH_SECRET` (new, 32+ random characters, not the one in `.env`). Don't copy anything else from `.env`. With `DATABASE_URL` on previews too, every test branch would write to the real database.
 5. Deploy, and share only the production address. Signing in doesn't work on the others. With your own domain, also set `APP_URL` to its https address and deploy again.
-6. In Vercel's firewall, limit how often one visitor can open addresses ending in `/opengraph-image`. Drawing those pictures is the slowest thing the site does.
+6. Set up email, or nobody can reset a password. Any provider with SMTP works. Add `SMTP_URL` and `EMAIL_FROM` at the host and in `.env.live` ([`.env.example`](.env.example) shows the format), then run `npm run mail:test -- you@example.com`. Most providers only deliver to everyone once you have your own domain. Without these settings the site runs, and says that resets aren't available. `CONTACT_EMAIL` is the address shown on the privacy page and in the terms.
+7. Point an uptime checker at `/api/health`. It answers 503 when the database can't be reached.
+8. In Vercel's firewall, limit how often one visitor can open addresses ending in `/opengraph-image`. Drawing those pictures is the slowest thing the site does.
 
 `npm run submissions:live` reviews submissions on the live site. On another host, make sure it replaces the `x-forwarded-for` header instead of trusting the visitor's, because login limits depend on it.
 
@@ -115,7 +117,7 @@ Snoot is a portfolio project, not a finished business.
 
 - **Catalog.** 2,584 of 4,273 scents have a link to where their notes came from, mostly perfume databases and shops. The other 1,689 come from general knowledge, and their pages say the notes are unchecked. None were checked against a brand's own page. [DATA_REVIEW.md](DATA_REVIEW.md) lists what to check.
 - **Bottles.** Not every drawing has been compared with the real bottle. The same file lists the guesses.
-- **Accounts.** There is no email verification or password reset yet, and the forms say so.
+- **Accounts.** Sign-in is by email and password only, without Google or Apple sign-in or two-step login. People can use the site before they confirm their address.
 - **Votes.** People say for themselves what they own, and one person could make several accounts.
 - **Testing.** The browser tests run in Chrome at phone size. Safari and Firefox were tried by hand on a computer, before the friends pages existed. Nothing has been tested on a real iPhone or Android phone.
-- **Before a real launch.** It would need backups, error monitoring, moderation of names, terms, and a legal and trademark check.
+- **Before a real launch.** It would need backups, error monitoring, moderation of names, and a legal and trademark check. The [terms](src/app/terms/page.tsx) and privacy page are written in plain words, not by a lawyer.
