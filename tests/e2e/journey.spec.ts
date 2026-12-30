@@ -88,7 +88,8 @@ test("a visitor tries it, signs up, builds a list, votes, shares, and comes back
     await expect(page.getByText("Your list has Aventus above Sauvage")).toBeVisible();
 
     const position = async () => {
-      const list = await page.request.get("/api/export?format=json").then((response) => response.json());
+      // Asked by the page itself, because a browser copes with a connection the server just closed.
+      const list = await page.evaluate(() => fetch("/api/export?format=json").then((response) => response.json()));
       const rank = (slug: string) => list.collection.find((item: { slug: string }) => item.slug === slug).rank;
       return rank("dior-sauvage-edt") - rank("creed-aventus-edp");
     };
@@ -110,8 +111,9 @@ test("a visitor tries it, signs up, builds a list, votes, shares, and comes back
 
   await test.step("download the images", async () => {
     await page.goto("/share");
-    for (const [index, size] of [[1080, 1920], [1080, 1080]].entries()) {
-      const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download" }).nth(index).click()]);
+    // Each button appears when its own picture is ready, in either order.
+    for (const [name, size] of [["Story", [1080, 1920]], ["Square", [1080, 1080]]] as const) {
+      const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("region", { name }).getByRole("link", { name: "Download" }).click()]);
       expect(pngSize(await readFile(await download.path()))).toEqual(size);
     }
   });

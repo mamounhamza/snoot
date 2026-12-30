@@ -1,5 +1,7 @@
 # Snoot
 
+**Try it: [snoot-theta.vercel.app](https://snoot-theta.vercel.app)**
+
 Log your fragrances, rank them by choosing between two at a time, and see how your taste compares with your friends'. Find cheaper scents people compare to expensive ones, or ask Nez for a recommendation in plain words.
 
 <table>
@@ -98,7 +100,7 @@ Start with `src/domain/ranking.ts`. Reasons for choices are in [DECISIONS.md](DE
 
 ## Deployment
 
-On your computer the database is a local folder. A live site needs a Postgres server, which the app uses when `DATABASE_URL` is set. These steps are for Neon (database) and Vercel (site). The database and browser tests also pass on a Postgres 17 server, but the app hasn't been deployed yet.
+On your computer the database is a local folder. A live site needs a Postgres server, which the app uses when `DATABASE_URL` is set. These steps are for Neon (database) and Vercel (site). The live site runs this way, and the database and browser tests also pass on a Postgres 17 server.
 
 1. Create a Neon project in the region closest to your site (Vercel's default is US East) and copy its **pooled** connection string.
 2. Put it in a new file named `.env.live`, as `DATABASE_URL=...`. Git ignores this file, and `npm run dev` and the tests never read it.
